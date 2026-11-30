@@ -158,3 +158,19 @@ python -m nbconvert --to notebook --execute "model2.0/citra-sepatu.ipynb" --inpl
    - Memerlukan nilai *confidence score* instan untuk antarmuka pengguna.
 2. **Gunakan Model 2.0 (`best_model2_ml.pkl`) jika:**
    - Ingin menambahkan data citra baru secara dinamis dan melatih ulang model secara instan (*incremental retraining*) tanpa beban GPU/CPU tinggi.
+
+---
+
+## 🖥️ Web UI Demo (Model 2.0)
+
+Tampilan web sederhana (FastAPI + HTML/CSS/JS) tersedia di folder `webapp/`:
+
+```powershell
+pip install -r webapp/requirements.txt
+python -m uvicorn webapp.app:app --reload --port 8000
+```
+
+Buka <http://127.0.0.1:8000>, unggah foto rak sepatu (atau pilih contoh dari dataset),
+lalu lihat hasil prediksi beserta probabilitas tiap kelas. Dokumentasi lengkap ada di
+[`webapp/README.md`](webapp/README.md).
+

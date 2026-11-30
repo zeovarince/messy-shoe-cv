@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ShoeSense — Deteksi Kondisi Susunan Sepatu</title>
+    <meta
+      name="description"
+      content="Demo computer vision untuk mengklasifikasikan kondisi susunan rak sepatu: berantakan atau rapi. Menggunakan Model 2.0 (YOLOv8 + Logistic Regression)."
+    />
+    <link rel="stylesheet" href="/static/style.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👟</text></svg>"
+    />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="ShoeSense">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 15.5c0-1.6 1-3 2.5-3.5l4.2-1.4 2.1-3.1a1.6 1.6 0 0 1 2.7.1l1.6 2.7 4.1 1.5A3.4 3.4 0 0 1 22.5 15v1.5a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-1Z" />
+            <path d="M3 16.5h19" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>ShoeSense</strong>
+          <small>Computer Vision</small>
+        </span>
+      </a>
+      <div class="model-pill" title="Arsitektur model yang digunakan">
+        <span class="pulse"></span>
+        Model 2.0 <span class="pill-sep">·</span> YOLOv8 + Logistic Regression
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="hero">
+        <span class="eyebrow">Klasifikasi Kondisi Susunan Sepatu</span>
+        <h1>
+          Deteksi rak sepatu
+          <span class="hl hl-messy">berantakan</span>
+          atau
+          <span class="hl hl-clean">rapi</span>
+          secara otomatis.
+        </h1>
+        <p>
+          Unggah atau jepret foto rak sepatu, lalu biarkan <strong>Model 2.0</strong> menganalisis
+          representasi laten YOLOv8 dan mengklasifikasikannya menjadi dua kelas.
+        </p>
+      </section>
+
+      <section class="stats" aria-label="Ringkasan performa model">
+        <div class="stat">
+          <span class="stat-value">94,29%</span>
+          <span class="stat-label">Akurasi CV 5-Fold</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">100%</span>
+          <span class="stat-label">Akurasi Holdout Test</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">256</span>
+          <span class="stat-label">Dimensi Fitur Laten</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">2</span>
+          <span class="stat-label">Kelas Klasifikasi</span>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <!-- ---------------------------------------------------------- -->
+        <!-- Upload                                                      -->
+        <!-- ---------------------------------------------------------- -->
+        <section class="card upload-card">
+          <div class="card-head">
+            <h2><span class="step">1</span> Ambil Gambar</h2>
+            <span class="card-note">JPG, PNG, WEBP · maks 10 MB</span>
+          </div>
+
+          <div class="source-tabs" role="tablist" aria-label="Sumber gambar">
+            <button
+              id="tabUpload"
+              class="source-tab is-active"
+              role="tab"
+              aria-selected="true"
+              aria-controls="uploadPane"
+              type="button"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" />
+                <path d="M4 15v3.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V15" />
+              </svg>
+              Unggah
+            </button>
+            <button
+              id="tabCamera"
+              class="source-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="cameraPane"
+              type="button"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.7l1.2-1.6A1.5 1.5 0 0 1 10.6 4h2.8a1.5 1.5 0 0 1 1.2.4L15.8 6h1.7A2.5 2.5 0 0 1 20 8.5v9A2.5 2.5 0 0 1 17.5 20h-11A2.5 2.5 0 0 1 4 17.5v-9Z" />
+                <circle cx="12" cy="13" r="3.4" />
+              </svg>
+              Kamera
+            </button>
+          </div>
+
+          <div id="uploadPane" role="tabpanel" aria-labelledby="tabUpload">
+            <div
+              id="dropzone"
+              class="dropzone"
+              role="button"
+              tabindex="0"
+              aria-label="Pilih atau tarik gambar rak sepatu"
+            >
+              <input id="fileInput" type="file" accept="image/*" hidden />
+
+              <div id="dropEmpty" class="drop-empty">
+                <span class="drop-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" />
+                    <path d="M4 15v3.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V15" />
+                  </svg>
+                </span>
+                <p><strong>Klik atau tarik gambar</strong> ke area ini</p>
+                <span>Pastikan seluruh rak sepatu terlihat dengan jelas</span>
+              </div>
+
+              <div id="previewWrap" class="preview-wrap" hidden>
+                <img id="preview" alt="Pratinjau gambar yang dipilih" />
+                <button id="removeBtn" class="remove-btn" type="button" aria-label="Hapus gambar">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </button>
+                <span id="previewMeta" class="preview-meta"></span>
+              </div>
+            </div>
+          </div>
+
+          <div id="cameraPane" class="camera-pane" role="tabpanel" aria-labelledby="tabCamera" hidden>
+            <div class="camera-stage">
+              <video id="cameraVideo" class="camera-video" autoplay playsinline muted></video>
+
+              <div id="cameraLoading" class="camera-overlay">
+                <span class="camera-spinner" aria-hidden="true"></span>
+                <p>Meminta akses kamera…</p>
+              </div>
+
+              <div id="cameraError" class="camera-overlay camera-overlay-error" hidden>
+                <span class="camera-error-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.7l1.2-1.6A1.5 1.5 0 0 1 10.6 4h2.8a1.5 1.5 0 0 1 1.2.4L15.8 6h1.7A2.5 2.5 0 0 1 20 8.5v9A2.5 2.5 0 0 1 17.5 20h-11A2.5 2.5 0 0 1 4 17.5v-9Z" />
+                    <path d="M4 4l16 16" />
+                  </svg>
+                </span>
+                <p id="cameraErrorText">Kamera tidak dapat diakses.</p>
+                <button id="retryCameraBtn" class="camera-retry" type="button">Coba Lagi</button>
+              </div>
+
+              <button id="closeCameraBtn" class="camera-close" type="button" aria-label="Tutup kamera">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+
+              <div id="cameraControls" class="camera-controls" hidden>
+                <button
+                  id="switchCameraBtn"
+                  class="camera-side-btn"
+                  type="button"
+                  title="Ganti kamera"
+                  aria-label="Ganti kamera"
+                  hidden
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 11a8 8 0 0 0-14.6-4.6L4 8" />
+                    <path d="M4 4v4h4" />
+                    <path d="M4 13a8 8 0 0 0 14.6 4.6L20 16" />
+                    <path d="M20 20v-4h-4" />
+                  </svg>
+                </button>
+
+                <button id="captureBtn" class="shutter" type="button" aria-label="Jepret foto">
+                  <span></span>
+                </button>
+
+                <span class="camera-side-spacer" aria-hidden="true"></span>
+              </div>
+            </div>
+            <p class="camera-hint">Arahkan kamera ke rak sepatu, lalu tekan tombol jepret.</p>
+          </div>
+
+          <div class="samples">
+            <div class="samples-head">
+              <span>Belum punya gambar? Coba contoh dari dataset</span>
+              <button id="refreshSamples" class="link-btn" type="button">Acak</button>
+            </div>
+            <div id="sampleGrid" class="sample-grid" aria-label="Contoh gambar dataset">
+              <div class="sample-skeleton"></div>
+              <div class="sample-skeleton"></div>
+              <div class="sample-skeleton"></div>
+            </div>
+          </div>
+
+          <button id="analyzeBtn" class="btn-primary" type="button" disabled>
+            <span class="btn-label">Analisis Gambar</span>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+          <p id="hint" class="hint">Pilih gambar terlebih dahulu untuk memulai analisis.</p>
+          <p id="errorBox" class="error-box" role="alert" hidden></p>
+        </section>
+
+        <!-- ---------------------------------------------------------- -->
+        <!-- Result                                                      -->
+        <!-- ---------------------------------------------------------- -->
+        <section id="resultCard" class="card result-card">
+          <div class="card-head">
+            <h2><span class="step">2</span> Hasil Analisis</h2>
+            <span id="latencyBadge" class="card-note">—</span>
+          </div>
+
+          <div id="resultEmpty" class="result-empty">
+            <span class="result-empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3v18h18" />
+                <path d="M7 14l3.5-3.5 3 3L20 7" />
+              </svg>
+            </span>
+            <p>Hasil prediksi akan muncul di sini.</p>
+            <span>Model 2.0 mengekstraksi 256 fitur laten dari backbone YOLOv8, lalu mengklasifikasikannya dengan Logistic Regression.</span>
+          </div>
+
+          <div id="resultContent" class="result-content" hidden>
+            <div id="verdict" class="verdict">
+              <span id="verdictIcon" class="verdict-icon" aria-hidden="true"></span>
+              <div class="verdict-copy">
+                <span class="verdict-kicker">Prediksi Model</span>
+                <h3 id="verdictLabel">—</h3>
+                <p id="verdictDesc">—</p>
+              </div>
+              <div class="confidence">
+                <span id="confidenceValue">—</span>
+                <small>keyakinan</small>
+              </div>
+            </div>
+
+            <div class="bars">
+              <div class="bar-row">
+                <div class="bar-label">
+                  <span><i class="dot dot-messy"></i> Berantakan</span>
+                  <strong id="probBerantakan">—</strong>
+                </div>
+                <div class="bar-track">
+                  <div id="fillBerantakan" class="bar-fill messy" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label">
+                  <span><i class="dot dot-clean"></i> Rapi</span>
+                  <strong id="probRapi">—</strong>
+                </div>
+                <div class="bar-track">
+                  <div id="fillRapi" class="bar-fill clean" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <dl class="meta-grid">
+              <div>
+                <dt>Resolusi</dt>
+                <dd id="metaResolution">—</dd>
+              </div>
+              <div>
+                <dt>Waktu Inferensi</dt>
+                <dd id="metaLatency">—</dd>
+              </div>
+              <div>
+                <dt>Arsitektur</dt>
+                <dd id="metaModel">—</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+      </div>
+
+      <section class="how">
+        <h2>Bagaimana cara kerjanya?</h2>
+        <div class="how-grid">
+          <article>
+            <span class="how-num">01</span>
+            <h3>Ekstraksi Fitur Laten</h3>
+            <p>Citra diproses oleh backbone <em>yolov8n-cls</em> untuk menghasilkan vektor representasi 256 dimensi.</p>
+          </article>
+          <article>
+            <span class="how-num">02</span>
+            <h3>Normalisasi &amp; Klasifikasi</h3>
+            <p>Fitur distandarisasi dengan <em>StandardScaler</em>, lalu diklasifikasikan oleh <em>Logistic Regression</em>.</p>
+          </article>
+          <article>
+            <span class="how-num">03</span>
+            <h3>Probabilitas Kelas</h3>
+            <p>Model mengembalikan probabilitas untuk kelas <em>berantakan</em> dan <em>tidak_berantakan</em> (rapi).</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>ShoeSense · Demo Computer Vision</span>
+      <span>Model 2.0 — YOLOv8 Deep Embeddings + Logistic Regression</span>
+    </footer>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
