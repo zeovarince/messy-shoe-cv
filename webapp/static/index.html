@@ -108,6 +108,22 @@
               </svg>
               Kamera
             </button>
+            <button
+              id="tabEsp32"
+              class="source-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="esp32Pane"
+              type="button"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="6" width="12" height="12" rx="2" />
+                <path d="M9 1v3m6-3v3M9 20v3m6-3v3M20 9h3m-3 6h3M1 9h3m-3 6h3" />
+                <circle cx="12" cy="12" r="2" />
+              </svg>
+              ESP32-CAM
+              <span id="esp32TabDot" class="tab-dot" aria-hidden="true"></span>
+            </button>
           </div>
 
           <div id="uploadPane" role="tabpanel" aria-labelledby="tabUpload">
@@ -194,6 +210,73 @@
               </div>
             </div>
             <p class="camera-hint">Arahkan kamera ke rak sepatu, lalu tekan tombol jepret.</p>
+          </div>
+
+          <div id="esp32Pane" class="esp32-pane" role="tabpanel" aria-labelledby="tabEsp32" hidden>
+            <div class="esp32-connect-box">
+              <div class="esp32-input-row">
+                <input
+                  id="esp32UrlInput"
+                  class="esp32-url-input"
+                  type="text"
+                  value="http://192.168.4.1"
+                  placeholder="http://192.168.4.1 atau http://shoesense-cam.local"
+                  aria-label="Alamat IP atau URL ESP32-S3 CAM"
+                />
+                <button id="esp32DiscoverBtn" class="esp32-secondary-btn" type="button">
+                  Cari Otomatis
+                </button>
+                <button id="esp32CheckBtn" class="esp32-secondary-btn" type="button">
+                  Cek
+                </button>
+              </div>
+              <div id="esp32FoundList" class="esp32-found-list" hidden></div>
+            </div>
+
+            <div class="esp32-status-bar">
+              <div class="esp32-status-left">
+                <span id="esp32StatusBadge" class="esp32-badge is-offline">Belum terhubung</span>
+                <span id="esp32DeviceMeta" class="esp32-meta-text">Klik Cari Otomatis atau Cek untuk menghubungkan</span>
+              </div>
+              <div class="esp32-actions">
+                <label class="esp32-auto-toggle" title="Otomatis jepret dan analisis setiap 5 detik">
+                  <input id="esp32AutoToggle" type="checkbox" />
+                  <span>Otomatis</span>
+                </label>
+                <button id="esp32AnalyzeBtn" class="esp32-trigger-btn" type="button">
+                  Jepret &amp; Analisis
+                </button>
+              </div>
+            </div>
+
+            <div class="esp32-stage">
+              <img id="esp32Preview" class="esp32-preview" alt="Tangkapan terakhir dari ESP32-S3 CAM" hidden />
+              <div id="esp32Empty" class="esp32-empty">
+                <span class="esp32-empty-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="6" y="6" width="12" height="12" rx="2" />
+                    <path d="M9 1v3m6-3v3M9 20v3m6-3v3M20 9h3m-3 6h3M1 9h3m-3 6h3" />
+                    <circle cx="12" cy="12" r="2" />
+                  </svg>
+                </span>
+                <p><strong>Mode Universal ESP32-S3 CAM (Tanpa Flash Ulang)</strong></p>
+                <span>
+                  1. Konek laptop ke Hotspot <code>ShoeSense-CAM</code> (pass: <code>shoesense</code>, IP tetap <code>192.168.4.1</code>) atau Wi-Fi kelas yang sama.<br />
+                  2. Klik <strong>Cari Otomatis</strong> lalu tekan <strong>Jepret &amp; Analisis</strong>.
+                </span>
+              </div>
+              <span id="esp32CaptureMeta" class="preview-meta" hidden></span>
+            </div>
+
+            <div class="esp32-history-wrap">
+              <div class="esp32-history-head">
+                <span>Riwayat Tangkapan ESP32</span>
+                <span id="esp32EndpointHint" class="esp32-endpoint-mini"></span>
+              </div>
+              <ul id="esp32HistoryList" class="esp32-history-list">
+                <li class="esp32-history-empty">Belum ada riwayat tangkapan.</li>
+              </ul>
+            </div>
           </div>
 
           <div class="samples">

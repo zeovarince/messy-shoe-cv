@@ -174,3 +174,14 @@ Buka <http://127.0.0.1:8000>, unggah foto rak sepatu (atau pilih contoh dari dat
 lalu lihat hasil prediksi beserta probabilitas tiap kelas. Dokumentasi lengkap ada di
 [`webapp/README.md`](webapp/README.md).
 
+---
+
+## 📷 Integrasi Mikrokontroler (ESP32-S3 CAM — Universal Multi-Kelompok)
+
+Adaptasi perangkat keras menggunakan **ESP32-S3 CAM (OV2640)** tersedia di folder `esp32/` dengan arsitektur **Pull Mode + Auto-Discovery** (cukup di-flash **1x**, setiap kelompok tinggal pakai dari laptop masing-masing tanpa flash ulang):
+- Firmware Universal (Arduino IDE & PlatformIO): [`esp32/shoe_sense_esp32s3/shoe_sense_esp32s3.ino`](esp32/shoe_sense_esp32s3/shoe_sense_esp32s3.ino)
+- Konfigurasi board & hotspot bawaan: [`esp32/shoe_sense_esp32s3/config.h`](esp32/shoe_sense_esp32s3/config.h)
+- Panduan lengkap setup & pemakaian multi-kelompok di kelas: [`esp32/README.md`](esp32/README.md)
+
+Buka tab **ESP32-CAM** di Web UI ShoeSense, klik **Cari Otomatis** (mendukung Hotspot tetap `192.168.4.1`, mDNS `shoesense-cam.local`, dan UDP Discovery), lalu tekan **Jepret & Analisis**.
+

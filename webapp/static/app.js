@@ -16,8 +16,24 @@ const els = {
   errorBox: document.getElementById("errorBox"),
   tabUpload: document.getElementById("tabUpload"),
   tabCamera: document.getElementById("tabCamera"),
+  tabEsp32: document.getElementById("tabEsp32"),
+  esp32TabDot: document.getElementById("esp32TabDot"),
   uploadPane: document.getElementById("uploadPane"),
   cameraPane: document.getElementById("cameraPane"),
+  esp32Pane: document.getElementById("esp32Pane"),
+  esp32UrlInput: document.getElementById("esp32UrlInput"),
+  esp32DiscoverBtn: document.getElementById("esp32DiscoverBtn"),
+  esp32CheckBtn: document.getElementById("esp32CheckBtn"),
+  esp32FoundList: document.getElementById("esp32FoundList"),
+  esp32StatusBadge: document.getElementById("esp32StatusBadge"),
+  esp32DeviceMeta: document.getElementById("esp32DeviceMeta"),
+  esp32AutoToggle: document.getElementById("esp32AutoToggle"),
+  esp32AnalyzeBtn: document.getElementById("esp32AnalyzeBtn"),
+  esp32Preview: document.getElementById("esp32Preview"),
+  esp32Empty: document.getElementById("esp32Empty"),
+  esp32CaptureMeta: document.getElementById("esp32CaptureMeta"),
+  esp32EndpointHint: document.getElementById("esp32EndpointHint"),
+  esp32HistoryList: document.getElementById("esp32HistoryList"),
   cameraVideo: document.getElementById("cameraVideo"),
   cameraLoading: document.getElementById("cameraLoading"),
   cameraError: document.getElementById("cameraError"),
@@ -58,6 +74,15 @@ const state = {
     devices: [],
     deviceIndex: 0,
     facingMode: "environment",
+  },
+  esp32: {
+    active: false,
+    cameraUrl: localStorage.getItem("shoesense_esp32_url") || "http://192.168.4.1",
+    connected: false,
+    discovering: false,
+    busy: false,
+    autoTimer: null,
+    lastCaptureId: null,
   },
 };
 
@@ -109,6 +134,7 @@ function setBusy(busy) {
   els.refreshSamples.disabled = busy;
   els.tabUpload.disabled = busy;
   els.tabCamera.disabled = busy;
+  els.tabEsp32.disabled = busy;
   els.captureBtn.disabled = busy;
 }
 
@@ -371,19 +397,33 @@ function setSourceTab(mode) {
   if (state.analyzing) return;
 
   const isCamera = mode === "camera";
-  els.tabUpload.classList.toggle("is-active", !isCamera);
+  const isEsp32 = mode === "esp32";
+  const isUpload = !isCamera && !isEsp32;
+
+  els.tabUpload.classList.toggle("is-active", isUpload);
   els.tabCamera.classList.toggle("is-active", isCamera);
-  els.tabUpload.setAttribute("aria-selected", String(!isCamera));
+  els.tabEsp32.classList.toggle("is-active", isEsp32);
+  els.tabUpload.setAttribute("aria-selected", String(isUpload));
   els.tabCamera.setAttribute("aria-selected", String(isCamera));
-  els.uploadPane.hidden = isCamera;
+  els.tabEsp32.setAttribute("aria-selected", String(isEsp32));
+  els.uploadPane.hidden = !isUpload;
   els.cameraPane.hidden = !isCamera;
+  els.esp32Pane.hidden = !isEsp32;
+  state.esp32.active = isEsp32;
 
   if (isCamera) {
+    stopEsp32Auto();
     els.analyzeBtn.disabled = true;
     els.hint.textContent = "Ambil foto rak sepatu dengan kamera, lalu tekan tombol jepret.";
     startCamera();
+  } else if (isEsp32) {
+    stopCamera();
+    els.analyzeBtn.disabled = true;
+    els.hint.textContent = "Klik Cari Otomatis untuk menemukan ESP32-S3 CAM, lalu tekan Jepret & Analisis.";
+    loadEsp32History();
   } else {
     stopCamera();
+    stopEsp32Auto();
     els.analyzeBtn.disabled = !state.file;
     els.hint.textContent = state.file
       ? "Gambar siap dianalisis. Klik tombol di bawah."
@@ -445,6 +485,7 @@ els.removeBtn.addEventListener("click", (event) => {
 
 els.tabUpload.addEventListener("click", () => setSourceTab("upload"));
 els.tabCamera.addEventListener("click", () => setSourceTab("camera"));
+els.tabEsp32.addEventListener("click", () => setSourceTab("esp32"));
 els.closeCameraBtn.addEventListener("click", () => setSourceTab("upload"));
 els.retryCameraBtn.addEventListener("click", () => startCamera());
 els.switchCameraBtn.addEventListener("click", () => switchCamera());
@@ -508,7 +549,7 @@ async function loadSamples() {
 
 async function loadSample(sample, button) {
   if (state.analyzing) return;
-  if (!els.cameraPane.hidden) setSourceTab("upload");
+  if (!els.cameraPane.hidden || !els.esp32Pane.hidden) setSourceTab("upload");
   clearError();
 
   try {
@@ -597,7 +638,262 @@ async function analyze() {
 els.analyzeBtn.addEventListener("click", analyze);
 
 /* ------------------------------------------------------------------ */
+/* ESP32-CAM universal discovery & pull-mode analysis                  */
+/* ------------------------------------------------------------------ */
+
+function formatShortTime(isoString) {
+  if (!isoString) return "—";
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return isoString;
+  return date.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
+function getEsp32Url() {
+  const raw = (els.esp32UrlInput.value || "").trim();
+  const normalized = raw || "http://192.168.4.1";
+  state.esp32.cameraUrl = normalized;
+  try {
+    localStorage.setItem("shoesense_esp32_url", normalized);
+  } catch {
+    // Ignore storage errors in private mode
+  }
+  return normalized;
+}
+
+function setEsp32ConnectionUI(connected, metaText) {
+  state.esp32.connected = connected;
+  els.esp32TabDot.classList.toggle("is-online", connected);
+  els.esp32StatusBadge.classList.toggle("is-online", connected);
+  els.esp32StatusBadge.classList.toggle("is-offline", !connected);
+  els.esp32StatusBadge.textContent = connected ? "Terhubung" : "Belum terhubung";
+  if (metaText) {
+    els.esp32DeviceMeta.textContent = metaText;
+  }
+  els.esp32EndpointHint.textContent = els.esp32UrlInput.value.trim();
+}
+
+function renderEsp32History(history) {
+  els.esp32HistoryList.innerHTML = "";
+  if (!history || !history.length) {
+    els.esp32HistoryList.innerHTML = '<li class="esp32-history-empty">Belum ada riwayat tangkapan.</li>';
+    return;
+  }
+  history.slice(0, 6).forEach((item) => {
+    const li = document.createElement("li");
+    li.className = "esp32-history-item";
+
+    const badge = document.createElement("span");
+    badge.className = `esp32-history-badge ${item.is_messy ? "is-messy" : "is-clean"}`;
+    badge.textContent = item.label_display;
+
+    const info = document.createElement("span");
+    info.className = "esp32-history-info";
+    info.textContent = `${formatPercent(item.confidence)} · ${item.latency_ms.toFixed(0)} ms`;
+
+    const timeEl = document.createElement("span");
+    timeEl.className = "esp32-history-time";
+    timeEl.textContent = formatShortTime(item.timestamp);
+
+    li.append(badge, info, timeEl);
+    els.esp32HistoryList.appendChild(li);
+  });
+}
+
+async function loadEsp32History() {
+  try {
+    const response = await fetch("/api/esp32/latest", { cache: "no-store" });
+    if (!response.ok) return;
+    const data = await response.json();
+    renderEsp32History(data.history || []);
+    if (data.latest && data.latest.capture_id !== state.esp32.lastCaptureId) {
+      state.esp32.lastCaptureId = data.latest.capture_id;
+      els.esp32Preview.src = data.latest.image_url;
+      els.esp32Preview.hidden = false;
+      els.esp32Empty.hidden = true;
+      els.esp32CaptureMeta.hidden = false;
+      els.esp32CaptureMeta.textContent = `#${data.latest.capture_id} · ${data.latest.device_id} · ${formatShortTime(data.latest.timestamp)} · ${formatBytes(data.latest.image_size_bytes)}`;
+    }
+  } catch {
+    // Ignore transient errors
+  }
+}
+
+function renderDiscoveredDevices(devices) {
+  els.esp32FoundList.innerHTML = "";
+  if (!devices || !devices.length) {
+    els.esp32FoundList.hidden = true;
+    return;
+  }
+
+  devices.forEach((dev) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "esp32-found-chip";
+    const via = dev.discovered_via ? dev.discovered_via.toUpperCase() : "LAN";
+    btn.textContent = `${dev.device_id || "ESP32-CAM"} · ${dev.url} (${via})`;
+    btn.addEventListener("click", () => {
+      els.esp32UrlInput.value = dev.url;
+      getEsp32Url();
+      checkEsp32Connection(true);
+    });
+    els.esp32FoundList.appendChild(btn);
+  });
+  els.esp32FoundList.hidden = false;
+}
+
+async function discoverEsp32() {
+  if (state.esp32.discovering) return;
+  state.esp32.discovering = true;
+  els.esp32DiscoverBtn.disabled = true;
+  els.esp32DiscoverBtn.textContent = "Mencari…";
+  clearError();
+
+  try {
+    const response = await fetch("/api/esp32/discover", { cache: "no-store" });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.detail || "Pencarian ESP32 gagal.");
+    }
+
+    const devices = data.devices || [];
+    renderDiscoveredDevices(devices);
+
+    if (devices.length > 0) {
+      const first = devices[0];
+      els.esp32UrlInput.value = first.url;
+      getEsp32Url();
+      const parts = [first.device_id || "ESP32-S3 CAM", first.ip || first.url];
+      if (first.rssi) parts.push(`${first.rssi} dBm`);
+      setEsp32ConnectionUI(true, parts.join(" · "));
+      els.hint.textContent = `Ditemukan ${devices.length} perangkat ESP32-CAM. Klik Jepret & Analisis.`;
+    } else {
+      setEsp32ConnectionUI(false, "ESP32 belum ditemukan di jaringan ini");
+      showError("Tidak ada ESP32-CAM terdeteksi. Pastikan laptop terhubung ke Wi-Fi ShoeSense-CAM (pass: shoesense) atau Wi-Fi kelas yang sama.");
+    }
+  } catch (error) {
+    showError(error.message || "Gagal mencari perangkat ESP32.");
+  } finally {
+    state.esp32.discovering = false;
+    els.esp32DiscoverBtn.disabled = false;
+    els.esp32DiscoverBtn.textContent = "Cari Otomatis";
+  }
+}
+
+async function checkEsp32Connection(showSnapshot = false) {
+  const url = getEsp32Url();
+  els.esp32CheckBtn.disabled = true;
+  els.esp32CheckBtn.textContent = "Mengecek…";
+  clearError();
+
+  try {
+    const response = await fetch(`/api/esp32/camera/status?url=${encodeURIComponent(url)}`, { cache: "no-store" });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.detail || "ESP32 tidak merespons.");
+    }
+
+    const parts = [data.device_id || "ESP32-S3 CAM", data.ip || url];
+    if (data.wifi_connected && data.rssi) parts.push(`${data.rssi} dBm`);
+    parts.push(data.camera_ready ? "Kamera siap" : "Kamera belum siap");
+    setEsp32ConnectionUI(true, parts.join(" · "));
+    els.hint.textContent = "ESP32-S3 CAM terhubung! Klik Jepret & Analisis.";
+
+    if (showSnapshot && data.camera_ready) {
+      els.esp32Preview.src = `/api/esp32/camera/snapshot?url=${encodeURIComponent(url)}&t=${Date.now()}`;
+      els.esp32Preview.hidden = false;
+      els.esp32Empty.hidden = true;
+      els.esp32CaptureMeta.hidden = false;
+      els.esp32CaptureMeta.textContent = `Pratinjau langsung · ${data.device_id || url}`;
+    }
+  } catch (error) {
+    setEsp32ConnectionUI(false, "Gagal terhubung ke alamat tersebut");
+    showError(error.message || "Tidak dapat terhubung ke ESP32.");
+  } finally {
+    els.esp32CheckBtn.disabled = false;
+    els.esp32CheckBtn.textContent = "Cek";
+  }
+}
+
+async function analyzeFromEsp32() {
+  if (state.esp32.busy) return;
+  const url = getEsp32Url();
+
+  state.esp32.busy = true;
+  els.esp32AnalyzeBtn.disabled = true;
+  els.esp32AnalyzeBtn.textContent = "Mengambil & Analisis…";
+  clearError();
+
+  try {
+    const response = await fetch("/api/esp32/camera/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url, notify_led: true }),
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(payload.detail || "Gagal mengambil foto & menganalisis dari ESP32.");
+    }
+
+    state.esp32.lastCaptureId = payload.capture_id;
+    els.esp32Preview.src = payload.image_url;
+    els.esp32Preview.hidden = false;
+    els.esp32Empty.hidden = true;
+    els.esp32CaptureMeta.hidden = false;
+    els.esp32CaptureMeta.textContent = `#${payload.capture_id} · ${payload.device_id} · ${formatShortTime(payload.timestamp)} · ${formatBytes(payload.image_size_bytes)}`;
+
+    setEsp32ConnectionUI(true, `${payload.device_id} · ${payload.camera_url}`);
+    renderResult(payload);
+    loadEsp32History();
+  } catch (error) {
+    setEsp32ConnectionUI(false, "Gagal mengambil foto dari ESP32");
+    showError(error.message || "Gagal mengambil foto dari ESP32.");
+    stopEsp32Auto();
+  } finally {
+    state.esp32.busy = false;
+    els.esp32AnalyzeBtn.disabled = false;
+    els.esp32AnalyzeBtn.textContent = "Jepret & Analisis";
+  }
+}
+
+function stopEsp32Auto() {
+  if (state.esp32.autoTimer) {
+    window.clearInterval(state.esp32.autoTimer);
+    state.esp32.autoTimer = null;
+  }
+  if (els.esp32AutoToggle) {
+    els.esp32AutoToggle.checked = false;
+  }
+}
+
+els.esp32UrlInput.value = state.esp32.cameraUrl;
+els.esp32EndpointHint.textContent = state.esp32.cameraUrl;
+
+els.esp32UrlInput.addEventListener("change", () => getEsp32Url());
+els.esp32UrlInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    checkEsp32Connection(true);
+  }
+});
+els.esp32DiscoverBtn.addEventListener("click", discoverEsp32);
+els.esp32CheckBtn.addEventListener("click", () => checkEsp32Connection(true));
+els.esp32AnalyzeBtn.addEventListener("click", analyzeFromEsp32);
+els.esp32AutoToggle.addEventListener("change", () => {
+  if (els.esp32AutoToggle.checked) {
+    analyzeFromEsp32();
+    state.esp32.autoTimer = window.setInterval(() => {
+      if (state.esp32.active && !state.esp32.busy) {
+        analyzeFromEsp32();
+      }
+    }, 5000);
+  } else {
+    stopEsp32Auto();
+  }
+});
+
+/* ------------------------------------------------------------------ */
 /* Init                                                                */
 /* ------------------------------------------------------------------ */
 
 loadSamples();
+loadEsp32History();
