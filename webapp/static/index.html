@@ -28,9 +28,14 @@
           <small>Computer Vision</small>
         </span>
       </a>
-      <div class="model-pill" title="Arsitektur model yang digunakan">
+      <div class="model-pill" title="Pilih model klasifikasi yang digunakan">
         <span class="pulse"></span>
-        Model 2.0 <span class="pill-sep">·</span> YOLOv8 + Logistic Regression
+        <label for="modelSelect" class="sr-only">Model Aktif</label>
+        <select id="modelSelect" class="model-select" aria-label="Pilih model klasifikasi">
+          <option value="pure_yolo_v2">Pure YOLO v2 (ESP32-Ready)</option>
+          <option value="model21_ml">Model 2.1 ML (SVM RBF)</option>
+          <option value="model20_ml">Model 2.0 (Lama)</option>
+        </select>
       </div>
     </header>
 
@@ -45,27 +50,27 @@
           secara otomatis.
         </h1>
         <p>
-          Unggah atau jepret foto rak sepatu, lalu biarkan <strong>Model 2.0</strong> menganalisis
-          representasi laten YOLOv8 dan mengklasifikasikannya menjadi dua kelas.
+          Unggah, jepret dari webcam, atau tarik langsung dari <strong>ESP32-CAM</strong> — kini didukung
+          <strong>Pure YOLO v2 &amp; Model 2.1</strong> yang dilatih pada simulasi multi-skenario (tajam, resolusi rendah, blur, dan warna pucat).
         </p>
       </section>
 
       <section class="stats" aria-label="Ringkasan performa model">
         <div class="stat">
-          <span class="stat-value">94,29%</span>
-          <span class="stat-label">Akurasi CV 5-Fold</span>
+          <span class="stat-value">100%</span>
+          <span class="stat-label">Holdout Asli (36)</span>
         </div>
         <div class="stat">
           <span class="stat-value">100%</span>
-          <span class="stat-label">Akurasi Holdout Test</span>
+          <span class="stat-label">Holdout ESP32 Blur+Abu</span>
         </div>
         <div class="stat">
-          <span class="stat-value">256</span>
-          <span class="stat-label">Dimensi Fitur Laten</span>
+          <span class="stat-value">632</span>
+          <span class="stat-label">Citra Train Multi-Skenario</span>
         </div>
         <div class="stat">
-          <span class="stat-value">2</span>
-          <span class="stat-label">Kelas Klasifikasi</span>
+          <span class="stat-value">3</span>
+          <span class="stat-label">Pilihan Model Aktif</span>
         </div>
       </section>
 
@@ -316,10 +321,12 @@
               </svg>
             </span>
             <p>Hasil prediksi akan muncul di sini.</p>
-            <span>Model 2.0 mengekstraksi 256 fitur laten dari backbone YOLOv8, lalu mengklasifikasikannya dengan Logistic Regression.</span>
+            <span>Secara default menggunakan <strong>Pure YOLO v2 (ESP32-Ready)</strong> yang tahan terhadap resolusi rendah, blur, dan saturasi pucat.</span>
           </div>
 
           <div id="resultContent" class="result-content" hidden>
+            <div id="qualityWarning" class="quality-warning" role="status" hidden></div>
+
             <div id="verdict" class="verdict">
               <span id="verdictIcon" class="verdict-icon" aria-hidden="true"></span>
               <div class="verdict-copy">

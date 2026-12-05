@@ -43,6 +43,8 @@ const els = {
   switchCameraBtn: document.getElementById("switchCameraBtn"),
   closeCameraBtn: document.getElementById("closeCameraBtn"),
   retryCameraBtn: document.getElementById("retryCameraBtn"),
+  modelSelect: document.getElementById("modelSelect"),
+  qualityWarning: document.getElementById("qualityWarning"),
   resultCard: document.getElementById("resultCard"),
   resultEmpty: document.getElementById("resultEmpty"),
   resultContent: document.getElementById("resultContent"),
@@ -67,6 +69,7 @@ const state = {
   analyzing: false,
   activeSample: null,
   samples: [],
+  selectedModel: localStorage.getItem("shoesense_model") || "pure_yolo_v2",
   camera: {
     stream: null,
     starting: false,
@@ -600,8 +603,19 @@ function renderResult(result) {
 
   els.metaResolution.textContent = `${result.image.width} × ${result.image.height} px`;
   els.metaLatency.textContent = `${result.latency_ms.toFixed(1)} ms`;
-  els.metaModel.textContent = result.model.name;
+  els.metaModel.textContent = result.model.short_name || result.model.name;
   els.latencyBadge.textContent = `Inferensi ${result.latency_ms.toFixed(1)} ms`;
+
+  if (els.qualityWarning) {
+    const q = result.quality;
+    if (q && q.is_blurry && q.warning) {
+      els.qualityWarning.textContent = `⚠ ${q.warning} (Skor ketajaman: ${q.sharpness})`;
+      els.qualityWarning.hidden = false;
+    } else {
+      els.qualityWarning.hidden = true;
+      els.qualityWarning.textContent = "";
+    }
+  }
 
   els.resultEmpty.hidden = true;
   els.resultContent.hidden = false;
@@ -620,7 +634,8 @@ async function analyze() {
     const formData = new FormData();
     formData.append("file", state.file, state.file.name || "upload.jpg");
 
-    const response = await fetch("/api/predict", { method: "POST", body: formData });
+    const modelParam = encodeURIComponent(getSelectedModel());
+    const response = await fetch(`/api/predict?model=${modelParam}`, { method: "POST", body: formData });
     const payload = await response.json().catch(() => ({}));
 
     if (!response.ok) {
@@ -827,7 +842,7 @@ async function analyzeFromEsp32() {
     const response = await fetch("/api/esp32/camera/analyze", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url, notify_led: true }),
+      body: JSON.stringify({ url, notify_led: true, model: getSelectedModel() }),
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) {
@@ -891,9 +906,47 @@ els.esp32AutoToggle.addEventListener("change", () => {
   }
 });
 
+function getSelectedModel() {
+  return (els.modelSelect && els.modelSelect.value) || state.selectedModel || "pure_yolo_v2";
+}
+
+async function initModelSelector() {
+  if (!els.modelSelect) return;
+  try {
+    const response = await fetch("/api/info", { cache: "no-store" });
+    if (!response.ok) return;
+    const data = await response.json();
+    const models = data.available_models || [];
+    if (models.length) {
+      els.modelSelect.innerHTML = "";
+      models.forEach((m) => {
+        const opt = document.createElement("option");
+        opt.value = m.key;
+        opt.textContent = m.name;
+        els.modelSelect.appendChild(opt);
+      });
+      const validSaved = models.some((m) => m.key === state.selectedModel);
+      state.selectedModel = validSaved ? state.selectedModel : data.default_model || models[0].key;
+      els.modelSelect.value = state.selectedModel;
+    }
+  } catch {
+    // Keep static HTML options if /api/info fails
+  }
+
+  els.modelSelect.addEventListener("change", () => {
+    state.selectedModel = els.modelSelect.value;
+    try {
+      localStorage.setItem("shoesense_model", state.selectedModel);
+    } catch {
+      // Ignore storage errors
+    }
+  });
+}
+
 /* ------------------------------------------------------------------ */
 /* Init                                                                */
 /* ------------------------------------------------------------------ */
 
+initModelSelector();
 loadSamples();
 loadEsp32History();

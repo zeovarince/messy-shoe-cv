@@ -1,99 +1,157 @@
-# 📘 Panduan Pemakaian ESP32-S3 CAM untuk Semua Kelompok di Kelas
+# 📷 Panduan Pakai ESP32-CAM untuk Semua Kelompok di Kelas
 
-Dokumen ini ditujukan untuk seluruh kelompok di kelas yang akan menggunakan **ESP32-S3 CAM** secara bergantian dengan proyek / model masing-masing di laptop.
+Halo teman-teman! 👋  
+Panduan ini dibuat supaya **semua kelompok di kelas bisa langsung pakai ESP32-CAM yang sama** dengan proyek/model masing-masing **tanpa ribet dan tanpa perlu coding ulang ESP32-nya**.
+
+---
 
 > [!CAUTION]
-> ### ⛔ PERINGATAN PENTING — JANGAN UBAH ATAU FLASH ULANG KODE DI ESP32!
+> ### ⛔ ATURAN WAJIB — JANGAN UBAH ATAU FLASH ULANG KODE DI ESP32!
 >
-> **Dilarang keras mengubah kode, mengganti setting board, atau meng-upload ulang (flash) firmware ke ESP32-S3 CAM**, **KECUALI memang benar-benar tidak bisa dipakai sama sekali** dan sudah berkoordinasi dengan penanggung jawab alat / dosen.
+> **Tolong JANGAN mengedit, mereset, atau meng-upload ulang kode apa pun ke ESP32-CAM ini**, **KECUALI memang benar-benar rusak / tidak bisa dipakai sama sekali** dan sudah izin dulu ke penanggung jawab alat / dosen.
 >
 > **Kenapa?**
-> - ESP32 ini sudah diisi **firmware universal** yang bisa dipakai oleh **semua kelompok** tanpa perlu flash ulang.
-> - Salah setting saat upload (misal lupa aktifkan `OPI PSRAM` atau salah pin board) bisa membuat kamera gagal jalan dan menghambat giliran kelompok lain.
-> - Semua penyesuaian cukup dilakukan **di kode/laptop kelompok masing-masing** (< 1 menit langsung jalan!).
+> 1. ESP32 ini **sudah diisi kode universal** yang sudah dites jalan dan bisa dipakai bareng-bareng oleh **semua kelompok**.
+> 2. Kalau ada yang asal upload ulang dan salah setting (misal salah pilih board/pin), kameranya bisa error dan **bikin kelompok lain ikut terhambat**.
+> 3. **Kalian cuma perlu menyesuaikan kode di laptop kelompok masing-masing** (bisa banget dibantu AI — template prompt-nya ada di bawah!).
 
 ---
 
-## 1. Informasi Koneksi ESP32-S3 CAM (Langsung Pakai)
+## 1. Kenalan Singkat: Cara Kerja ESP32 Kita
 
-Cukup colokkan ESP32-S3 CAM ke daya (USB laptop / powerbank / charger 5V — **tidak perlu buka Arduino IDE**). Tunggu ±5 detik sampai menyala.
+ESP32-CAM yang kita pakai bersama di kelas adalah **AI-Thinker ESP32-CAM (`ESP32-S`) + Kamera OV3660 + papan USB Micro-USB**.
 
-### Cara Koneksi Paling Cepat (Hotspot Bawaan ESP32 — Disarankan)
-| Parameter | Nilai |
+Anggap saja ESP32 ini sekarang seperti **kamera Wi-Fi mini**:
+1. Begitu dicolok listrik (ke USB laptop / powerbank / charger HP), ESP32 langsung memancarkan **Wi-Fi Hotspot sendiri**.
+2. Laptop kalian cukup konek ke Wi-Fi ESP32 itu.
+3. Program di laptop kalian (Python / Notebook / Flask / FastAPI / Streamlit / Web) tinggal **minta foto lewat alamat URL** — persis seperti membuka link biasa!
+
+### 📋 Data Penting ESP32 (Catat Ini Saja)
+| Info | Nilai |
 | :--- | :--- |
-| **Nama Wi-Fi (SSID)** | `ShoeSense-CAM` *(jika ada >1 unit, pilih yang berakhiran kode unik)* |
+| **Nama Wi-Fi (Hotspot)** | `ShoeSense-CAM` |
 | **Password Wi-Fi** | `shoesense` |
 | **Alamat IP ESP32 (Selalu Tetap)** | `http://192.168.4.1` |
+| **Resolusi Foto** | `640 × 480 px` (format JPEG) |
+| **Hostname (jika pakai Wi-Fi kelas)** | `http://shoesense-cam.local` |
+| **Port Cari Otomatis (UDP Broadcast)** | `4210` (pesan: `SHOESENSE_DISCOVER`) |
 
-> [!TIP]
-> Saat laptop terhubung ke Wi-Fi `ShoeSense-CAM`, internet di laptop sementara tidak aktif. **Tidak masalah**, karena model ML/YOLO di laptop berjalan **100% lokal (offline)**. Cara ini juga paling aman karena kebal dari blokir Wi-Fi kampus (*Client Isolation*) dan Windows Firewall!
+### 🔗 Link Source Code ESP32 (Khusus untuk Patokan / Referensi AI)
+Kalau kalian butuh melihat isi kode yang ada di dalam ESP32 sebagai **patokan bikin kode di laptop** (atau mau di-upload ke AI biar AI paham cara kerja ESP32-nya), silakan ambil source code-nya di sini:
 
-### Daftar Alamat (Endpoint) yang Disediakan ESP32
-Setelah laptop terhubung ke Wi-Fi ESP32 (atau satu Wi-Fi kelas dengan ESP32), semua kelompok bisa langsung memanggil URL berikut:
+> 📂 **Source Code ESP32 (Google Drive):**  
+> 👉 **https://drive.google.com/drive/folders/1-IozgTEPrwfNYCaAcL_N0DarCIE494m7?usp=sharing**
+>
+> *(Ingat: file di Google Drive ini hanya untuk **referensi / bahan bacaan / dikasih ke AI** supaya kode laptop kalian cocok dengan ESP32, **BUKAN untuk di-flash ulang ke ESP32**!)*
 
-| URL | Fungsi |
+---
+
+## 2. Daftar Alamat (Endpoint) yang Bisa Dipanggil dari Laptop
+
+Setelah laptop konek ke Wi-Fi **`ShoeSense-CAM`**, ESP32 menyediakan 4 alamat utama ini:
+
+| Alamat URL | Fungsinya |
 | :--- | :--- |
-| `http://192.168.4.1/` | Halaman info status, preview kamera, dan ganti Wi-Fi ruangan (via browser) |
-| `http://192.168.4.1/capture` | **Ambil 1 foto JPEG terbaru** langsung dari kamera ESP32 |
-| `http://192.168.4.1/status` | Cek status kamera, IP, dan sinyal Wi-Fi (format JSON) |
-| `http://192.168.4.1/led?state=on` | Nyalakan LED indikator di ESP32 *(bisa juga `state=messy`)* |
-| `http://192.168.4.1/led?state=off` | Matikan LED indikator di ESP32 *(bisa juga `state=clean`)* |
+| `http://192.168.4.1/` | Halaman info status kamera, preview foto, & form ganti Wi-Fi ruangan (kalau butuh) |
+| `http://192.168.4.1/capture` | **Mengambil 1 foto JPEG terbaru** langsung dari kamera ESP32 *(ini yang paling penting!)* |
+| `http://192.168.4.1/status` | Mengecek apakah kamera siap + info perangkat (format JSON) |
+| `http://192.168.4.1/led?state=on` | Menyalakan LED indikator merah kecil di belakang ESP32 *(bisa juga `state=off` untuk mematikan)* |
 
-*(Jika ESP32 sedang dihubungkan ke Wi-Fi ruangan kelas, alamatnya juga bisa diakses via `http://shoesense-cam.local` atau lewat fitur **Cari Otomatis**).*
-
----
-
-## 2. Cara Menjalankan untuk Kelompok Anda
-
-Pilih salah satu jalur sesuai kebutuhan kelompok Anda:
-
-### Jalur A — Jika Memakai Web UI Proyek Ini (`ShoeSense`)
-1. Pastikan dependensi web sudah terpasang di laptop Anda (cukup sekali sebelum giliran maju):
-   ```powershell
-   & .\venv\Scripts\Activate.ps1
-   pip install -r webapp/requirements.txt
-   ```
-2. Jalankan server lokal di laptop Anda:
-   ```powershell
-   python -m uvicorn webapp.app:app --port 8000
-   ```
-3. Hubungkan Wi-Fi laptop ke **`ShoeSense-CAM`** (password: **`shoesense`**).
-4. Buka browser ke <http://127.0.0.1:8000>, klik tab **`ESP32-CAM`**:
-   - Klik **`Cari Otomatis`** (atau langsung klik **`Cek`** pada `http://192.168.4.1`).
-   - Arahkan kamera ESP32 ke objek, lalu klik **`Jepret & Analisis`** (atau centang **`Otomatis`** untuk deteksi tiap 5 detik).
+### ✅ Tes Cepat (Wajib Coba 10 Detik Sebelum Coding!)
+1. Colokkan kabel Micro-USB ESP32 ke laptop / powerbank, tunggu ±5 detik.
+2. Sambungkan Wi-Fi laptop ke **`ShoeSense-CAM`** (password: **`shoesense`**).
+   > 💡 *Tenang, saat konek ke `ShoeSense-CAM` memang **tidak ada internet** — tapi model AI/ML di laptop kalian jalan lokal (offline), jadi tetap lancar! Cara ini juga bebas dari blokir Wi-Fi kampus.*
+3. Buka browser (Chrome/Edge), ketik **`http://192.168.4.1/capture`** lalu Enter.
+4. Kalau **foto dari kamera langsung muncul**, berarti ESP32 100% siap dipakai kelompok kalian!
 
 ---
 
-### Jalur B — Jika Menyesuaikan ke Proyek / Model Kelompok Sendiri (Python / Notebook / Streamlit / Flask / FastAPI)
+## 3. 🤖 Panduan Menyesuaikan Proyek Kalian Pakai AI (ChatGPT / Gemini / Claude / Cursor / dll.)
 
-Kelompok Anda **tidak perlu menyentuh kode ESP32 sama sekali**. Cukup tarik gambar dari `http://192.168.4.1/capture` menggunakan Python, lalu masukkan langsung ke model kelompok Anda!
+Buat teman-teman yang menyesuaikan kodenya dibantu AI, **ikuti 2 tips penting ini biar AI tidak ngawur**:
+1. **Lampirkan file source code ESP32 dari Google Drive di atas** (atau copas bagian *Data Penting & Daftar Endpoint* di panduan ini) ke chat AI kalian.
+2. **Selalu larang AI mengubah kode ESP32!** Karena AI sering kelewat rajin bikin kode `.ino` baru — padahal kita cuma mau ubah kode di laptop!
 
-#### Contoh 1 — Ambil Foto untuk PIL / PyTorch / Ultralytics YOLO / Scikit-Learn
+Berikut **template prompt siap copy-paste** yang tinggal kalian sesuaikan sedikit dengan proyek kelompok kalian:
+
+---
+
+### 🧩 Prompt 1 — Kalau Proyek Kalian Berbentuk Web App (Flask / FastAPI / Streamlit / HTML+JS)
+> ```text
+> Saya punya project computer vision di laptop menggunakan [SEBUTKAN: misal FastAPI / Flask / Streamlit] dengan model [SEBUTKAN MODEL KALIAN, misal YOLOv8 / CNN / Scikit-Learn].
+>
+> Saya ingin menyambungkan project laptop saya ke ESP32-CAM yang SUDAH di-flash firmware universal (source code ESP32 saya lampirkan sebagai referensi, atau spesifikasinya di bawah).
+>
+> ATURAN WAJIB:
+> - JANGAN ubah atau buat kode Arduino/ESP32! Cukup modifikasi kode di sisi laptop/project saya saja.
+>
+> Spesifikasi ESP32-CAM yang sudah berjalan:
+> - Default URL (Hotspot AP "ShoeSense-CAM"): http://192.168.4.1
+> - GET /capture -> mengembalikan gambar JPEG terbaru (image/jpeg, 640x480)
+> - GET /status -> mengembalikan JSON status kamera (device_id, camera_ready, ip, rssi)
+> - GET /led?state=on atau /led?state=off -> menyalakan/mematikan LED indikator di ESP32
+> - UDP Broadcast port 4210 dengan pesan "SHOESENSE_DISCOVER" -> membalas JSON info & IP ESP32 (untuk fitur cari otomatis jika pakai Wi-Fi kelas yang sama)
+>
+> Tolong tambahkan ke project saya:
+> 1. Input alamat URL ESP32 (default "http://192.168.4.1") dan tombol "Cari Otomatis" (UDP port 4210 + cek 192.168.4.1 & shoesense-cam.local).
+> 2. Tombol "Ambil Foto & Prediksi dari ESP32" yang menarik JPEG dari {ESP32_URL}/capture lewat backend Python (agar tidak kena error CORS di browser), menampilkan fotonya, lalu menjalankan model klasifikasi/deteksi saya.
+> 3. Setelah prediksi keluar, kirim sinyal ke {ESP32_URL}/led?state=on jika hasilnya [SEBUTKAN KONDISI PERINGATAN KALIAN], atau state=off jika normal.
+> ```
+
+---
+
+### 📓 Prompt 2 — Kalau Proyek Kalian Berbentuk Jupyter Notebook / Script Python Biasa
+> ```text
+> Saya punya script/notebook Python yang melakukan prediksi gambar menggunakan model [SEBUTKAN MODEL KALIAN].
+> Saat ini input gambarnya masih dari file lokal / webcam laptop.
+>
+> Tolong ubah/tambahkan fungsi agar bisa mengambil gambar langsung dari ESP32-CAM via HTTP tanpa mengubah kode ESP32 sama sekali:
+> - Alamat ESP32 default: http://192.168.4.1
+> - Ambil foto JPEG terbaru: GET http://192.168.4.1/capture
+> - (Opsional) Kontrol LED ESP32: GET http://192.168.4.1/led?state=on atau state=off
+>
+> Buatkan kode Python sederhana (pakai urllib/requests + PIL atau OpenCV sesuai kode saya) untuk mengambil gambar dari ESP32, menampilkannya, lalu langsung memasukkannya ke fungsi prediksi model saya.
+> ```
+
+---
+
+### 💡 Prompt 3 — Kalau Prediksi Model Kalian Meleset saat Pakai Foto ESP32-CAM
+*(Karena kualitas gambar kamera OV3660 di ESP32 lebih rendah/beda warna dibanding kamera HP!)*
+> ```text
+> Model saya akurat di foto kamera HP, tapi akurasinya turun saat dites pakai foto dari kamera ESP32-CAM OV3660 (640x480 JPEG).
+> Tolong buatkan script Python sederhana untuk:
+> 1. Mengambil & menyimpan 20-30 foto sampel per kelas langsung dari http://192.168.4.1/capture ke folder dataset saya.
+> 2. Melakukan fine-tuning / retrain cepat model saya agar lebih akurat terhadap karakteristik gambar dari kamera ESP32-CAM ini.
+> ```
+
+---
+
+## 4. Contoh Kode Python Siap Pakai (Kalau Mau Copas Langsung)
+
+### A. Untuk PIL / PyTorch / Ultralytics YOLO / Scikit-Learn
 ```python
 import io
 import urllib.request
 from PIL import Image
 
-ESP32_URL = "http://192.168.4.1"  # Ganti jika pakai IP Wi-Fi kelas / http://shoesense-cam.local
+ESP32_URL = "http://192.168.4.1"  # Ganti kalau pakai IP Wi-Fi kelas
 
-# 1. Ambil 1 foto JPEG terbaru dari ESP32-S3 CAM
+# 1. Ambil foto terbaru dari ESP32-CAM
 with urllib.request.urlopen(f"{ESP32_URL}/capture", timeout=5) as resp:
-    jpeg_bytes = resp.read()
+    image = Image.open(io.BytesIO(resp.read())).convert("RGB")
 
-image = Image.open(io.BytesIO(jpeg_bytes)).convert("RGB")
-image.save("hasil_esp32.jpg")  # opsional: simpan ke file
-print("Foto berhasil diambil:", image.size)
+image.save("foto_esp32.jpg")  # opsional kalau mau disimpan
+print("Berhasil ambil foto ukuran:", image.size)
 
-# 2. Masukkan `image` (atau "hasil_esp32.jpg") ke model kelompok kalian di sini!
-# contoh: hasil = model.predict(image)
+# 2. Masukkan `image` (atau "foto_esp32.jpg") ke model kelompok kalian di sini
+# hasil = model.predict(image)
 
-# 3. (Opsional) Nyalakan/matikan LED di ESP32 sesuai hasil prediksi kelompok kalian
-kondisi_peringatan = True  # ganti dengan logika prediksi model kalian
-led_state = "on" if kondisi_peringatan else "off"
-urllib.request.urlopen(f"{ESP32_URL}/led?state={led_state}", timeout=2).read()
+# 3. (Opsional) Nyalakan / matikan LED merah di belakang ESP32
+peringatan = True  # ganti dengan kondisi hasil prediksi kalian
+urllib.request.urlopen(f"{ESP32_URL}/led?state={'on' if peringatan else 'off'}", timeout=2).read()
 ```
 
-#### Contoh 2 — Ambil Foto untuk OpenCV (`cv2`)
+### B. Untuk OpenCV (`cv2`)
 ```python
 import urllib.request
 import numpy as np
@@ -102,71 +160,51 @@ import cv2
 ESP32_URL = "http://192.168.4.1"
 
 with urllib.request.urlopen(f"{ESP32_URL}/capture", timeout=5) as resp:
-    img_array = np.frombuffer(resp.read(), dtype=np.uint8)
+    img_bytes = np.frombuffer(resp.read(), dtype=np.uint8)
 
-frame = cv2.imdecode(img_array, cv2.IMREAD_COLOR)
-print("Resolusi frame OpenCV:", frame.shape)
-# Lanjutkan proses OpenCV / ekstraksi fitur / prediksi model kalian dari `frame`
-```
-
-#### Contoh 3 — Cari IP ESP32 Otomatis di Python (Jika Pakai Wi-Fi Kelas Bersama)
-Jika di hari praktek ESP32 dihubungkan ke Wi-Fi ruangan kelas dan IP-nya berubah, gunakan kode ini untuk menemukan alamat ESP32 otomatis:
-```python
-import json
-import socket
-
-def cari_esp32(timeout=1.0):
-    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-    sock.settimeout(timeout)
-    sock.sendto(b"SHOESENSE_DISCOVER", ("255.255.255.255", 4210))
-    try:
-        data, addr = sock.recvfrom(2048)
-        info = json.loads(data.decode())
-        port = info.get("port", 80)
-        return f"http://{addr[0]}" if port == 80 else f"http://{addr[0]}:{port}"
-    except socket.timeout:
-        return "http://192.168.4.1"  # fallback ke IP Hotspot AP
-    finally:
-        sock.close()
-
-ESP32_URL = cari_esp32()
-print("Alamat ESP32 ditemukan:", ESP32_URL)
+frame = cv2.imdecode(img_bytes, cv2.IMREAD_COLOR)
+print("Ukuran frame OpenCV:", frame.shape)
+# Lanjut proses OpenCV / prediksi model kalian dari `frame`
 ```
 
 ---
 
-## 3. (Opsional) Jika Kelas Ingin Pakai Wi-Fi Ruangan Bersama
-*Dilakukan **cukup 1 kali oleh 1 orang saja** di awal sesi, tanpa flash ulang:*
-1. Konekkan 1 HP/laptop ke Hotspot **`ShoeSense-CAM`** (password: **`shoesense`**).
+## 5. (Opsional) Pakai Wi-Fi Kelas Bersama Tanpa Flash Ulang
+Kalau ingin **beberapa laptop terkoneksi sekaligus sambil tetap punya internet** di Wi-Fi kelas:
+1. 1 orang saja konek ke Hotspot **`ShoeSense-CAM`** (`shoesense`).
 2. Buka browser ke **`http://192.168.4.1/`**.
-3. Masukkan **Nama Wi-Fi kelas (wajib 2.4 GHz)** dan password-nya → klik **Simpan & Hubungkan Wi-Fi**.
-4. Setelah terhubung, halaman `http://192.168.4.1/` akan menampilkan **IP Wi-Fi Kelas** terbaru. Semua kelompok yang terhubung ke Wi-Fi kelas yang sama bisa langsung memakai IP tersebut, `http://shoesense-cam.local`, atau tombol **Cari Otomatis**.
+3. Isi **Nama Wi-Fi kelas (wajib 2.4 GHz)** & password-nya → klik **Simpan & Hubungkan Wi-Fi**.
+4. Lihat alamat **IP Wi-Fi Kelas** yang muncul di halaman tersebut — semua laptop di Wi-Fi kelas yang sama tinggal pakai IP itu, `http://shoesense-cam.local`, atau fitur **Cari Otomatis**!
+   > ⚠️ *Kalau ternyata Wi-Fi kampus memblokir komunikasi antar perangkat (tidak bisa diakses), langsung kembali saja pakai Hotspot **`ShoeSense-CAM`** (`http://192.168.4.1`). Hotspot ini selalu aktif.*
 
 ---
 
-## 4. Aturan Pakai & Pergantian Kelompok
-1. **Jangan buka Arduino IDE / jangan upload ulang kode ke ESP32.**
-2. **Pegang board dari pinggir** — hati-hati dengan **kabel pita kamera** dan **port USB** (jangan ditarik kasar).
-3. Tes cepat apakah ESP32 sudah siap cukup dengan membuka **`http://192.168.4.1/capture`** di browser. Jika gambar langsung muncul, berarti kamera 100% siap dipakai kode Anda!
-4. Setelah giliran kelompok selesai, **putuskan (Disconnect) Wi-Fi `ShoeSense-CAM`** di laptop Anda supaya kelompok berikutnya bisa langsung tersambung.
+## 6. Tips Biar Hasil Foto & Demo Kelompok Kalian Maksimal
+
+- **Pencahayaan itu kunci:** Kamera OV3660 di ESP32 sensornya kecil. Pastikan ruangan/objek cukup terang supaya gambar tidak gelap atau buram.
+- **Jangan goyang saat jepret:** Taruh ESP32 di dudukan/meja atau pegang stabil 1–2 detik saat klik ambil foto.
+- **Jaga fisik alatnya bareng-bareng:**
+  - Pegang board dari bagian pinggir.
+  - **Jangan menarik kabel pita kamera** dan **jangan melepas ESP32 dari papan USB bawahnya** (takut terbalik saat pasang lagi!).
+  - Setelah giliran kelompok selesai, **putuskan (Disconnect) Wi-Fi `ShoeSense-CAM`** di laptop kalian biar kelompok berikutnya langsung bisa konek.
 
 ---
 
-## 5. Troubleshooting Cepat
+## 7. Masalah Umum & Solusi Cepat
 
-| Masalah | Solusi Cepat |
+| Masalah | Cara Mengatasinya |
 | :--- | :--- |
-| Browser/Python gagal akses `http://192.168.4.1/capture` | Pastikan Wi-Fi laptop benar-benar sudah tersambung ke **`ShoeSense-CAM`** (bukan balik otomatis ke Wi-Fi kampus karena tidak ada internet). |
-| Wi-Fi `ShoeSense-CAM` tidak muncul | Cek kabel daya USB ESP32 (coba ganti kabel data/port USB atau tekan tombol **RST/RESET** 1x pada board). |
-| Tidak ketemu saat pakai Wi-Fi kampus | Wi-Fi kampus biasanya memblokir komunikasi antar perangkat (*Client Isolation*). **Pindah ke Hotspot `ShoeSense-CAM`** (`http://192.168.4.1`) agar langsung lancar. |
-| Gambar terlalu gelap / buram | Pastikan pencahayaan cukup, tidak tertutup jari, dan jarak kamera ke objek ideal (±30–100 cm). |
-| Error `timeout` saat ambil foto | Pastikan tidak ada 2 laptop/tab lain yang sedang menarik foto bersamaan (tunggu giliran). |
+| `http://192.168.4.1/capture` tidak bisa dibuka | Cek Wi-Fi laptop — Windows kadang balik otomatis ke Wi-Fi kampus karena `ShoeSense-CAM` tidak ada internet. Konekkan ulang ke **`ShoeSense-CAM`**. |
+| Wi-Fi `ShoeSense-CAM` tidak muncul | Cek apakah kabel USB sudah tertancap rapat, coba pindah port USB / ganti kabel Micro-USB, lalu tekan tombol **`RST`** 1x pada papan bawah ESP32. |
+| Di browser muncul error `CORS` saat fetch langsung dari JavaScript | Jangan panggil `http://192.168.4.1/capture` langsung dari JS frontend jika diblokir browser — panggil lewat **backend Python** kalian (Flask/FastAPI) sebagai perantara. |
+| Foto dari ESP32 buram / gelap | Pastikan cahaya terang, lensa bersih (tidak terhalang jari), dan board diam tidak goyang saat jepret. |
+| Request `timeout` / lambat | Pastikan tidak ada laptop kelompok lain yang masih membuka halaman/menarik foto dari ESP32 di saat bersamaan. |
 
 ---
 
-## 6. Kondisi Darurat (Hanya Jika Benar-Benar Tidak Bisa Dipakai Sama Sekali)
+## 8. 🆘 Prosedur Darurat (Hanya Jika Benar-Benar Tidak Bisa Dipakai Sama Sekali)
 
-Jika sudah dicoba restart (tombol `RST`), ganti kabel USB, dan dicek oleh beberapa laptop tetapi ESP32 **tetap tidak memancarkan Wi-Fi / kamera error permanen**:
-1. **Lapor dulu ke penanggung jawab alat / dosen** sebelum melakukan perubahan apa pun.
-2. Jangan menulis kode baru dari nol — cukup *re-flash* firmware universal resmi yang ada di [`esp32/shoe_sense_esp32s3/shoe_sense_esp32s3.ino`](esp32/shoe_sense_esp32s3/shoe_sense_esp32s3.ino) dengan mengikuti langkah di [`esp32/README.md`](esp32/README.md) (wajib aktifkan **`PSRAM: OPI PSRAM`** di Arduino IDE).
+Jika sudah dicoba restart tombol **`RST`**, ganti kabel/daya USB, dan dites di 2–3 laptop berbeda tapi ESP32 **tetap mati / tidak memancarkan Wi-Fi / kamera `Gagal Init` terus**:
+1. **Jangan langsung di-flash sendiri** — koordinasikan dulu dengan penanggung jawab alat / dosen.
+2. Cek dulu apakah kabel pita kamera kendor (cabut USB dulu sebelum merapikan kabel pita).
+3. Jika memang terpaksa harus di-flash ulang, gunakan **source code resmi** dari link Google Drive di atas (atau folder `esp32/shoe_sense_esp32s3/` di repo ini) dengan board **`AI Thinker ESP32-CAM`** di Arduino IDE (`Upload Speed: 115200`).

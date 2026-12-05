@@ -1,0 +1,741 @@
+path,orig_filename,label,group_id,split,scenario
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-003 Berantakan 2.jpg,berantakan/24-003 Berantakan 2.jpg,berantakan,24-003,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-003 Berantakan 2.jpg,berantakan/24-003 Berantakan 2.jpg,berantakan,24-003,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-003 Berantakan 2.jpg,berantakan/24-003 Berantakan 2.jpg,berantakan,24-003,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-003 Berantakan 2.jpg,berantakan/24-003 Berantakan 2.jpg,berantakan,24-003,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-003 Berantakan 3.jpg,berantakan/24-003 Berantakan 3.jpg,berantakan,24-003,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-003 Berantakan 3.jpg,berantakan/24-003 Berantakan 3.jpg,berantakan,24-003,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-003 Berantakan 3.jpg,berantakan/24-003 Berantakan 3.jpg,berantakan,24-003,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-003 Berantakan 3.jpg,berantakan/24-003 Berantakan 3.jpg,berantakan,24-003,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-003 berantakan.jpg,berantakan/24-003 berantakan.jpg,berantakan,24-003,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-003 berantakan.jpg,berantakan/24-003 berantakan.jpg,berantakan,24-003,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-003 berantakan.jpg,berantakan/24-003 berantakan.jpg,berantakan,24-003,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-003 berantakan.jpg,berantakan/24-003 berantakan.jpg,berantakan,24-003,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-007 Berantakan 1.jpg,berantakan/24-007 Berantakan 1.jpg,berantakan,24-007,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-007 Berantakan 1.jpg,berantakan/24-007 Berantakan 1.jpg,berantakan,24-007,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-007 Berantakan 1.jpg,berantakan/24-007 Berantakan 1.jpg,berantakan,24-007,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-007 Berantakan 1.jpg,berantakan/24-007 Berantakan 1.jpg,berantakan,24-007,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-007 Berantakan 2.jpg,berantakan/24-007 Berantakan 2.jpg,berantakan,24-007,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-007 Berantakan 2.jpg,berantakan/24-007 Berantakan 2.jpg,berantakan,24-007,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-007 Berantakan 2.jpg,berantakan/24-007 Berantakan 2.jpg,berantakan,24-007,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-007 Berantakan 2.jpg,berantakan/24-007 Berantakan 2.jpg,berantakan,24-007,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-007 Berantakan 3.jpg,berantakan/24-007 Berantakan 3.jpg,berantakan,24-007,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-007 Berantakan 3.jpg,berantakan/24-007 Berantakan 3.jpg,berantakan,24-007,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-007 Berantakan 3.jpg,berantakan/24-007 Berantakan 3.jpg,berantakan,24-007,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-007 Berantakan 3.jpg,berantakan/24-007 Berantakan 3.jpg,berantakan,24-007,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-026 Berantakan 1.jpg,berantakan/24-026 Berantakan 1.jpeg,berantakan,24-026,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-026 Berantakan 1.jpg,berantakan/24-026 Berantakan 1.jpeg,berantakan,24-026,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-026 Berantakan 1.jpg,berantakan/24-026 Berantakan 1.jpeg,berantakan,24-026,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-026 Berantakan 1.jpg,berantakan/24-026 Berantakan 1.jpeg,berantakan,24-026,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-026 Berantakan 2.jpg,berantakan/24-026 Berantakan 2.jpeg,berantakan,24-026,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-026 Berantakan 2.jpg,berantakan/24-026 Berantakan 2.jpeg,berantakan,24-026,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-026 Berantakan 2.jpg,berantakan/24-026 Berantakan 2.jpeg,berantakan,24-026,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-026 Berantakan 2.jpg,berantakan/24-026 Berantakan 2.jpeg,berantakan,24-026,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-026 Berantakan 3.jpg,berantakan/24-026 Berantakan 3.jpeg,berantakan,24-026,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-026 Berantakan 3.jpg,berantakan/24-026 Berantakan 3.jpeg,berantakan,24-026,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-026 Berantakan 3.jpg,berantakan/24-026 Berantakan 3.jpeg,berantakan,24-026,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-026 Berantakan 3.jpg,berantakan/24-026 Berantakan 3.jpeg,berantakan,24-026,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-027 Berantakan 1.jpg,berantakan/24-027 Berantakan 1.jpg,berantakan,24-027,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-027 Berantakan 1.jpg,berantakan/24-027 Berantakan 1.jpg,berantakan,24-027,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-027 Berantakan 1.jpg,berantakan/24-027 Berantakan 1.jpg,berantakan,24-027,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-027 Berantakan 1.jpg,berantakan/24-027 Berantakan 1.jpg,berantakan,24-027,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-027 Berantakan 2.jpg,berantakan/24-027 Berantakan 2.jpg,berantakan,24-027,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-027 Berantakan 2.jpg,berantakan/24-027 Berantakan 2.jpg,berantakan,24-027,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-027 Berantakan 2.jpg,berantakan/24-027 Berantakan 2.jpg,berantakan,24-027,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-027 Berantakan 2.jpg,berantakan/24-027 Berantakan 2.jpg,berantakan,24-027,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-027 Berantakan 3.jpg,berantakan/24-027 Berantakan 3.jpg,berantakan,24-027,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-027 Berantakan 3.jpg,berantakan/24-027 Berantakan 3.jpg,berantakan,24-027,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-027 Berantakan 3.jpg,berantakan/24-027 Berantakan 3.jpg,berantakan,24-027,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-027 Berantakan 3.jpg,berantakan/24-027 Berantakan 3.jpg,berantakan,24-027,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-034 Berantakan 1.jpg,berantakan/24-034 Berantakan 1.jpg,berantakan,24-034,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-034 Berantakan 1.jpg,berantakan/24-034 Berantakan 1.jpg,berantakan,24-034,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-034 Berantakan 1.jpg,berantakan/24-034 Berantakan 1.jpg,berantakan,24-034,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-034 Berantakan 1.jpg,berantakan/24-034 Berantakan 1.jpg,berantakan,24-034,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-034 Berantakan 2.jpg,berantakan/24-034 Berantakan 2.jpg,berantakan,24-034,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-034 Berantakan 2.jpg,berantakan/24-034 Berantakan 2.jpg,berantakan,24-034,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-034 Berantakan 2.jpg,berantakan/24-034 Berantakan 2.jpg,berantakan,24-034,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-034 Berantakan 2.jpg,berantakan/24-034 Berantakan 2.jpg,berantakan,24-034,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-034 Berantakan 3.jpg,berantakan/24-034 Berantakan 3.jpg,berantakan,24-034,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-034 Berantakan 3.jpg,berantakan/24-034 Berantakan 3.jpg,berantakan,24-034,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-034 Berantakan 3.jpg,berantakan/24-034 Berantakan 3.jpg,berantakan,24-034,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-034 Berantakan 3.jpg,berantakan/24-034 Berantakan 3.jpg,berantakan,24-034,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-053 Berantakan 1.jpg,berantakan/24-053 Berantakan 1.jpg,berantakan,24-053,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-053 Berantakan 1.jpg,berantakan/24-053 Berantakan 1.jpg,berantakan,24-053,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-053 Berantakan 1.jpg,berantakan/24-053 Berantakan 1.jpg,berantakan,24-053,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-053 Berantakan 1.jpg,berantakan/24-053 Berantakan 1.jpg,berantakan,24-053,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-053 Berantakan 2.jpg,berantakan/24-053 Berantakan 2.jpg,berantakan,24-053,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-053 Berantakan 2.jpg,berantakan/24-053 Berantakan 2.jpg,berantakan,24-053,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-053 Berantakan 2.jpg,berantakan/24-053 Berantakan 2.jpg,berantakan,24-053,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-053 Berantakan 2.jpg,berantakan/24-053 Berantakan 2.jpg,berantakan,24-053,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-053 Berantakan 3.jpg,berantakan/24-053 Berantakan 3.jpg,berantakan,24-053,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-053 Berantakan 3.jpg,berantakan/24-053 Berantakan 3.jpg,berantakan,24-053,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-053 Berantakan 3.jpg,berantakan/24-053 Berantakan 3.jpg,berantakan,24-053,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-053 Berantakan 3.jpg,berantakan/24-053 Berantakan 3.jpg,berantakan,24-053,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-068 Berantakan 1.jpg,berantakan/24-068 Berantakan 1.jpeg,berantakan,24-068,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-068 Berantakan 1.jpg,berantakan/24-068 Berantakan 1.jpeg,berantakan,24-068,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-068 Berantakan 1.jpg,berantakan/24-068 Berantakan 1.jpeg,berantakan,24-068,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-068 Berantakan 1.jpg,berantakan/24-068 Berantakan 1.jpeg,berantakan,24-068,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-068 Berantakan 2.jpg,berantakan/24-068 Berantakan 2.jpeg,berantakan,24-068,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-068 Berantakan 2.jpg,berantakan/24-068 Berantakan 2.jpeg,berantakan,24-068,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-068 Berantakan 2.jpg,berantakan/24-068 Berantakan 2.jpeg,berantakan,24-068,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-068 Berantakan 2.jpg,berantakan/24-068 Berantakan 2.jpeg,berantakan,24-068,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-068 Berantakan 3.jpg,berantakan/24-068 Berantakan 3.jpeg,berantakan,24-068,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-068 Berantakan 3.jpg,berantakan/24-068 Berantakan 3.jpeg,berantakan,24-068,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-068 Berantakan 3.jpg,berantakan/24-068 Berantakan 3.jpeg,berantakan,24-068,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-068 Berantakan 3.jpg,berantakan/24-068 Berantakan 3.jpeg,berantakan,24-068,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-071 berantakan 1.jpg,berantakan/24-071 berantakan 1.jpg,berantakan,24-071,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-071 berantakan 1.jpg,berantakan/24-071 berantakan 1.jpg,berantakan,24-071,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-071 berantakan 1.jpg,berantakan/24-071 berantakan 1.jpg,berantakan,24-071,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-071 berantakan 1.jpg,berantakan/24-071 berantakan 1.jpg,berantakan,24-071,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-071 berantakan 2.jpg,berantakan/24-071 berantakan 2.jpg,berantakan,24-071,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-071 berantakan 2.jpg,berantakan/24-071 berantakan 2.jpg,berantakan,24-071,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-071 berantakan 2.jpg,berantakan/24-071 berantakan 2.jpg,berantakan,24-071,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-071 berantakan 2.jpg,berantakan/24-071 berantakan 2.jpg,berantakan,24-071,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-071 berantakan 3.jpg,berantakan/24-071 berantakan 3.jpg,berantakan,24-071,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-071 berantakan 3.jpg,berantakan/24-071 berantakan 3.jpg,berantakan,24-071,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-071 berantakan 3.jpg,berantakan/24-071 berantakan 3.jpg,berantakan,24-071,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-071 berantakan 3.jpg,berantakan/24-071 berantakan 3.jpg,berantakan,24-071,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-074 Berantakan 1.jpg,berantakan/24-074 Berantakan 1.jpeg,berantakan,24-074,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-074 Berantakan 1.jpg,berantakan/24-074 Berantakan 1.jpeg,berantakan,24-074,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-074 Berantakan 1.jpg,berantakan/24-074 Berantakan 1.jpeg,berantakan,24-074,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-074 Berantakan 1.jpg,berantakan/24-074 Berantakan 1.jpeg,berantakan,24-074,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-074 Berantakan 2.jpg,berantakan/24-074 Berantakan 2.jpeg,berantakan,24-074,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-074 Berantakan 2.jpg,berantakan/24-074 Berantakan 2.jpeg,berantakan,24-074,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-074 Berantakan 2.jpg,berantakan/24-074 Berantakan 2.jpeg,berantakan,24-074,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-074 Berantakan 2.jpg,berantakan/24-074 Berantakan 2.jpeg,berantakan,24-074,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-074 Berantakan 3.jpg,berantakan/24-074 Berantakan 3.jpeg,berantakan,24-074,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-074 Berantakan 3.jpg,berantakan/24-074 Berantakan 3.jpeg,berantakan,24-074,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-074 Berantakan 3.jpg,berantakan/24-074 Berantakan 3.jpeg,berantakan,24-074,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-074 Berantakan 3.jpg,berantakan/24-074 Berantakan 3.jpeg,berantakan,24-074,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-078 Berantakan 1.jpg,berantakan/24-078 Berantakan 1.jpeg,berantakan,24-078,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-078 Berantakan 1.jpg,berantakan/24-078 Berantakan 1.jpeg,berantakan,24-078,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-078 Berantakan 1.jpg,berantakan/24-078 Berantakan 1.jpeg,berantakan,24-078,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-078 Berantakan 1.jpg,berantakan/24-078 Berantakan 1.jpeg,berantakan,24-078,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-078 Berantakan 2.jpg,berantakan/24-078 Berantakan 2.jpeg,berantakan,24-078,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-078 Berantakan 2.jpg,berantakan/24-078 Berantakan 2.jpeg,berantakan,24-078,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-078 Berantakan 2.jpg,berantakan/24-078 Berantakan 2.jpeg,berantakan,24-078,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-078 Berantakan 2.jpg,berantakan/24-078 Berantakan 2.jpeg,berantakan,24-078,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-078 Berantakan 3.jpg,berantakan/24-078 Berantakan 3.jpeg,berantakan,24-078,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-078 Berantakan 3.jpg,berantakan/24-078 Berantakan 3.jpeg,berantakan,24-078,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-078 Berantakan 3.jpg,berantakan/24-078 Berantakan 3.jpeg,berantakan,24-078,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-078 Berantakan 3.jpg,berantakan/24-078 Berantakan 3.jpeg,berantakan,24-078,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-079 Berantakan 1.jpg,berantakan/24-079 Berantakan 1.jpeg,berantakan,24-079,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-079 Berantakan 1.jpg,berantakan/24-079 Berantakan 1.jpeg,berantakan,24-079,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-079 Berantakan 1.jpg,berantakan/24-079 Berantakan 1.jpeg,berantakan,24-079,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-079 Berantakan 1.jpg,berantakan/24-079 Berantakan 1.jpeg,berantakan,24-079,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-079 Berantakan 2.jpg,berantakan/24-079 Berantakan 2.jpeg,berantakan,24-079,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-079 Berantakan 2.jpg,berantakan/24-079 Berantakan 2.jpeg,berantakan,24-079,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-079 Berantakan 2.jpg,berantakan/24-079 Berantakan 2.jpeg,berantakan,24-079,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-079 Berantakan 2.jpg,berantakan/24-079 Berantakan 2.jpeg,berantakan,24-079,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-079 Berantakan 3.jpg,berantakan/24-079 Berantakan 3.jpeg,berantakan,24-079,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-079 Berantakan 3.jpg,berantakan/24-079 Berantakan 3.jpeg,berantakan,24-079,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-079 Berantakan 3.jpg,berantakan/24-079 Berantakan 3.jpeg,berantakan,24-079,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-079 Berantakan 3.jpg,berantakan/24-079 Berantakan 3.jpeg,berantakan,24-079,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-081 berantakan 1.jpg,berantakan/24-081 berantakan 1.jpg,berantakan,24-081,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-081 berantakan 1.jpg,berantakan/24-081 berantakan 1.jpg,berantakan,24-081,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-081 berantakan 1.jpg,berantakan/24-081 berantakan 1.jpg,berantakan,24-081,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-081 berantakan 1.jpg,berantakan/24-081 berantakan 1.jpg,berantakan,24-081,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-081 berantakan 2.jpg,berantakan/24-081 berantakan 2.jpg,berantakan,24-081,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-081 berantakan 2.jpg,berantakan/24-081 berantakan 2.jpg,berantakan,24-081,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-081 berantakan 2.jpg,berantakan/24-081 berantakan 2.jpg,berantakan,24-081,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-081 berantakan 2.jpg,berantakan/24-081 berantakan 2.jpg,berantakan,24-081,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-081 berantakan 3.jpg,berantakan/24-081 berantakan 3.jpg,berantakan,24-081,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-081 berantakan 3.jpg,berantakan/24-081 berantakan 3.jpg,berantakan,24-081,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-081 berantakan 3.jpg,berantakan/24-081 berantakan 3.jpg,berantakan,24-081,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-081 berantakan 3.jpg,berantakan/24-081 berantakan 3.jpg,berantakan,24-081,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-087 berantakan 1.jpg,berantakan/24-087 berantakan 1.jpeg,berantakan,24-087,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-087 berantakan 1.jpg,berantakan/24-087 berantakan 1.jpeg,berantakan,24-087,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-087 berantakan 1.jpg,berantakan/24-087 berantakan 1.jpeg,berantakan,24-087,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-087 berantakan 1.jpg,berantakan/24-087 berantakan 1.jpeg,berantakan,24-087,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-087 berantakan 2.jpg,berantakan/24-087 berantakan 2.jpeg,berantakan,24-087,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-087 berantakan 2.jpg,berantakan/24-087 berantakan 2.jpeg,berantakan,24-087,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-087 berantakan 2.jpg,berantakan/24-087 berantakan 2.jpeg,berantakan,24-087,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-087 berantakan 2.jpg,berantakan/24-087 berantakan 2.jpeg,berantakan,24-087,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-087 berantakan 3.jpg,berantakan/24-087 berantakan 3.jpeg,berantakan,24-087,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-087 berantakan 3.jpg,berantakan/24-087 berantakan 3.jpeg,berantakan,24-087,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-087 berantakan 3.jpg,berantakan/24-087 berantakan 3.jpeg,berantakan,24-087,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-087 berantakan 3.jpg,berantakan/24-087 berantakan 3.jpeg,berantakan,24-087,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-098 berangakan 1.jpg,berantakan/24-098 berangakan 1.jpg,berantakan,24-098,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-098 berangakan 1.jpg,berantakan/24-098 berangakan 1.jpg,berantakan,24-098,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-098 berangakan 1.jpg,berantakan/24-098 berangakan 1.jpg,berantakan,24-098,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-098 berangakan 1.jpg,berantakan/24-098 berangakan 1.jpg,berantakan,24-098,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-098 berantakan 2.jpg,berantakan/24-098 berantakan 2.jpg,berantakan,24-098,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-098 berantakan 2.jpg,berantakan/24-098 berantakan 2.jpg,berantakan,24-098,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-098 berantakan 2.jpg,berantakan/24-098 berantakan 2.jpg,berantakan,24-098,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-098 berantakan 2.jpg,berantakan/24-098 berantakan 2.jpg,berantakan,24-098,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-098 berantakan 3.jpg,berantakan/24-098 berantakan 3.jpg,berantakan,24-098,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-098 berantakan 3.jpg,berantakan/24-098 berantakan 3.jpg,berantakan,24-098,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-098 berantakan 3.jpg,berantakan/24-098 berantakan 3.jpg,berantakan,24-098,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-098 berantakan 3.jpg,berantakan/24-098 berantakan 3.jpg,berantakan,24-098,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-101 Sepatu berantakan1.jpg,berantakan/24-101 Sepatu berantakan1.jpg,berantakan,24-101,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-101 Sepatu berantakan1.jpg,berantakan/24-101 Sepatu berantakan1.jpg,berantakan,24-101,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-101 Sepatu berantakan1.jpg,berantakan/24-101 Sepatu berantakan1.jpg,berantakan,24-101,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-101 Sepatu berantakan1.jpg,berantakan/24-101 Sepatu berantakan1.jpg,berantakan,24-101,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-101 Sepatu berantakan2.jpg,berantakan/24-101 Sepatu berantakan2.jpg,berantakan,24-101,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-101 Sepatu berantakan2.jpg,berantakan/24-101 Sepatu berantakan2.jpg,berantakan,24-101,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-101 Sepatu berantakan2.jpg,berantakan/24-101 Sepatu berantakan2.jpg,berantakan,24-101,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-101 Sepatu berantakan2.jpg,berantakan/24-101 Sepatu berantakan2.jpg,berantakan,24-101,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-101 Sepatu berantakan3.jpg,berantakan/24-101 Sepatu berantakan3.jpg,berantakan,24-101,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-101 Sepatu berantakan3.jpg,berantakan/24-101 Sepatu berantakan3.jpg,berantakan,24-101,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-101 Sepatu berantakan3.jpg,berantakan/24-101 Sepatu berantakan3.jpg,berantakan,24-101,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-101 Sepatu berantakan3.jpg,berantakan/24-101 Sepatu berantakan3.jpg,berantakan,24-101,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-119 1.jpg,berantakan/24-119 1.jpg,berantakan,24-119,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-119 1.jpg,berantakan/24-119 1.jpg,berantakan,24-119,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-119 1.jpg,berantakan/24-119 1.jpg,berantakan,24-119,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-119 1.jpg,berantakan/24-119 1.jpg,berantakan,24-119,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-119 2.jpg,berantakan/24-119 2.jpg,berantakan,24-119,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-119 2.jpg,berantakan/24-119 2.jpg,berantakan,24-119,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-119 2.jpg,berantakan/24-119 2.jpg,berantakan,24-119,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-119 2.jpg,berantakan/24-119 2.jpg,berantakan,24-119,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-119 3.jpg,berantakan/24-119 3.jpg,berantakan,24-119,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-119 3.jpg,berantakan/24-119 3.jpg,berantakan,24-119,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-119 3.jpg,berantakan/24-119 3.jpg,berantakan,24-119,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-119 3.jpg,berantakan/24-119 3.jpg,berantakan,24-119,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-125_Berantakan1.jpg,berantakan/24-125_Berantakan1.jpg,berantakan,24-125,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-125_Berantakan1.jpg,berantakan/24-125_Berantakan1.jpg,berantakan,24-125,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-125_Berantakan1.jpg,berantakan/24-125_Berantakan1.jpg,berantakan,24-125,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-125_Berantakan1.jpg,berantakan/24-125_Berantakan1.jpg,berantakan,24-125,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-125_Berantakan2.jpg,berantakan/24-125_Berantakan2.jpg,berantakan,24-125,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-125_Berantakan2.jpg,berantakan/24-125_Berantakan2.jpg,berantakan,24-125,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-125_Berantakan2.jpg,berantakan/24-125_Berantakan2.jpg,berantakan,24-125,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-125_Berantakan2.jpg,berantakan/24-125_Berantakan2.jpg,berantakan,24-125,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-125_berantakan3.jpg,berantakan/24-125_berantakan3.jpg,berantakan,24-125,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-125_berantakan3.jpg,berantakan/24-125_berantakan3.jpg,berantakan,24-125,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-125_berantakan3.jpg,berantakan/24-125_berantakan3.jpg,berantakan,24-125,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-125_berantakan3.jpg,berantakan/24-125_berantakan3.jpg,berantakan,24-125,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-131 berantakan 1.jpg,berantakan/24-131 berantakan 1.jpg,berantakan,24-131,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-131 berantakan 1.jpg,berantakan/24-131 berantakan 1.jpg,berantakan,24-131,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-131 berantakan 1.jpg,berantakan/24-131 berantakan 1.jpg,berantakan,24-131,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-131 berantakan 1.jpg,berantakan/24-131 berantakan 1.jpg,berantakan,24-131,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-131 berantakan 2.jpg,berantakan/24-131 berantakan 2.jpg,berantakan,24-131,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-131 berantakan 2.jpg,berantakan/24-131 berantakan 2.jpg,berantakan,24-131,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-131 berantakan 2.jpg,berantakan/24-131 berantakan 2.jpg,berantakan,24-131,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-131 berantakan 2.jpg,berantakan/24-131 berantakan 2.jpg,berantakan,24-131,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-131 berantakan 3.jpg,berantakan/24-131 berantakan 3.jpg,berantakan,24-131,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-131 berantakan 3.jpg,berantakan/24-131 berantakan 3.jpg,berantakan,24-131,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-131 berantakan 3.jpg,berantakan/24-131 berantakan 3.jpg,berantakan,24-131,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-131 berantakan 3.jpg,berantakan/24-131 berantakan 3.jpg,berantakan,24-131,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-137 berantakan 2.jpg,berantakan/24-137 berantakan 2.jpeg,berantakan,24-137,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-137 berantakan 2.jpg,berantakan/24-137 berantakan 2.jpeg,berantakan,24-137,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-137 berantakan 2.jpg,berantakan/24-137 berantakan 2.jpeg,berantakan,24-137,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-137 berantakan 2.jpg,berantakan/24-137 berantakan 2.jpeg,berantakan,24-137,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-137 berantakan 3.jpg,berantakan/24-137 berantakan 3.jpeg,berantakan,24-137,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-137 berantakan 3.jpg,berantakan/24-137 berantakan 3.jpeg,berantakan,24-137,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-137 berantakan 3.jpg,berantakan/24-137 berantakan 3.jpeg,berantakan,24-137,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-137 berantakan 3.jpg,berantakan/24-137 berantakan 3.jpeg,berantakan,24-137,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-145 berantakan 1.jpg,berantakan/24-145 berantakan 1.jpg,berantakan,24-145,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-145 berantakan 1.jpg,berantakan/24-145 berantakan 1.jpg,berantakan,24-145,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-145 berantakan 1.jpg,berantakan/24-145 berantakan 1.jpg,berantakan,24-145,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-145 berantakan 1.jpg,berantakan/24-145 berantakan 1.jpg,berantakan,24-145,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-145 berantakan 2.jpg,berantakan/24-145 berantakan 2.jpg,berantakan,24-145,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-145 berantakan 2.jpg,berantakan/24-145 berantakan 2.jpg,berantakan,24-145,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-145 berantakan 2.jpg,berantakan/24-145 berantakan 2.jpg,berantakan,24-145,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-145 berantakan 2.jpg,berantakan/24-145 berantakan 2.jpg,berantakan,24-145,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-145 berantakan 3.jpg,berantakan/24-145 berantakan 3.jpg,berantakan,24-145,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-145 berantakan 3.jpg,berantakan/24-145 berantakan 3.jpg,berantakan,24-145,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-145 berantakan 3.jpg,berantakan/24-145 berantakan 3.jpg,berantakan,24-145,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-145 berantakan 3.jpg,berantakan/24-145 berantakan 3.jpg,berantakan,24-145,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-169 Berantakan 1.jpg,berantakan/24-169 Berantakan 1.jpg,berantakan,24-169,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-169 Berantakan 1.jpg,berantakan/24-169 Berantakan 1.jpg,berantakan,24-169,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-169 Berantakan 1.jpg,berantakan/24-169 Berantakan 1.jpg,berantakan,24-169,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-169 Berantakan 1.jpg,berantakan/24-169 Berantakan 1.jpg,berantakan,24-169,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-169 Berantakan 2.jpg,berantakan/24-169 Berantakan 2.jpg,berantakan,24-169,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-169 Berantakan 2.jpg,berantakan/24-169 Berantakan 2.jpg,berantakan,24-169,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-169 Berantakan 2.jpg,berantakan/24-169 Berantakan 2.jpg,berantakan,24-169,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-169 Berantakan 2.jpg,berantakan/24-169 Berantakan 2.jpg,berantakan,24-169,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-169 Berantakan 3.jpg,berantakan/24-169 Berantakan 3.jpg,berantakan,24-169,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-169 Berantakan 3.jpg,berantakan/24-169 Berantakan 3.jpg,berantakan,24-169,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-169 Berantakan 3.jpg,berantakan/24-169 Berantakan 3.jpg,berantakan,24-169,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-169 Berantakan 3.jpg,berantakan/24-169 Berantakan 3.jpg,berantakan,24-169,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-179 berantakan 1.jpg,berantakan/24-179 berantakan 1.jpg,berantakan,24-179,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-179 berantakan 1.jpg,berantakan/24-179 berantakan 1.jpg,berantakan,24-179,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-179 berantakan 1.jpg,berantakan/24-179 berantakan 1.jpg,berantakan,24-179,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-179 berantakan 1.jpg,berantakan/24-179 berantakan 1.jpg,berantakan,24-179,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-179 berantakan 2.jpg,berantakan/24-179 berantakan 2.jpg,berantakan,24-179,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-179 berantakan 2.jpg,berantakan/24-179 berantakan 2.jpg,berantakan,24-179,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-179 berantakan 2.jpg,berantakan/24-179 berantakan 2.jpg,berantakan,24-179,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-179 berantakan 2.jpg,berantakan/24-179 berantakan 2.jpg,berantakan,24-179,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-179 berantakan 3.jpg,berantakan/24-179 berantakan 3.jpg,berantakan,24-179,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-179 berantakan 3.jpg,berantakan/24-179 berantakan 3.jpg,berantakan,24-179,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-179 berantakan 3.jpg,berantakan/24-179 berantakan 3.jpg,berantakan,24-179,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-179 berantakan 3.jpg,berantakan/24-179 berantakan 3.jpg,berantakan,24-179,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-190 Berantakan 1.jpg,berantakan/24-190 Berantakan 1.jpg,berantakan,24-190,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-190 Berantakan 1.jpg,berantakan/24-190 Berantakan 1.jpg,berantakan,24-190,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-190 Berantakan 1.jpg,berantakan/24-190 Berantakan 1.jpg,berantakan,24-190,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-190 Berantakan 1.jpg,berantakan/24-190 Berantakan 1.jpg,berantakan,24-190,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-190 Berantakan 2.jpg,berantakan/24-190 Berantakan 2.jpg,berantakan,24-190,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-190 Berantakan 2.jpg,berantakan/24-190 Berantakan 2.jpg,berantakan,24-190,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-190 Berantakan 2.jpg,berantakan/24-190 Berantakan 2.jpg,berantakan,24-190,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-190 Berantakan 2.jpg,berantakan/24-190 Berantakan 2.jpg,berantakan,24-190,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-190 Berantakan 3.jpg,berantakan/24-190 Berantakan 3.jpg,berantakan,24-190,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-190 Berantakan 3.jpg,berantakan/24-190 Berantakan 3.jpg,berantakan,24-190,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-190 Berantakan 3.jpg,berantakan/24-190 Berantakan 3.jpg,berantakan,24-190,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-190 Berantakan 3.jpg,berantakan/24-190 Berantakan 3.jpg,berantakan,24-190,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-196 berantakan1.jpg,berantakan/24-196 berantakan1.jpeg,berantakan,24-196,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-196 berantakan1.jpg,berantakan/24-196 berantakan1.jpeg,berantakan,24-196,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-196 berantakan1.jpg,berantakan/24-196 berantakan1.jpeg,berantakan,24-196,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-196 berantakan1.jpg,berantakan/24-196 berantakan1.jpeg,berantakan,24-196,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-196 berantakan2.jpg,berantakan/24-196 berantakan2.jpeg,berantakan,24-196,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-196 berantakan2.jpg,berantakan/24-196 berantakan2.jpeg,berantakan,24-196,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-196 berantakan2.jpg,berantakan/24-196 berantakan2.jpeg,berantakan,24-196,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-196 berantakan2.jpg,berantakan/24-196 berantakan2.jpeg,berantakan,24-196,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-196 berantakan3.jpg,berantakan/24-196 berantakan3.jpeg,berantakan,24-196,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-196 berantakan3.jpg,berantakan/24-196 berantakan3.jpeg,berantakan,24-196,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-196 berantakan3.jpg,berantakan/24-196 berantakan3.jpeg,berantakan,24-196,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-196 berantakan3.jpg,berantakan/24-196 berantakan3.jpeg,berantakan,24-196,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-202 berantakan 1.jpg,berantakan/24-202 berantakan 1.jpeg,berantakan,24-202,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-202 berantakan 1.jpg,berantakan/24-202 berantakan 1.jpeg,berantakan,24-202,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-202 berantakan 1.jpg,berantakan/24-202 berantakan 1.jpeg,berantakan,24-202,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-202 berantakan 1.jpg,berantakan/24-202 berantakan 1.jpeg,berantakan,24-202,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-202 berantakan 2.jpg,berantakan/24-202 berantakan 2.jpeg,berantakan,24-202,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-202 berantakan 2.jpg,berantakan/24-202 berantakan 2.jpeg,berantakan,24-202,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-202 berantakan 2.jpg,berantakan/24-202 berantakan 2.jpeg,berantakan,24-202,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-202 berantakan 2.jpg,berantakan/24-202 berantakan 2.jpeg,berantakan,24-202,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-202 berantakan 3.jpg,berantakan/24-202 berantakan 3.jpeg,berantakan,24-202,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-202 berantakan 3.jpg,berantakan/24-202 berantakan 3.jpeg,berantakan,24-202,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-202 berantakan 3.jpg,berantakan/24-202 berantakan 3.jpeg,berantakan,24-202,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-202 berantakan 3.jpg,berantakan/24-202 berantakan 3.jpeg,berantakan,24-202,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-228 Berantakan 1.jpg,berantakan/24-228 Berantakan 1.jpeg,berantakan,24-228,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-228 Berantakan 1.jpg,berantakan/24-228 Berantakan 1.jpeg,berantakan,24-228,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-228 Berantakan 1.jpg,berantakan/24-228 Berantakan 1.jpeg,berantakan,24-228,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-228 Berantakan 1.jpg,berantakan/24-228 Berantakan 1.jpeg,berantakan,24-228,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-228 Berantakan 2.jpg,berantakan/24-228 Berantakan 2.jpeg,berantakan,24-228,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-228 Berantakan 2.jpg,berantakan/24-228 Berantakan 2.jpeg,berantakan,24-228,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-228 Berantakan 2.jpg,berantakan/24-228 Berantakan 2.jpeg,berantakan,24-228,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-228 Berantakan 2.jpg,berantakan/24-228 Berantakan 2.jpeg,berantakan,24-228,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\orig__24-228 Berantakan 3.jpg,berantakan/24-228 Berantakan 3.jpeg,berantakan,24-228,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\lowres__24-228 Berantakan 3.jpg,berantakan/24-228 Berantakan 3.jpeg,berantakan,24-228,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\blur_gray__24-228 Berantakan 3.jpg,berantakan/24-228 Berantakan 3.jpeg,berantakan,24-228,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\berantakan\esp32_combo__24-228 Berantakan 3.jpg,berantakan/24-228 Berantakan 3.jpeg,berantakan,24-228,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-003 Rapi 2.jpg,rapi/24-003 Rapi 2.jpg,tidak_berantakan,24-003,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-003 Rapi 2.jpg,rapi/24-003 Rapi 2.jpg,tidak_berantakan,24-003,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-003 Rapi 2.jpg,rapi/24-003 Rapi 2.jpg,tidak_berantakan,24-003,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-003 Rapi 2.jpg,rapi/24-003 Rapi 2.jpg,tidak_berantakan,24-003,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-003 Rapi 3.jpg,rapi/24-003 Rapi 3.jpg,tidak_berantakan,24-003,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-003 Rapi 3.jpg,rapi/24-003 Rapi 3.jpg,tidak_berantakan,24-003,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-003 Rapi 3.jpg,rapi/24-003 Rapi 3.jpg,tidak_berantakan,24-003,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-003 Rapi 3.jpg,rapi/24-003 Rapi 3.jpg,tidak_berantakan,24-003,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-003 Rapi.jpg,rapi/24-003 Rapi.jpeg,tidak_berantakan,24-003,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-003 Rapi.jpg,rapi/24-003 Rapi.jpeg,tidak_berantakan,24-003,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-003 Rapi.jpg,rapi/24-003 Rapi.jpeg,tidak_berantakan,24-003,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-003 Rapi.jpg,rapi/24-003 Rapi.jpeg,tidak_berantakan,24-003,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-007 Rapi 1.jpg,rapi/24-007 Rapi 1.jpg,tidak_berantakan,24-007,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-007 Rapi 1.jpg,rapi/24-007 Rapi 1.jpg,tidak_berantakan,24-007,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-007 Rapi 1.jpg,rapi/24-007 Rapi 1.jpg,tidak_berantakan,24-007,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-007 Rapi 1.jpg,rapi/24-007 Rapi 1.jpg,tidak_berantakan,24-007,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-007 Rapi 2.jpg,rapi/24-007 Rapi 2.jpg,tidak_berantakan,24-007,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-007 Rapi 2.jpg,rapi/24-007 Rapi 2.jpg,tidak_berantakan,24-007,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-007 Rapi 2.jpg,rapi/24-007 Rapi 2.jpg,tidak_berantakan,24-007,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-007 Rapi 2.jpg,rapi/24-007 Rapi 2.jpg,tidak_berantakan,24-007,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-007 Rapi 3.jpg,rapi/24-007 Rapi 3.jpg,tidak_berantakan,24-007,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-007 Rapi 3.jpg,rapi/24-007 Rapi 3.jpg,tidak_berantakan,24-007,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-007 Rapi 3.jpg,rapi/24-007 Rapi 3.jpg,tidak_berantakan,24-007,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-007 Rapi 3.jpg,rapi/24-007 Rapi 3.jpg,tidak_berantakan,24-007,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-026 Rapi 1.jpg,rapi/24-026 Rapi 1.jpeg,tidak_berantakan,24-026,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-026 Rapi 1.jpg,rapi/24-026 Rapi 1.jpeg,tidak_berantakan,24-026,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-026 Rapi 1.jpg,rapi/24-026 Rapi 1.jpeg,tidak_berantakan,24-026,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-026 Rapi 1.jpg,rapi/24-026 Rapi 1.jpeg,tidak_berantakan,24-026,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-026 Rapi 2.jpg,rapi/24-026 Rapi 2.jpeg,tidak_berantakan,24-026,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-026 Rapi 2.jpg,rapi/24-026 Rapi 2.jpeg,tidak_berantakan,24-026,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-026 Rapi 2.jpg,rapi/24-026 Rapi 2.jpeg,tidak_berantakan,24-026,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-026 Rapi 2.jpg,rapi/24-026 Rapi 2.jpeg,tidak_berantakan,24-026,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-026 Rapi 3.jpg,rapi/24-026 Rapi 3.jpeg,tidak_berantakan,24-026,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-026 Rapi 3.jpg,rapi/24-026 Rapi 3.jpeg,tidak_berantakan,24-026,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-026 Rapi 3.jpg,rapi/24-026 Rapi 3.jpeg,tidak_berantakan,24-026,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-026 Rapi 3.jpg,rapi/24-026 Rapi 3.jpeg,tidak_berantakan,24-026,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-027 Rapi 1.jpg,rapi/24-027 Rapi 1.jpg,tidak_berantakan,24-027,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-027 Rapi 1.jpg,rapi/24-027 Rapi 1.jpg,tidak_berantakan,24-027,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-027 Rapi 1.jpg,rapi/24-027 Rapi 1.jpg,tidak_berantakan,24-027,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-027 Rapi 1.jpg,rapi/24-027 Rapi 1.jpg,tidak_berantakan,24-027,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-027 Rapi2.jpg,rapi/24-027 Rapi2.jpg,tidak_berantakan,24-027,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-027 Rapi2.jpg,rapi/24-027 Rapi2.jpg,tidak_berantakan,24-027,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-027 Rapi2.jpg,rapi/24-027 Rapi2.jpg,tidak_berantakan,24-027,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-027 Rapi2.jpg,rapi/24-027 Rapi2.jpg,tidak_berantakan,24-027,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-027 Rapi3.jpg,rapi/24-027 Rapi3.jpg,tidak_berantakan,24-027,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-027 Rapi3.jpg,rapi/24-027 Rapi3.jpg,tidak_berantakan,24-027,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-027 Rapi3.jpg,rapi/24-027 Rapi3.jpg,tidak_berantakan,24-027,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-027 Rapi3.jpg,rapi/24-027 Rapi3.jpg,tidak_berantakan,24-027,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-034 Rapi 1.jpg,rapi/24-034 Rapi 1.jpg,tidak_berantakan,24-034,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-034 Rapi 1.jpg,rapi/24-034 Rapi 1.jpg,tidak_berantakan,24-034,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-034 Rapi 1.jpg,rapi/24-034 Rapi 1.jpg,tidak_berantakan,24-034,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-034 Rapi 1.jpg,rapi/24-034 Rapi 1.jpg,tidak_berantakan,24-034,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-034 Rapi 2.jpg,rapi/24-034 Rapi 2.jpg,tidak_berantakan,24-034,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-034 Rapi 2.jpg,rapi/24-034 Rapi 2.jpg,tidak_berantakan,24-034,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-034 Rapi 2.jpg,rapi/24-034 Rapi 2.jpg,tidak_berantakan,24-034,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-034 Rapi 2.jpg,rapi/24-034 Rapi 2.jpg,tidak_berantakan,24-034,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-034 Rapi 3.jpg,rapi/24-034 Rapi 3.jpeg,tidak_berantakan,24-034,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-034 Rapi 3.jpg,rapi/24-034 Rapi 3.jpeg,tidak_berantakan,24-034,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-034 Rapi 3.jpg,rapi/24-034 Rapi 3.jpeg,tidak_berantakan,24-034,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-034 Rapi 3.jpg,rapi/24-034 Rapi 3.jpeg,tidak_berantakan,24-034,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-053 Rapi 1.jpg,rapi/24-053 Rapi 1.jpg,tidak_berantakan,24-053,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-053 Rapi 1.jpg,rapi/24-053 Rapi 1.jpg,tidak_berantakan,24-053,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-053 Rapi 1.jpg,rapi/24-053 Rapi 1.jpg,tidak_berantakan,24-053,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-053 Rapi 1.jpg,rapi/24-053 Rapi 1.jpg,tidak_berantakan,24-053,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-053 Rapi 2.jpg,rapi/24-053 Rapi 2.jpg,tidak_berantakan,24-053,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-053 Rapi 2.jpg,rapi/24-053 Rapi 2.jpg,tidak_berantakan,24-053,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-053 Rapi 2.jpg,rapi/24-053 Rapi 2.jpg,tidak_berantakan,24-053,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-053 Rapi 2.jpg,rapi/24-053 Rapi 2.jpg,tidak_berantakan,24-053,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-053 Rapi 3.jpg,rapi/24-053 Rapi 3.jpg,tidak_berantakan,24-053,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-053 Rapi 3.jpg,rapi/24-053 Rapi 3.jpg,tidak_berantakan,24-053,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-053 Rapi 3.jpg,rapi/24-053 Rapi 3.jpg,tidak_berantakan,24-053,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-053 Rapi 3.jpg,rapi/24-053 Rapi 3.jpg,tidak_berantakan,24-053,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-068 Rapi 1.jpg,rapi/24-068 Rapi 1.jpeg,tidak_berantakan,24-068,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-068 Rapi 1.jpg,rapi/24-068 Rapi 1.jpeg,tidak_berantakan,24-068,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-068 Rapi 1.jpg,rapi/24-068 Rapi 1.jpeg,tidak_berantakan,24-068,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-068 Rapi 1.jpg,rapi/24-068 Rapi 1.jpeg,tidak_berantakan,24-068,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-068 Rapi 2.jpg,rapi/24-068 Rapi 2.jpeg,tidak_berantakan,24-068,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-068 Rapi 2.jpg,rapi/24-068 Rapi 2.jpeg,tidak_berantakan,24-068,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-068 Rapi 2.jpg,rapi/24-068 Rapi 2.jpeg,tidak_berantakan,24-068,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-068 Rapi 2.jpg,rapi/24-068 Rapi 2.jpeg,tidak_berantakan,24-068,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-068 Rapi 3.jpg,rapi/24-068 Rapi 3.jpeg,tidak_berantakan,24-068,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-068 Rapi 3.jpg,rapi/24-068 Rapi 3.jpeg,tidak_berantakan,24-068,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-068 Rapi 3.jpg,rapi/24-068 Rapi 3.jpeg,tidak_berantakan,24-068,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-068 Rapi 3.jpg,rapi/24-068 Rapi 3.jpeg,tidak_berantakan,24-068,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-074 Rapi 1.jpg,rapi/24-074 Rapi 1.jpeg,tidak_berantakan,24-074,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-074 Rapi 1.jpg,rapi/24-074 Rapi 1.jpeg,tidak_berantakan,24-074,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-074 Rapi 1.jpg,rapi/24-074 Rapi 1.jpeg,tidak_berantakan,24-074,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-074 Rapi 1.jpg,rapi/24-074 Rapi 1.jpeg,tidak_berantakan,24-074,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-074 Rapi 2.jpg,rapi/24-074 Rapi 2.jpeg,tidak_berantakan,24-074,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-074 Rapi 2.jpg,rapi/24-074 Rapi 2.jpeg,tidak_berantakan,24-074,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-074 Rapi 2.jpg,rapi/24-074 Rapi 2.jpeg,tidak_berantakan,24-074,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-074 Rapi 2.jpg,rapi/24-074 Rapi 2.jpeg,tidak_berantakan,24-074,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-074 Rapi 3.jpg,rapi/24-074 Rapi 3.jpeg,tidak_berantakan,24-074,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-074 Rapi 3.jpg,rapi/24-074 Rapi 3.jpeg,tidak_berantakan,24-074,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-074 Rapi 3.jpg,rapi/24-074 Rapi 3.jpeg,tidak_berantakan,24-074,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-074 Rapi 3.jpg,rapi/24-074 Rapi 3.jpeg,tidak_berantakan,24-074,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-078 Rapi 3.jpg,rapi/24-078 Rapi 3.jpeg,tidak_berantakan,24-078,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-078 Rapi 3.jpg,rapi/24-078 Rapi 3.jpeg,tidak_berantakan,24-078,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-078 Rapi 3.jpg,rapi/24-078 Rapi 3.jpeg,tidak_berantakan,24-078,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-078 Rapi 3.jpg,rapi/24-078 Rapi 3.jpeg,tidak_berantakan,24-078,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-079 Rapi 1.jpg,rapi/24-079 Rapi 1.jpeg,tidak_berantakan,24-079,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-079 Rapi 1.jpg,rapi/24-079 Rapi 1.jpeg,tidak_berantakan,24-079,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-079 Rapi 1.jpg,rapi/24-079 Rapi 1.jpeg,tidak_berantakan,24-079,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-079 Rapi 1.jpg,rapi/24-079 Rapi 1.jpeg,tidak_berantakan,24-079,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-081 rapi 1.jpg,rapi/24-081 rapi 1.jpg,tidak_berantakan,24-081,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-081 rapi 1.jpg,rapi/24-081 rapi 1.jpg,tidak_berantakan,24-081,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-081 rapi 1.jpg,rapi/24-081 rapi 1.jpg,tidak_berantakan,24-081,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-081 rapi 1.jpg,rapi/24-081 rapi 1.jpg,tidak_berantakan,24-081,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-081 rapi 2.jpg,rapi/24-081 rapi 2.jpg,tidak_berantakan,24-081,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-081 rapi 2.jpg,rapi/24-081 rapi 2.jpg,tidak_berantakan,24-081,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-081 rapi 2.jpg,rapi/24-081 rapi 2.jpg,tidak_berantakan,24-081,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-081 rapi 2.jpg,rapi/24-081 rapi 2.jpg,tidak_berantakan,24-081,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-081 Rapi 3.jpg,rapi/24-081 Rapi 3.jpg,tidak_berantakan,24-081,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-081 Rapi 3.jpg,rapi/24-081 Rapi 3.jpg,tidak_berantakan,24-081,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-081 Rapi 3.jpg,rapi/24-081 Rapi 3.jpg,tidak_berantakan,24-081,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-081 Rapi 3.jpg,rapi/24-081 Rapi 3.jpg,tidak_berantakan,24-081,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-087 rapi 1.jpg,rapi/24-087 rapi 1.jpeg,tidak_berantakan,24-087,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-087 rapi 1.jpg,rapi/24-087 rapi 1.jpeg,tidak_berantakan,24-087,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-087 rapi 1.jpg,rapi/24-087 rapi 1.jpeg,tidak_berantakan,24-087,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-087 rapi 1.jpg,rapi/24-087 rapi 1.jpeg,tidak_berantakan,24-087,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-087 rapi 2.jpg,rapi/24-087 rapi 2.jpeg,tidak_berantakan,24-087,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-087 rapi 2.jpg,rapi/24-087 rapi 2.jpeg,tidak_berantakan,24-087,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-087 rapi 2.jpg,rapi/24-087 rapi 2.jpeg,tidak_berantakan,24-087,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-087 rapi 2.jpg,rapi/24-087 rapi 2.jpeg,tidak_berantakan,24-087,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-087 rapi 3.jpg,rapi/24-087 rapi 3.jpeg,tidak_berantakan,24-087,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-087 rapi 3.jpg,rapi/24-087 rapi 3.jpeg,tidak_berantakan,24-087,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-087 rapi 3.jpg,rapi/24-087 rapi 3.jpeg,tidak_berantakan,24-087,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-087 rapi 3.jpg,rapi/24-087 rapi 3.jpeg,tidak_berantakan,24-087,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-098 rapi 1.jpg,rapi/24-098 rapi 1.jpg,tidak_berantakan,24-098,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-098 rapi 1.jpg,rapi/24-098 rapi 1.jpg,tidak_berantakan,24-098,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-098 rapi 1.jpg,rapi/24-098 rapi 1.jpg,tidak_berantakan,24-098,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-098 rapi 1.jpg,rapi/24-098 rapi 1.jpg,tidak_berantakan,24-098,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-101 Sepatu rapi1.jpg,rapi/24-101 Sepatu rapi1.jpg,tidak_berantakan,24-101,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-101 Sepatu rapi1.jpg,rapi/24-101 Sepatu rapi1.jpg,tidak_berantakan,24-101,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-101 Sepatu rapi1.jpg,rapi/24-101 Sepatu rapi1.jpg,tidak_berantakan,24-101,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-101 Sepatu rapi1.jpg,rapi/24-101 Sepatu rapi1.jpg,tidak_berantakan,24-101,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-101 Sepatu rapi2.jpg,rapi/24-101 Sepatu rapi2.jpg,tidak_berantakan,24-101,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-101 Sepatu rapi2.jpg,rapi/24-101 Sepatu rapi2.jpg,tidak_berantakan,24-101,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-101 Sepatu rapi2.jpg,rapi/24-101 Sepatu rapi2.jpg,tidak_berantakan,24-101,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-101 Sepatu rapi2.jpg,rapi/24-101 Sepatu rapi2.jpg,tidak_berantakan,24-101,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-101 Sepatu rapi3.jpg,rapi/24-101 Sepatu rapi3.jpg,tidak_berantakan,24-101,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-101 Sepatu rapi3.jpg,rapi/24-101 Sepatu rapi3.jpg,tidak_berantakan,24-101,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-101 Sepatu rapi3.jpg,rapi/24-101 Sepatu rapi3.jpg,tidak_berantakan,24-101,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-101 Sepatu rapi3.jpg,rapi/24-101 Sepatu rapi3.jpg,tidak_berantakan,24-101,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-119 1.jpg,rapi/24-119 1.jpg,tidak_berantakan,24-119,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-119 1.jpg,rapi/24-119 1.jpg,tidak_berantakan,24-119,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-119 1.jpg,rapi/24-119 1.jpg,tidak_berantakan,24-119,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-119 1.jpg,rapi/24-119 1.jpg,tidak_berantakan,24-119,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-119 2.jpg,rapi/24-119 2.jpg,tidak_berantakan,24-119,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-119 2.jpg,rapi/24-119 2.jpg,tidak_berantakan,24-119,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-119 2.jpg,rapi/24-119 2.jpg,tidak_berantakan,24-119,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-119 2.jpg,rapi/24-119 2.jpg,tidak_berantakan,24-119,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-119 3.jpg,rapi/24-119 3.jpg,tidak_berantakan,24-119,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-119 3.jpg,rapi/24-119 3.jpg,tidak_berantakan,24-119,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-119 3.jpg,rapi/24-119 3.jpg,tidak_berantakan,24-119,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-119 3.jpg,rapi/24-119 3.jpg,tidak_berantakan,24-119,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-125_Rapi1.jpg,rapi/24-125_Rapi1.jpg,tidak_berantakan,24-125,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-125_Rapi1.jpg,rapi/24-125_Rapi1.jpg,tidak_berantakan,24-125,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-125_Rapi1.jpg,rapi/24-125_Rapi1.jpg,tidak_berantakan,24-125,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-125_Rapi1.jpg,rapi/24-125_Rapi1.jpg,tidak_berantakan,24-125,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-125_Rapi2.jpg,rapi/24-125_Rapi2.jpg,tidak_berantakan,24-125,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-125_Rapi2.jpg,rapi/24-125_Rapi2.jpg,tidak_berantakan,24-125,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-125_Rapi2.jpg,rapi/24-125_Rapi2.jpg,tidak_berantakan,24-125,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-125_Rapi2.jpg,rapi/24-125_Rapi2.jpg,tidak_berantakan,24-125,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-125_Rapi3.jpg,rapi/24-125_Rapi3.jpg,tidak_berantakan,24-125,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-125_Rapi3.jpg,rapi/24-125_Rapi3.jpg,tidak_berantakan,24-125,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-125_Rapi3.jpg,rapi/24-125_Rapi3.jpg,tidak_berantakan,24-125,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-125_Rapi3.jpg,rapi/24-125_Rapi3.jpg,tidak_berantakan,24-125,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-137 rapi 3.jpg,rapi/24-137 rapi 3.jpg,tidak_berantakan,24-137,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-137 rapi 3.jpg,rapi/24-137 rapi 3.jpg,tidak_berantakan,24-137,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-137 rapi 3.jpg,rapi/24-137 rapi 3.jpg,tidak_berantakan,24-137,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-137 rapi 3.jpg,rapi/24-137 rapi 3.jpg,tidak_berantakan,24-137,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-145 Rapi 1.jpg,rapi/24-145 Rapi 1.jpg,tidak_berantakan,24-145,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-145 Rapi 1.jpg,rapi/24-145 Rapi 1.jpg,tidak_berantakan,24-145,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-145 Rapi 1.jpg,rapi/24-145 Rapi 1.jpg,tidak_berantakan,24-145,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-145 Rapi 1.jpg,rapi/24-145 Rapi 1.jpg,tidak_berantakan,24-145,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-145 Rapi 2.jpg,rapi/24-145 Rapi 2.jpg,tidak_berantakan,24-145,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-145 Rapi 2.jpg,rapi/24-145 Rapi 2.jpg,tidak_berantakan,24-145,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-145 Rapi 2.jpg,rapi/24-145 Rapi 2.jpg,tidak_berantakan,24-145,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-145 Rapi 2.jpg,rapi/24-145 Rapi 2.jpg,tidak_berantakan,24-145,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-145 Rapi 3.jpg,rapi/24-145 Rapi 3.jpg,tidak_berantakan,24-145,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-145 Rapi 3.jpg,rapi/24-145 Rapi 3.jpg,tidak_berantakan,24-145,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-145 Rapi 3.jpg,rapi/24-145 Rapi 3.jpg,tidak_berantakan,24-145,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-145 Rapi 3.jpg,rapi/24-145 Rapi 3.jpg,tidak_berantakan,24-145,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-169 Rapi 1.jpg,rapi/24-169 Rapi 1.jpg,tidak_berantakan,24-169,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-169 Rapi 1.jpg,rapi/24-169 Rapi 1.jpg,tidak_berantakan,24-169,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-169 Rapi 1.jpg,rapi/24-169 Rapi 1.jpg,tidak_berantakan,24-169,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-169 Rapi 1.jpg,rapi/24-169 Rapi 1.jpg,tidak_berantakan,24-169,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-169 Rapi 2.jpg,rapi/24-169 Rapi 2.jpg,tidak_berantakan,24-169,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-169 Rapi 2.jpg,rapi/24-169 Rapi 2.jpg,tidak_berantakan,24-169,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-169 Rapi 2.jpg,rapi/24-169 Rapi 2.jpg,tidak_berantakan,24-169,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-169 Rapi 2.jpg,rapi/24-169 Rapi 2.jpg,tidak_berantakan,24-169,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-169 Rapi 3.jpg,rapi/24-169 Rapi 3.jpg,tidak_berantakan,24-169,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-169 Rapi 3.jpg,rapi/24-169 Rapi 3.jpg,tidak_berantakan,24-169,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-169 Rapi 3.jpg,rapi/24-169 Rapi 3.jpg,tidak_berantakan,24-169,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-169 Rapi 3.jpg,rapi/24-169 Rapi 3.jpg,tidak_berantakan,24-169,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-179 rapi 1.jpg,rapi/24-179 rapi 1.jpeg,tidak_berantakan,24-179,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-179 rapi 1.jpg,rapi/24-179 rapi 1.jpeg,tidak_berantakan,24-179,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-179 rapi 1.jpg,rapi/24-179 rapi 1.jpeg,tidak_berantakan,24-179,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-179 rapi 1.jpg,rapi/24-179 rapi 1.jpeg,tidak_berantakan,24-179,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-179 rapi 3.jpg,rapi/24-179 rapi 3.jpg,tidak_berantakan,24-179,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-179 rapi 3.jpg,rapi/24-179 rapi 3.jpg,tidak_berantakan,24-179,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-179 rapi 3.jpg,rapi/24-179 rapi 3.jpg,tidak_berantakan,24-179,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-179 rapi 3.jpg,rapi/24-179 rapi 3.jpg,tidak_berantakan,24-179,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-190 Rapi 1.jpg,rapi/24-190 Rapi 1.jpg,tidak_berantakan,24-190,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-190 Rapi 1.jpg,rapi/24-190 Rapi 1.jpg,tidak_berantakan,24-190,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-190 Rapi 1.jpg,rapi/24-190 Rapi 1.jpg,tidak_berantakan,24-190,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-190 Rapi 1.jpg,rapi/24-190 Rapi 1.jpg,tidak_berantakan,24-190,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-190 Rapi 2.jpg,rapi/24-190 Rapi 2.jpg,tidak_berantakan,24-190,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-190 Rapi 2.jpg,rapi/24-190 Rapi 2.jpg,tidak_berantakan,24-190,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-190 Rapi 2.jpg,rapi/24-190 Rapi 2.jpg,tidak_berantakan,24-190,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-190 Rapi 2.jpg,rapi/24-190 Rapi 2.jpg,tidak_berantakan,24-190,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-190 Rapi 3.jpg,rapi/24-190 Rapi 3.jpg,tidak_berantakan,24-190,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-190 Rapi 3.jpg,rapi/24-190 Rapi 3.jpg,tidak_berantakan,24-190,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-190 Rapi 3.jpg,rapi/24-190 Rapi 3.jpg,tidak_berantakan,24-190,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-190 Rapi 3.jpg,rapi/24-190 Rapi 3.jpg,tidak_berantakan,24-190,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-196 rapi1.jpg,rapi/24-196 rapi1.jpeg,tidak_berantakan,24-196,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-196 rapi1.jpg,rapi/24-196 rapi1.jpeg,tidak_berantakan,24-196,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-196 rapi1.jpg,rapi/24-196 rapi1.jpeg,tidak_berantakan,24-196,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-196 rapi1.jpg,rapi/24-196 rapi1.jpeg,tidak_berantakan,24-196,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-196 rapi2.jpg,rapi/24-196 rapi2.jpeg,tidak_berantakan,24-196,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-196 rapi2.jpg,rapi/24-196 rapi2.jpeg,tidak_berantakan,24-196,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-196 rapi2.jpg,rapi/24-196 rapi2.jpeg,tidak_berantakan,24-196,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-196 rapi2.jpg,rapi/24-196 rapi2.jpeg,tidak_berantakan,24-196,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-196 rapi3.jpg,rapi/24-196 rapi3.jpeg,tidak_berantakan,24-196,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-196 rapi3.jpg,rapi/24-196 rapi3.jpeg,tidak_berantakan,24-196,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-196 rapi3.jpg,rapi/24-196 rapi3.jpeg,tidak_berantakan,24-196,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-196 rapi3.jpg,rapi/24-196 rapi3.jpeg,tidak_berantakan,24-196,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-202 rapi 1.jpg,rapi/24-202 rapi 1.jpeg,tidak_berantakan,24-202,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-202 rapi 1.jpg,rapi/24-202 rapi 1.jpeg,tidak_berantakan,24-202,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-202 rapi 1.jpg,rapi/24-202 rapi 1.jpeg,tidak_berantakan,24-202,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-202 rapi 1.jpg,rapi/24-202 rapi 1.jpeg,tidak_berantakan,24-202,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-202 rapi 2.jpg,rapi/24-202 rapi 2.jpeg,tidak_berantakan,24-202,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-202 rapi 2.jpg,rapi/24-202 rapi 2.jpeg,tidak_berantakan,24-202,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-202 rapi 2.jpg,rapi/24-202 rapi 2.jpeg,tidak_berantakan,24-202,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-202 rapi 2.jpg,rapi/24-202 rapi 2.jpeg,tidak_berantakan,24-202,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-228 Rapi 1.jpg,rapi/24-228 Rapi 1.jpeg,tidak_berantakan,24-228,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-228 Rapi 1.jpg,rapi/24-228 Rapi 1.jpeg,tidak_berantakan,24-228,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-228 Rapi 1.jpg,rapi/24-228 Rapi 1.jpeg,tidak_berantakan,24-228,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-228 Rapi 1.jpg,rapi/24-228 Rapi 1.jpeg,tidak_berantakan,24-228,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-228 Rapi 2.jpg,rapi/24-228 Rapi 2.jpeg,tidak_berantakan,24-228,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-228 Rapi 2.jpg,rapi/24-228 Rapi 2.jpeg,tidak_berantakan,24-228,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-228 Rapi 2.jpg,rapi/24-228 Rapi 2.jpeg,tidak_berantakan,24-228,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-228 Rapi 2.jpg,rapi/24-228 Rapi 2.jpeg,tidak_berantakan,24-228,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__24-228 Rapi 3.jpg,rapi/24-228 Rapi 3.jpeg,tidak_berantakan,24-228,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__24-228 Rapi 3.jpg,rapi/24-228 Rapi 3.jpeg,tidak_berantakan,24-228,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__24-228 Rapi 3.jpg,rapi/24-228 Rapi 3.jpeg,tidak_berantakan,24-228,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__24-228 Rapi 3.jpg,rapi/24-228 Rapi 3.jpeg,tidak_berantakan,24-228,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__IMG_20261106_171240745_BURST0020.jpg,rapi/IMG_20261106_171240745_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_171240745_BURST0020,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__IMG_20261106_171240745_BURST0020.jpg,rapi/IMG_20261106_171240745_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_171240745_BURST0020,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__IMG_20261106_171240745_BURST0020.jpg,rapi/IMG_20261106_171240745_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_171240745_BURST0020,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__IMG_20261106_171240745_BURST0020.jpg,rapi/IMG_20261106_171240745_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_171240745_BURST0020,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__IMG_20261106_172600557_BURST0020.jpg,rapi/IMG_20261106_172600557_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172600557_BURST0020,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__IMG_20261106_172600557_BURST0020.jpg,rapi/IMG_20261106_172600557_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172600557_BURST0020,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__IMG_20261106_172600557_BURST0020.jpg,rapi/IMG_20261106_172600557_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172600557_BURST0020,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__IMG_20261106_172600557_BURST0020.jpg,rapi/IMG_20261106_172600557_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172600557_BURST0020,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__IMG_20261106_172617108_BURST0020.jpg,rapi/IMG_20261106_172617108_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172617108_BURST0020,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__IMG_20261106_172617108_BURST0020.jpg,rapi/IMG_20261106_172617108_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172617108_BURST0020,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__IMG_20261106_172617108_BURST0020.jpg,rapi/IMG_20261106_172617108_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172617108_BURST0020,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__IMG_20261106_172617108_BURST0020.jpg,rapi/IMG_20261106_172617108_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172617108_BURST0020,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__IMG_20261106_172629701_BURST0020.jpg,rapi/IMG_20261106_172629701_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172629701_BURST0020,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__IMG_20261106_172629701_BURST0020.jpg,rapi/IMG_20261106_172629701_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172629701_BURST0020,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__IMG_20261106_172629701_BURST0020.jpg,rapi/IMG_20261106_172629701_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172629701_BURST0020,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__IMG_20261106_172629701_BURST0020.jpg,rapi/IMG_20261106_172629701_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172629701_BURST0020,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__IMG_20261106_172641731_BURST0020.jpg,rapi/IMG_20261106_172641731_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172641731_BURST0020,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__IMG_20261106_172641731_BURST0020.jpg,rapi/IMG_20261106_172641731_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172641731_BURST0020,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__IMG_20261106_172641731_BURST0020.jpg,rapi/IMG_20261106_172641731_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172641731_BURST0020,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__IMG_20261106_172641731_BURST0020.jpg,rapi/IMG_20261106_172641731_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172641731_BURST0020,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__IMG_20261106_172700436_BURST0020.jpg,rapi/IMG_20261106_172700436_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172700436_BURST0020,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__IMG_20261106_172700436_BURST0020.jpg,rapi/IMG_20261106_172700436_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172700436_BURST0020,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__IMG_20261106_172700436_BURST0020.jpg,rapi/IMG_20261106_172700436_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172700436_BURST0020,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__IMG_20261106_172700436_BURST0020.jpg,rapi/IMG_20261106_172700436_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172700436_BURST0020,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__IMG_20261106_172708490_BURST0020.jpg,rapi/IMG_20261106_172708490_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172708490_BURST0020,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__IMG_20261106_172708490_BURST0020.jpg,rapi/IMG_20261106_172708490_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172708490_BURST0020,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__IMG_20261106_172708490_BURST0020.jpg,rapi/IMG_20261106_172708490_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172708490_BURST0020,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__IMG_20261106_172708490_BURST0020.jpg,rapi/IMG_20261106_172708490_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172708490_BURST0020,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__IMG_20261107_160808.jpg,rapi/IMG_20261107_160808.jpg,tidak_berantakan,file:IMG_20261107_160808,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__IMG_20261107_160808.jpg,rapi/IMG_20261107_160808.jpg,tidak_berantakan,file:IMG_20261107_160808,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__IMG_20261107_160808.jpg,rapi/IMG_20261107_160808.jpg,tidak_berantakan,file:IMG_20261107_160808,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__IMG_20261107_160808.jpg,rapi/IMG_20261107_160808.jpg,tidak_berantakan,file:IMG_20261107_160808,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__IMG_20261107_161405.jpg,rapi/IMG_20261107_161405.jpg,tidak_berantakan,file:IMG_20261107_161405,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__IMG_20261107_161405.jpg,rapi/IMG_20261107_161405.jpg,tidak_berantakan,file:IMG_20261107_161405,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__IMG_20261107_161405.jpg,rapi/IMG_20261107_161405.jpg,tidak_berantakan,file:IMG_20261107_161405,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__IMG_20261107_161405.jpg,rapi/IMG_20261107_161405.jpg,tidak_berantakan,file:IMG_20261107_161405,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__IMG_20261108_190600_064.jpg,rapi/IMG_20261108_190600_064.jpg,tidak_berantakan,file:IMG_20261108_190600_064,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__IMG_20261108_190600_064.jpg,rapi/IMG_20261108_190600_064.jpg,tidak_berantakan,file:IMG_20261108_190600_064,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__IMG_20261108_190600_064.jpg,rapi/IMG_20261108_190600_064.jpg,tidak_berantakan,file:IMG_20261108_190600_064,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__IMG_20261108_190600_064.jpg,rapi/IMG_20261108_190600_064.jpg,tidak_berantakan,file:IMG_20261108_190600_064,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__kosong 11.jpg,rapi/kosong 11.jpg,tidak_berantakan,file:kosong 11,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__kosong 11.jpg,rapi/kosong 11.jpg,tidak_berantakan,file:kosong 11,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__kosong 11.jpg,rapi/kosong 11.jpg,tidak_berantakan,file:kosong 11,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__kosong 11.jpg,rapi/kosong 11.jpg,tidak_berantakan,file:kosong 11,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__kosong 12.jpg,rapi/kosong 12.jpg,tidak_berantakan,file:kosong 12,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__kosong 12.jpg,rapi/kosong 12.jpg,tidak_berantakan,file:kosong 12,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__kosong 12.jpg,rapi/kosong 12.jpg,tidak_berantakan,file:kosong 12,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__kosong 12.jpg,rapi/kosong 12.jpg,tidak_berantakan,file:kosong 12,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__kosong 13.jpg,rapi/kosong 13.jpg,tidak_berantakan,file:kosong 13,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__kosong 13.jpg,rapi/kosong 13.jpg,tidak_berantakan,file:kosong 13,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__kosong 13.jpg,rapi/kosong 13.jpg,tidak_berantakan,file:kosong 13,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__kosong 13.jpg,rapi/kosong 13.jpg,tidak_berantakan,file:kosong 13,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__kosong 2.jpg,rapi/kosong 2.jpg,tidak_berantakan,file:kosong 2,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__kosong 2.jpg,rapi/kosong 2.jpg,tidak_berantakan,file:kosong 2,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__kosong 2.jpg,rapi/kosong 2.jpg,tidak_berantakan,file:kosong 2,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__kosong 2.jpg,rapi/kosong 2.jpg,tidak_berantakan,file:kosong 2,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__kosong 3.jpg,rapi/kosong 3.jpg,tidak_berantakan,file:kosong 3,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__kosong 3.jpg,rapi/kosong 3.jpg,tidak_berantakan,file:kosong 3,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__kosong 3.jpg,rapi/kosong 3.jpg,tidak_berantakan,file:kosong 3,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__kosong 3.jpg,rapi/kosong 3.jpg,tidak_berantakan,file:kosong 3,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__kosong 4.jpg,rapi/kosong 4.jpg,tidak_berantakan,file:kosong 4,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__kosong 4.jpg,rapi/kosong 4.jpg,tidak_berantakan,file:kosong 4,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__kosong 4.jpg,rapi/kosong 4.jpg,tidak_berantakan,file:kosong 4,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__kosong 4.jpg,rapi/kosong 4.jpg,tidak_berantakan,file:kosong 4,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__kosong 5.jpg,rapi/kosong 5.jpg,tidak_berantakan,file:kosong 5,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__kosong 5.jpg,rapi/kosong 5.jpg,tidak_berantakan,file:kosong 5,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__kosong 5.jpg,rapi/kosong 5.jpg,tidak_berantakan,file:kosong 5,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__kosong 5.jpg,rapi/kosong 5.jpg,tidak_berantakan,file:kosong 5,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__kosong 7.jpg,rapi/kosong 7.jpg,tidak_berantakan,file:kosong 7,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__kosong 7.jpg,rapi/kosong 7.jpg,tidak_berantakan,file:kosong 7,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__kosong 7.jpg,rapi/kosong 7.jpg,tidak_berantakan,file:kosong 7,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__kosong 7.jpg,rapi/kosong 7.jpg,tidak_berantakan,file:kosong 7,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\orig__kosong 8.jpg,rapi/kosong 8.jpg,tidak_berantakan,file:kosong 8,train,orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\lowres__kosong 8.jpg,rapi/kosong 8.jpg,tidak_berantakan,file:kosong 8,train,lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\blur_gray__kosong 8.jpg,rapi/kosong 8.jpg,tidak_berantakan,file:kosong 8,train,blur_gray
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\train\tidak_berantakan\esp32_combo__kosong 8.jpg,rapi/kosong 8.jpg,tidak_berantakan,file:kosong 8,train,esp32_combo
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\berantakan\val_orig__24-006 Berantakan 1.jpg,berantakan/24-006 Berantakan 1.jpg,berantakan,24-006,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\berantakan\val_lowres__24-006 Berantakan 1.jpg,berantakan/24-006 Berantakan 1.jpg,berantakan,24-006,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\berantakan\val_esp32__24-006 Berantakan 1.jpg,berantakan/24-006 Berantakan 1.jpg,berantakan,24-006,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\berantakan\val_orig__24-006 Berantakan 2.jpg,berantakan/24-006 Berantakan 2.jpg,berantakan,24-006,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\berantakan\val_lowres__24-006 Berantakan 2.jpg,berantakan/24-006 Berantakan 2.jpg,berantakan,24-006,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\berantakan\val_esp32__24-006 Berantakan 2.jpg,berantakan/24-006 Berantakan 2.jpg,berantakan,24-006,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\berantakan\val_orig__24-006 Berantakan 3.jpg,berantakan/24-006 Berantakan 3.jpg,berantakan,24-006,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\berantakan\val_lowres__24-006 Berantakan 3.jpg,berantakan/24-006 Berantakan 3.jpg,berantakan,24-006,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\berantakan\val_esp32__24-006 Berantakan 3.jpg,berantakan/24-006 Berantakan 3.jpg,berantakan,24-006,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\berantakan\val_orig__24-031 Berantakan1.jpg,berantakan/24-031 Berantakan1.jpg,berantakan,24-031,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\berantakan\val_lowres__24-031 Berantakan1.jpg,berantakan/24-031 Berantakan1.jpg,berantakan,24-031,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\berantakan\val_esp32__24-031 Berantakan1.jpg,berantakan/24-031 Berantakan1.jpg,berantakan,24-031,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\berantakan\val_orig__24-031 Berantakan2.jpg,berantakan/24-031 Berantakan2.jpg,berantakan,24-031,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\berantakan\val_lowres__24-031 Berantakan2.jpg,berantakan/24-031 Berantakan2.jpg,berantakan,24-031,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\berantakan\val_esp32__24-031 Berantakan2.jpg,berantakan/24-031 Berantakan2.jpg,berantakan,24-031,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\berantakan\val_orig__24-031 Berantakan3.jpg,berantakan/24-031 Berantakan3.jpg,berantakan,24-031,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\berantakan\val_lowres__24-031 Berantakan3.jpg,berantakan/24-031 Berantakan3.jpg,berantakan,24-031,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\berantakan\val_esp32__24-031 Berantakan3.jpg,berantakan/24-031 Berantakan3.jpg,berantakan,24-031,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\berantakan\val_orig__24-100 Berantakan 1.jpg,berantakan/24-100 Berantakan 1.jpg,berantakan,24-100,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\berantakan\val_lowres__24-100 Berantakan 1.jpg,berantakan/24-100 Berantakan 1.jpg,berantakan,24-100,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\berantakan\val_esp32__24-100 Berantakan 1.jpg,berantakan/24-100 Berantakan 1.jpg,berantakan,24-100,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\berantakan\val_orig__24-100 Berantakan 2.jpg,berantakan/24-100 Berantakan 2.jpg,berantakan,24-100,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\berantakan\val_lowres__24-100 Berantakan 2.jpg,berantakan/24-100 Berantakan 2.jpg,berantakan,24-100,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\berantakan\val_esp32__24-100 Berantakan 2.jpg,berantakan/24-100 Berantakan 2.jpg,berantakan,24-100,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\berantakan\val_orig__24-100 Berantakan 3.jpg,berantakan/24-100 Berantakan 3.jpg,berantakan,24-100,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\berantakan\val_lowres__24-100 Berantakan 3.jpg,berantakan/24-100 Berantakan 3.jpg,berantakan,24-100,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\berantakan\val_esp32__24-100 Berantakan 3.jpg,berantakan/24-100 Berantakan 3.jpg,berantakan,24-100,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\berantakan\val_orig__24-115 berantakan 1.jpg,berantakan/24-115 berantakan 1.jpg,berantakan,24-115,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\berantakan\val_lowres__24-115 berantakan 1.jpg,berantakan/24-115 berantakan 1.jpg,berantakan,24-115,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\berantakan\val_esp32__24-115 berantakan 1.jpg,berantakan/24-115 berantakan 1.jpg,berantakan,24-115,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\berantakan\val_orig__24-115 Berantakan 2.jpg,berantakan/24-115 Berantakan 2.jpeg,berantakan,24-115,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\berantakan\val_lowres__24-115 Berantakan 2.jpg,berantakan/24-115 Berantakan 2.jpeg,berantakan,24-115,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\berantakan\val_esp32__24-115 Berantakan 2.jpg,berantakan/24-115 Berantakan 2.jpeg,berantakan,24-115,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\berantakan\val_orig__24-115 Berantakan 3.jpg,berantakan/24-115 Berantakan 3.jpeg,berantakan,24-115,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\berantakan\val_lowres__24-115 Berantakan 3.jpg,berantakan/24-115 Berantakan 3.jpeg,berantakan,24-115,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\berantakan\val_esp32__24-115 Berantakan 3.jpg,berantakan/24-115 Berantakan 3.jpeg,berantakan,24-115,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\berantakan\val_orig__24-123 Berantakan.jpg,berantakan/24-123 Berantakan.jpg,berantakan,24-123,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\berantakan\val_lowres__24-123 Berantakan.jpg,berantakan/24-123 Berantakan.jpg,berantakan,24-123,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\berantakan\val_esp32__24-123 Berantakan.jpg,berantakan/24-123 Berantakan.jpg,berantakan,24-123,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\berantakan\val_orig__24-123 Berantakan2.jpg,berantakan/24-123 Berantakan2.jpg,berantakan,24-123,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\berantakan\val_lowres__24-123 Berantakan2.jpg,berantakan/24-123 Berantakan2.jpg,berantakan,24-123,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\berantakan\val_esp32__24-123 Berantakan2.jpg,berantakan/24-123 Berantakan2.jpg,berantakan,24-123,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\berantakan\val_orig__24-157 berantakan 1.jpg,berantakan/24-157 berantakan 1.jpeg,berantakan,24-157,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\berantakan\val_lowres__24-157 berantakan 1.jpg,berantakan/24-157 berantakan 1.jpeg,berantakan,24-157,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\berantakan\val_esp32__24-157 berantakan 1.jpg,berantakan/24-157 berantakan 1.jpeg,berantakan,24-157,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\berantakan\val_orig__24-157 berantakan 2.jpg,berantakan/24-157 berantakan 2.jpeg,berantakan,24-157,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\berantakan\val_lowres__24-157 berantakan 2.jpg,berantakan/24-157 berantakan 2.jpeg,berantakan,24-157,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\berantakan\val_esp32__24-157 berantakan 2.jpg,berantakan/24-157 berantakan 2.jpeg,berantakan,24-157,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\berantakan\val_orig__24-157 berantakan 3.jpg,berantakan/24-157 berantakan 3.jpeg,berantakan,24-157,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\berantakan\val_lowres__24-157 berantakan 3.jpg,berantakan/24-157 berantakan 3.jpeg,berantakan,24-157,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\berantakan\val_esp32__24-157 berantakan 3.jpg,berantakan/24-157 berantakan 3.jpeg,berantakan,24-157,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\berantakan\val_orig__24-201_Berantakan1.jpg,berantakan/24-201_Berantakan1.jpg,berantakan,24-201,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\berantakan\val_lowres__24-201_Berantakan1.jpg,berantakan/24-201_Berantakan1.jpg,berantakan,24-201,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\berantakan\val_esp32__24-201_Berantakan1.jpg,berantakan/24-201_Berantakan1.jpg,berantakan,24-201,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\berantakan\val_orig__24-201_Berantakan2.jpg,berantakan/24-201_Berantakan2.jpg,berantakan,24-201,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\berantakan\val_lowres__24-201_Berantakan2.jpg,berantakan/24-201_Berantakan2.jpg,berantakan,24-201,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\berantakan\val_esp32__24-201_Berantakan2.jpg,berantakan/24-201_Berantakan2.jpg,berantakan,24-201,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\berantakan\val_orig__24-201_Berantakan3.jpg,berantakan/24-201_Berantakan3.jpg,berantakan,24-201,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\berantakan\val_lowres__24-201_Berantakan3.jpg,berantakan/24-201_Berantakan3.jpg,berantakan,24-201,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\berantakan\val_esp32__24-201_Berantakan3.jpg,berantakan/24-201_Berantakan3.jpg,berantakan,24-201,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\tidak_berantakan\val_orig__24-006 Rapi 1.jpg,rapi/24-006 Rapi 1.jpg,tidak_berantakan,24-006,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\tidak_berantakan\val_lowres__24-006 Rapi 1.jpg,rapi/24-006 Rapi 1.jpg,tidak_berantakan,24-006,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\tidak_berantakan\val_esp32__24-006 Rapi 1.jpg,rapi/24-006 Rapi 1.jpg,tidak_berantakan,24-006,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\tidak_berantakan\val_orig__24-006 Rapi 2.jpg,rapi/24-006 Rapi 2.jpg,tidak_berantakan,24-006,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\tidak_berantakan\val_lowres__24-006 Rapi 2.jpg,rapi/24-006 Rapi 2.jpg,tidak_berantakan,24-006,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\tidak_berantakan\val_esp32__24-006 Rapi 2.jpg,rapi/24-006 Rapi 2.jpg,tidak_berantakan,24-006,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\tidak_berantakan\val_orig__24-006 Rapi 3.jpg,rapi/24-006 Rapi 3.jpg,tidak_berantakan,24-006,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\tidak_berantakan\val_lowres__24-006 Rapi 3.jpg,rapi/24-006 Rapi 3.jpg,tidak_berantakan,24-006,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\tidak_berantakan\val_esp32__24-006 Rapi 3.jpg,rapi/24-006 Rapi 3.jpg,tidak_berantakan,24-006,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\tidak_berantakan\val_orig__24-031 Rapi1.jpg,rapi/24-031 Rapi1.jpg,tidak_berantakan,24-031,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\tidak_berantakan\val_lowres__24-031 Rapi1.jpg,rapi/24-031 Rapi1.jpg,tidak_berantakan,24-031,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\tidak_berantakan\val_esp32__24-031 Rapi1.jpg,rapi/24-031 Rapi1.jpg,tidak_berantakan,24-031,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\tidak_berantakan\val_orig__24-031 Rapi2.jpg,rapi/24-031 Rapi2.jpg,tidak_berantakan,24-031,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\tidak_berantakan\val_lowres__24-031 Rapi2.jpg,rapi/24-031 Rapi2.jpg,tidak_berantakan,24-031,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\tidak_berantakan\val_esp32__24-031 Rapi2.jpg,rapi/24-031 Rapi2.jpg,tidak_berantakan,24-031,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\tidak_berantakan\val_orig__24-031 Rapi3.jpg,rapi/24-031 Rapi3.jpg,tidak_berantakan,24-031,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\tidak_berantakan\val_lowres__24-031 Rapi3.jpg,rapi/24-031 Rapi3.jpg,tidak_berantakan,24-031,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\tidak_berantakan\val_esp32__24-031 Rapi3.jpg,rapi/24-031 Rapi3.jpg,tidak_berantakan,24-031,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\tidak_berantakan\val_orig__24-115 Rapi 2.jpg,rapi/24-115 Rapi 2.jpg,tidak_berantakan,24-115,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\tidak_berantakan\val_lowres__24-115 Rapi 2.jpg,rapi/24-115 Rapi 2.jpg,tidak_berantakan,24-115,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\tidak_berantakan\val_esp32__24-115 Rapi 2.jpg,rapi/24-115 Rapi 2.jpg,tidak_berantakan,24-115,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\tidak_berantakan\val_orig__24-115 Rapi 3.jpg,rapi/24-115 Rapi 3.jpg,tidak_berantakan,24-115,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\tidak_berantakan\val_lowres__24-115 Rapi 3.jpg,rapi/24-115 Rapi 3.jpg,tidak_berantakan,24-115,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\tidak_berantakan\val_esp32__24-115 Rapi 3.jpg,rapi/24-115 Rapi 3.jpg,tidak_berantakan,24-115,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\tidak_berantakan\val_orig__24-157 rapi 1.jpg,rapi/24-157 rapi 1.jpeg,tidak_berantakan,24-157,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\tidak_berantakan\val_lowres__24-157 rapi 1.jpg,rapi/24-157 rapi 1.jpeg,tidak_berantakan,24-157,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\tidak_berantakan\val_esp32__24-157 rapi 1.jpg,rapi/24-157 rapi 1.jpeg,tidak_berantakan,24-157,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\tidak_berantakan\val_orig__24-201_Rapi1.jpg,rapi/24-201_Rapi1.jpg,tidak_berantakan,24-201,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\tidak_berantakan\val_lowres__24-201_Rapi1.jpg,rapi/24-201_Rapi1.jpg,tidak_berantakan,24-201,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\tidak_berantakan\val_esp32__24-201_Rapi1.jpg,rapi/24-201_Rapi1.jpg,tidak_berantakan,24-201,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\tidak_berantakan\val_orig__IMG_20261106_172109429_BURST0020.jpg,rapi/IMG_20261106_172109429_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172109429_BURST0020,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\tidak_berantakan\val_lowres__IMG_20261106_172109429_BURST0020.jpg,rapi/IMG_20261106_172109429_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172109429_BURST0020,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\tidak_berantakan\val_esp32__IMG_20261106_172109429_BURST0020.jpg,rapi/IMG_20261106_172109429_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172109429_BURST0020,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\tidak_berantakan\val_orig__IMG_20261106_172122645_BURST0020.jpg,rapi/IMG_20261106_172122645_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172122645_BURST0020,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\tidak_berantakan\val_lowres__IMG_20261106_172122645_BURST0020.jpg,rapi/IMG_20261106_172122645_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172122645_BURST0020,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\tidak_berantakan\val_esp32__IMG_20261106_172122645_BURST0020.jpg,rapi/IMG_20261106_172122645_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172122645_BURST0020,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\tidak_berantakan\val_orig__IMG_20261106_172717410_BURST0020.jpg,rapi/IMG_20261106_172717410_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172717410_BURST0020,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\tidak_berantakan\val_lowres__IMG_20261106_172717410_BURST0020.jpg,rapi/IMG_20261106_172717410_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172717410_BURST0020,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\tidak_berantakan\val_esp32__IMG_20261106_172717410_BURST0020.jpg,rapi/IMG_20261106_172717410_BURST0020.jpg,tidak_berantakan,file:IMG_20261106_172717410_BURST0020,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\tidak_berantakan\val_orig__kosong 1.jpg,rapi/kosong 1.jpg,tidak_berantakan,file:kosong 1,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\tidak_berantakan\val_lowres__kosong 1.jpg,rapi/kosong 1.jpg,tidak_berantakan,file:kosong 1,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\tidak_berantakan\val_esp32__kosong 1.jpg,rapi/kosong 1.jpg,tidak_berantakan,file:kosong 1,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\tidak_berantakan\val_orig__kosong 10.jpg,rapi/kosong 10.jpg,tidak_berantakan,file:kosong 10,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\tidak_berantakan\val_lowres__kosong 10.jpg,rapi/kosong 10.jpg,tidak_berantakan,file:kosong 10,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\tidak_berantakan\val_esp32__kosong 10.jpg,rapi/kosong 10.jpg,tidak_berantakan,file:kosong 10,val_esp32,val_esp32
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_orig\tidak_berantakan\val_orig__kosong 9.jpg,rapi/kosong 9.jpg,tidak_berantakan,file:kosong 9,val_orig,val_orig
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_lowres\tidak_berantakan\val_lowres__kosong 9.jpg,rapi/kosong 9.jpg,tidak_berantakan,file:kosong 9,val_lowres,val_lowres
+D:\laragon\www\messy-shoe-cv\model2.1\dataset_simulasi\val_esp32\tidak_berantakan\val_esp32__kosong 9.jpg,rapi/kosong 9.jpg,tidak_berantakan,file:kosong 9,val_esp32,val_esp32

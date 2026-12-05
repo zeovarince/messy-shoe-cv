@@ -1,0 +1,5 @@
+model,val_orig,val_lowres,val_esp32,avg_all,avg_simulasi_esp32
+Model 2.1 ML (SVM RBF (C=2.0)),100.0,100.0,100.0,100.0,100.0
+Pure YOLO v2 (ESP32-Ready),100.0,100.0,100.0,100.0,100.0
+Pure YOLO v1 (Lama),100.0,100.0,61.11,87.04,80.56
+Model 2.0 (Lama - ML),100.0,88.89,58.33,82.41,73.61

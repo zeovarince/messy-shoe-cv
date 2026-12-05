@@ -39,8 +39,11 @@ from PIL import Image, ImageOps
 WEBAPP_DIR = Path(__file__).resolve().parent
 BASE_DIR = WEBAPP_DIR.parent
 MODEL2_DIR = BASE_DIR / "model2.0"
+MODEL21_DIR = BASE_DIR / "model2.1"
 EXTRACTOR_PATH = MODEL2_DIR / "yolov8n-cls.pt"
 CLASSIFIER_PATH = MODEL2_DIR / "outputs" / "models" / "best_model2_ml.pkl"
+MODEL21_ML_PATH = MODEL21_DIR / "outputs" / "models" / "best_model21_ml.pkl"
+PURE_YOLO_V2_PATH = MODEL21_DIR / "outputs" / "models" / "pure_yolo_v2_best.pt"
 SAMPLE_DIR = MODEL2_DIR / "dataset_yolo_cls" / "val"
 STATIC_DIR = WEBAPP_DIR / "static"
 
@@ -51,17 +54,94 @@ DISPLAY_LABELS = {
 }
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB
 MAX_IMAGE_SIDE = 1600
+BLUR_SHARPNESS_THRESHOLD = 45.0
+
+MODEL_REGISTRY = {
+    "pure_yolo_v2": {
+        "key": "pure_yolo_v2",
+        "kind": "yolo",
+        "name": "Pure YOLO v2 (ESP32-Ready)",
+        "short_name": "Pure YOLO v2",
+        "architecture": "End-to-End YOLOv8n-cls · Multi-Skenario ESP32",
+        "weights_path": PURE_YOLO_V2_PATH,
+        "holdout_orig": 100.0,
+        "holdout_lowres": 100.0,
+        "holdout_esp32": 100.0,
+        "dataset_size": 632,
+    },
+    "model21_ml": {
+        "key": "model21_ml",
+        "kind": "ml",
+        "name": "Model 2.1 ML (SVM RBF)",
+        "short_name": "Model 2.1 ML",
+        "architecture": "YOLOv8 Deep Embeddings + SVM RBF · Multi-Skenario ESP32",
+        "extractor_path": EXTRACTOR_PATH,
+        "classifier_path": MODEL21_ML_PATH,
+        "holdout_orig": 100.0,
+        "holdout_lowres": 100.0,
+        "holdout_esp32": 100.0,
+        "dataset_size": 632,
+    },
+    "model20_ml": {
+        "key": "model20_ml",
+        "kind": "ml",
+        "name": "Model 2.0 (Lama)",
+        "short_name": "Model 2.0",
+        "architecture": "YOLOv8 Deep Embeddings + Logistic Regression",
+        "extractor_path": EXTRACTOR_PATH,
+        "classifier_path": CLASSIFIER_PATH,
+        "holdout_orig": 100.0,
+        "holdout_lowres": 88.89,
+        "holdout_esp32": 58.33,
+        "dataset_size": 194,
+    },
+}
+
+
+def _model_artifact_available(spec: dict) -> bool:
+    if spec["kind"] == "yolo":
+        return Path(spec["weights_path"]).exists()
+    return Path(spec["extractor_path"]).exists() and Path(spec["classifier_path"]).exists()
+
+
+def _default_model_key() -> str:
+    for key in ("pure_yolo_v2", "model21_ml", "model20_ml"):
+        if _model_artifact_available(MODEL_REGISTRY[key]):
+            return key
+    return "model20_ml"
+
+
+def _list_available_models() -> list[dict]:
+    items: list[dict] = []
+    for key, spec in MODEL_REGISTRY.items():
+        if not _model_artifact_available(spec):
+            continue
+        items.append(
+            {
+                "key": key,
+                "name": spec["name"],
+                "short_name": spec["short_name"],
+                "architecture": spec["architecture"],
+                "holdout_orig": spec["holdout_orig"],
+                "holdout_lowres": spec["holdout_lowres"],
+                "holdout_esp32": spec["holdout_esp32"],
+                "dataset_size": spec["dataset_size"],
+            }
+        )
+    return items
+
 
 MODEL_INFO = {
-    "name": "Model 2.0",
-    "architecture": "YOLOv8 Deep Embeddings + Logistic Regression",
-    "extractor": "yolov8n-cls (256-dim latent features)",
-    "classifier": "StandardScaler + LogisticRegression",
+    "name": "Pure YOLO v2 (ESP32-Ready)",
+    "architecture": "End-to-End YOLOv8n-cls · Multi-Skenario ESP32",
+    "extractor": "End-to-End YOLOv8n-cls (fine-tuned 632 citra multi-skenario)",
+    "classifier": "YOLOv8n-cls / SVM RBF / LogisticRegression",
     "classes": CLASS_LABELS,
-    "cv_accuracy": 94.29,
+    "cv_accuracy": 98.15,
     "holdout_accuracy": 100.0,
-    "model_size_kb": 9.5,
-    "dataset_size": 194,
+    "holdout_esp32_accuracy": 100.0,
+    "model_size_kb": 14564.0,
+    "dataset_size": 632,
 }
 
 # ---------------------------------------------------------------------------
@@ -69,37 +149,89 @@ MODEL_INFO = {
 # ---------------------------------------------------------------------------
 
 _models: dict[str, object] = {}
-_model_error: str | None = None
+_model_error: Optional[str] = None
 _model_lock = Lock()
 
 
-def _load_models() -> tuple[object, object]:
-    """Load (and cache) the YOLO extractor and the sklearn classifier."""
-    global _model_error
+def _resolve_model_key(requested: Optional[str]) -> str:
+    if requested:
+        clean = requested.strip().lower()
+        if clean not in MODEL_REGISTRY:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Model '{requested}' tidak dikenali. Pilihan: {', '.join(MODEL_REGISTRY.keys())}.",
+            )
+        if not _model_artifact_available(MODEL_REGISTRY[clean]):
+            raise HTTPException(status_code=503, detail=f"File artefak untuk model '{clean}' tidak ditemukan.")
+        return clean
+    return _default_model_key()
 
-    if "extractor" in _models and "classifier" in _models:
-        return _models["extractor"], _models["classifier"]  # type: ignore[return-value]
+
+def _load_model_runtime(model_key: str) -> tuple[dict, object, Optional[object]]:
+    """Load (and cache) the selected model backend safely."""
+    global _model_error
+    spec = MODEL_REGISTRY[model_key]
 
     with _model_lock:
-        if "extractor" in _models and "classifier" in _models:
-            return _models["extractor"], _models["classifier"]  # type: ignore[return-value]
-
-        if not EXTRACTOR_PATH.exists():
-            raise RuntimeError(f"File ekstraktor tidak ditemukan: {EXTRACTOR_PATH}")
-        if not CLASSIFIER_PATH.exists():
-            raise RuntimeError(f"File classifier tidak ditemukan: {CLASSIFIER_PATH}")
-
         try:
             from ultralytics import YOLO
 
-            _models["extractor"] = YOLO(str(EXTRACTOR_PATH))
-            _models["classifier"] = joblib.load(CLASSIFIER_PATH)
+            if spec["kind"] == "yolo":
+                cache_key = f"yolo:{model_key}"
+                if cache_key not in _models:
+                    weights = Path(spec["weights_path"])
+                    if not weights.exists():
+                        raise RuntimeError(f"File bobot YOLO tidak ditemukan: {weights}")
+                    _models[cache_key] = YOLO(str(weights))
+                _model_error = None
+                return spec, _models[cache_key], None
+
+            ext_key = "extractor:base"
+            clf_key = f"clf:{model_key}"
+            if ext_key not in _models:
+                ext_path = Path(spec["extractor_path"])
+                if not ext_path.exists():
+                    raise RuntimeError(f"File ekstraktor tidak ditemukan: {ext_path}")
+                _models[ext_key] = YOLO(str(ext_path))
+            if clf_key not in _models:
+                clf_path = Path(spec["classifier_path"])
+                if not clf_path.exists():
+                    raise RuntimeError(f"File classifier tidak ditemukan: {clf_path}")
+                _models[clf_key] = joblib.load(clf_path)
             _model_error = None
+            return spec, _models[ext_key], _models[clf_key]
         except Exception as exc:  # pragma: no cover - depends on environment
             _model_error = str(exc)
-            raise RuntimeError(f"Gagal memuat model: {exc}") from exc
+            raise RuntimeError(f"Gagal memuat model '{model_key}': {exc}") from exc
 
-    return _models["extractor"], _models["classifier"]  # type: ignore[return-value]
+
+def _measure_sharpness(image: Image.Image) -> dict:
+    """Estimate image sharpness via discrete Laplacian variance (pure numpy, <2 ms)."""
+    small = image.convert("L")
+    small.thumbnail((320, 320), Image.Resampling.BILINEAR)
+    arr = np.asarray(small, dtype=np.float32)
+    if arr.shape[0] < 3 or arr.shape[1] < 3:
+        return {"sharpness": 0.0, "is_blurry": True, "warning": "Resolusi gambar terlalu kecil."}
+
+    lap = (
+        arr[:-2, 1:-1]
+        + arr[2:, 1:-1]
+        + arr[1:-1, :-2]
+        + arr[1:-1, 2:]
+        - 4.0 * arr[1:-1, 1:-1]
+    )
+    variance = float(np.var(lap))
+    is_blurry = variance < BLUR_SHARPNESS_THRESHOLD
+    warning = (
+        "Foto terdeteksi cukup buram — fokuskan lensa atau tambah cahaya agar hasil makin akurat."
+        if is_blurry
+        else None
+    )
+    return {
+        "sharpness": round(variance, 1),
+        "is_blurry": is_blurry,
+        "warning": warning,
+    }
 
 
 def _read_upload(raw: bytes) -> Image.Image:
@@ -116,25 +248,43 @@ def _read_upload(raw: bytes) -> Image.Image:
     return image
 
 
-def _predict(image: Image.Image) -> dict:
-    extractor, classifier = _load_models()
+def _predict(image: Image.Image, model_key: Optional[str] = None) -> dict:
+    active_key = _resolve_model_key(model_key)
+    spec, primary, secondary = _load_model_runtime(active_key)
+    quality = _measure_sharpness(image)
 
     started = time.perf_counter()
-    embedding = extractor.embed(source=image, verbose=False)
-    if isinstance(embedding, list):
-        embedding = embedding[0]
-    embedding = embedding.cpu().numpy() if hasattr(embedding, "cpu") else np.asarray(embedding)
-    embedding = np.asarray(embedding, dtype=np.float32).reshape(1, -1)
+    if spec["kind"] == "yolo":
+        res = primary.predict(source=image, verbose=False)[0]  # type: ignore[attr-defined]
+        probs_tensor = res.probs.data
+        probs_arr = probs_tensor.cpu().numpy() if hasattr(probs_tensor, "cpu") else np.asarray(probs_tensor)
+        name_to_prob = {
+            str(res.names[idx]): float(probs_arr[idx])
+            for idx in range(len(probs_arr))
+        }
+        probabilities = {
+            label: round(name_to_prob.get(label, 0.0) * 100, 2)
+            for label in CLASS_LABELS
+        }
+        predicted_key = str(res.names[int(res.probs.top1)])
+        if predicted_key not in DISPLAY_LABELS:
+            predicted_key = max(CLASS_LABELS, key=lambda lbl: probabilities[lbl])
+    else:
+        embedding = primary.embed(source=image, verbose=False)  # type: ignore[attr-defined]
+        if isinstance(embedding, list):
+            embedding = embedding[0]
+        embedding = embedding.cpu().numpy() if hasattr(embedding, "cpu") else np.asarray(embedding)
+        embedding = np.asarray(embedding, dtype=np.float32).reshape(1, -1)
 
-    pred_index = int(classifier.predict(embedding)[0])
-    proba = classifier.predict_proba(embedding)[0]
+        pred_index = int(secondary.predict(embedding)[0])  # type: ignore[union-attr]
+        proba = secondary.predict_proba(embedding)[0]  # type: ignore[union-attr]
+        predicted_key = CLASS_LABELS[pred_index]
+        probabilities = {
+            label: round(float(proba[index]) * 100, 2)
+            for index, label in enumerate(CLASS_LABELS)
+        }
+
     latency_ms = (time.perf_counter() - started) * 1000
-
-    predicted_key = CLASS_LABELS[pred_index]
-    probabilities = {
-        label: round(float(proba[index]) * 100, 2)
-        for index, label in enumerate(CLASS_LABELS)
-    }
 
     return {
         "prediction": {
@@ -150,9 +300,12 @@ def _predict(image: Image.Image) -> dict:
         "probabilities": probabilities,
         "latency_ms": round(latency_ms, 1),
         "image": {"width": image.width, "height": image.height},
+        "quality": quality,
         "model": {
-            "name": MODEL_INFO["name"],
-            "architecture": MODEL_INFO["architecture"],
+            "key": active_key,
+            "name": spec["name"],
+            "short_name": spec["short_name"],
+            "architecture": spec["architecture"],
         },
     }
 
@@ -309,15 +462,19 @@ app = FastAPI(title="ShoeSense — Model 2.0 API", version="2.1.0")
 
 @app.get("/api/health")
 def health() -> dict:
-    ready = "extractor" in _models and "classifier" in _models
+    ready = len(_models) > 0
     with _esp32_lock:
         devices = _serialize_esp32_devices()
     return {
         "status": "ok",
         "models_loaded": ready,
+        "loaded_keys": sorted(_models.keys()),
+        "default_model": _default_model_key(),
         "model_error": _model_error,
         "extractor_exists": EXTRACTOR_PATH.exists(),
         "classifier_exists": CLASSIFIER_PATH.exists(),
+        "pure_yolo_v2_exists": PURE_YOLO_V2_PATH.exists(),
+        "model21_ml_exists": MODEL21_ML_PATH.exists(),
         "server_lan_ip": _detect_lan_ip(),
         "esp32_devices_online": sum(1 for d in devices if d["online"]),
     }
@@ -325,7 +482,11 @@ def health() -> dict:
 
 @app.get("/api/info")
 def info() -> dict:
-    return MODEL_INFO
+    return {
+        **MODEL_INFO,
+        "default_model": _default_model_key(),
+        "available_models": _list_available_models(),
+    }
 
 
 @app.get("/api/samples")
@@ -371,7 +532,7 @@ def sample_image(label: str, filename: str) -> FileResponse:
 
 
 @app.post("/api/predict")
-async def predict(file: UploadFile = File(...)) -> dict:
+async def predict(file: UploadFile = File(...), model: Optional[str] = None) -> dict:
     raw = await file.read()
     if not raw:
         raise HTTPException(status_code=400, detail="File gambar kosong.")
@@ -379,7 +540,9 @@ async def predict(file: UploadFile = File(...)) -> dict:
     image = _read_upload(raw)
 
     try:
-        return _predict(image)
+        return _predict(image, model_key=model)
+    except HTTPException:
+        raise
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:  # pragma: no cover - inference guard
@@ -405,8 +568,11 @@ async def esp32_predict(request: Request) -> dict:
     image = _read_upload(raw)
     normalized_jpeg = _encode_jpeg(image)
 
+    model_key = request.query_params.get("model") or request.headers.get("x-model")
     try:
-        result = _predict(image)
+        result = _predict(image, model_key=model_key)
+    except HTTPException:
+        raise
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:  # pragma: no cover - inference guard
@@ -812,6 +978,7 @@ async def esp32_camera_analyze(request: Request, url: Optional[str] = None) -> d
 
     raw_url = url or str(body.get("url") or "")
     notify_led = bool(body.get("notify_led", True))
+    model_key = str(body.get("model") or request.query_params.get("model") or "").strip() or None
     base_url = _normalize_esp32_url(raw_url)
 
     try:
@@ -829,7 +996,9 @@ async def esp32_camera_analyze(request: Request, url: Optional[str] = None) -> d
     normalized_jpeg = _encode_jpeg(image)
 
     try:
-        result = _predict(image)
+        result = _predict(image, model_key=model_key)
+    except HTTPException:
+        raise
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:  # pragma: no cover - inference guard
