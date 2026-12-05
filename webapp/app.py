@@ -751,7 +751,7 @@ def esp32_latest(request: Request) -> dict:
 
     return {
         "server_lan_ip": _detect_lan_ip(),
-        "server_port": request.url.port or 8000,
+        "server_port": request.url.port or int(os.getenv("PORT", "8087")),
         "api_key_required": bool(ESP32_API_KEY),
         "pending_trigger": pending,
         "devices": devices,

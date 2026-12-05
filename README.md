@@ -161,18 +161,51 @@ python -m nbconvert --to notebook --execute "model2.0/citra-sepatu.ipynb" --inpl
 
 ---
 
-## 🖥️ Web UI Demo (Model 2.0)
+## 🖥️ Web UI Demo (Model 2.0 & Model 2.1)
 
 Tampilan web sederhana (FastAPI + HTML/CSS/JS) tersedia di folder `webapp/`:
 
 ```powershell
-pip install -r webapp/requirements.txt
-python -m uvicorn webapp.app:app --reload --port 8000
+pip install -r requirements.txt
+python -m uvicorn webapp.app:app --reload --port 8087
 ```
 
-Buka <http://127.0.0.1:8000>, unggah foto rak sepatu (atau pilih contoh dari dataset),
+Buka <http://127.0.0.1:8087>, unggah foto rak sepatu (atau pilih contoh dari dataset),
 lalu lihat hasil prediksi beserta probabilitas tiap kelas. Dokumentasi lengkap ada di
 [`webapp/README.md`](webapp/README.md).
+
+---
+
+## 🐳 Deployment dengan Docker & Docker Compose (Port 8087)
+
+Proyek ini sudah dilengkapi `Dockerfile`, `docker-compose.yml`, dan `requirements.txt` di root proyek agar mudah di-build dan dijalankan dalam satu container pada port **8087**.
+
+### 1. Menjalankan dengan Docker Compose (Direkomendasikan)
+
+```bash
+docker compose up -d --build
+```
+
+Akses aplikasi melalui browser di:
+- <http://localhost:8087>
+- Health check API: <http://localhost:8087/api/health>
+
+Untuk melihat log atau menghentikan container:
+
+```bash
+docker compose logs -f
+docker compose down
+```
+
+### 2. Menjalankan Manual dengan Docker CLI
+
+```bash
+# Build Docker image
+docker build -t messy-shoe-cv:latest .
+
+# Jalankan container pada port 8087
+docker run -d --name messy-shoe-cv -p 8087:8087 messy-shoe-cv:latest
+```
 
 ---
 

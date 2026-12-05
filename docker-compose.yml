@@ -1,0 +1,12 @@
+services:
+  shoesense:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: messy-shoe-cv:latest
+    container_name: messy-shoe-cv
+    ports:
+      - "8087:8087"
+    environment:
+      - PORT=8087
+    restart: unless-stopped
