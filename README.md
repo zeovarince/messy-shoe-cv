@@ -209,12 +209,17 @@ docker run -d --name messy-shoe-cv -p 8087:8087 messy-shoe-cv:latest
 
 ---
 
-## 📷 Integrasi Mikrokontroler (ESP32-S3 CAM — Universal Multi-Kelompok)
+## 📷 Integrasi Mikrokontroler & Mode Jaga Lab (ESP32-CAM)
 
-Adaptasi perangkat keras menggunakan **ESP32-S3 CAM (OV2640)** tersedia di folder `esp32/` dengan arsitektur **Pull Mode + Auto-Discovery** (cukup di-flash **1x**, setiap kelompok tinggal pakai dari laptop masing-masing tanpa flash ulang):
+Adaptasi perangkat keras menggunakan **ESP32-CAM / ESP32-S3 CAM** tersedia di folder `esp32/` dengan arsitektur **Pull Mode + Auto-Discovery** (cukup di-flash **1x**):
 - Firmware Universal (Arduino IDE & PlatformIO): [`esp32/shoe_sense_esp32s3/shoe_sense_esp32s3.ino`](esp32/shoe_sense_esp32s3/shoe_sense_esp32s3.ino)
 - Konfigurasi board & hotspot bawaan: [`esp32/shoe_sense_esp32s3/config.h`](esp32/shoe_sense_esp32s3/config.h)
 - Panduan lengkap setup & pemakaian multi-kelompok di kelas: [`esp32/README.md`](esp32/README.md)
 
-Buka tab **ESP32-CAM** di Web UI ShoeSense, klik **Cari Otomatis** (mendukung Hotspot tetap `192.168.4.1`, mDNS `shoesense-cam.local`, dan UDP Discovery), lalu tekan **Jepret & Analisis**.
+### Mode Jaga Lab (Two-Stage CV + Notifikasi Suara PC Admin)
+Buka tab **ESP32-CAM** di Web UI ShoeSense, klik **Cari Otomatis**, lalu aktifkan **Mulai Mode Jaga Lab**:
+1. **Tahap 1 — Deteksi Orang (`webapp/models/yolov8n.pt` di PC Server):** Mengecek kehadiran orang secara ringan tiap 2 detik (aman untuk suhu ESP32, tanpa video streaming dan 100% offline). Saat orang terdeteksi di depan rak, sistem **menunggu sampai orang selesai masuk lab** terlebih dahulu.
+2. **Tahap 2 — Klasifikasi Sepatu (`Pure YOLO v2` / `Model 2.1`):** Setelah area rak kosong & stabil (default 3 detik), sistem mengambil 1 foto bersih dan mengklasifikasikan apakah susunan sepatu **Rapi** atau **Berantakan**.
+3. **Notifikasi PC Admin:** Jika terdeteksi **Berantakan**, PC Admin otomatis memutar **file audio rekaman sendiri (`.mp3`/`.wav`)** (atau chime bawaan) serta memunculkan **Desktop Notification** dan menyalakan LED ESP32.
+4. **Statistik & Laporan Ketertiban Lab:** Menampilkan total kunjungan hari ini, skor kerapian (%), riwayat persisten, dan tombol **Export CSV**.
 

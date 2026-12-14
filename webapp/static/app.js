@@ -27,13 +27,39 @@ const els = {
   esp32FoundList: document.getElementById("esp32FoundList"),
   esp32StatusBadge: document.getElementById("esp32StatusBadge"),
   esp32DeviceMeta: document.getElementById("esp32DeviceMeta"),
-  esp32AutoToggle: document.getElementById("esp32AutoToggle"),
+  esp32GuardToggleBtn: document.getElementById("esp32GuardToggleBtn"),
   esp32AnalyzeBtn: document.getElementById("esp32AnalyzeBtn"),
   esp32Preview: document.getElementById("esp32Preview"),
+  esp32OverlayCanvas: document.getElementById("esp32OverlayCanvas"),
   esp32Empty: document.getElementById("esp32Empty"),
   esp32CaptureMeta: document.getElementById("esp32CaptureMeta"),
   esp32EndpointHint: document.getElementById("esp32EndpointHint"),
   esp32HistoryList: document.getElementById("esp32HistoryList"),
+  guardBanner: document.getElementById("guardBanner"),
+  guardPhaseBadge: document.getElementById("guardPhaseBadge"),
+  guardBannerText: document.getElementById("guardBannerText"),
+  guardDetailMeta: document.getElementById("guardDetailMeta"),
+  adminAlertBanner: document.getElementById("adminAlertBanner"),
+  adminAlertTitle: document.getElementById("adminAlertTitle"),
+  adminAlertDesc: document.getElementById("adminAlertDesc"),
+  adminAlertDismissBtn: document.getElementById("adminAlertDismissBtn"),
+  audioBadgeMini: document.getElementById("audioBadgeMini"),
+  alertAudioStatus: document.getElementById("alertAudioStatus"),
+  alertAudioInput: document.getElementById("alertAudioInput"),
+  uploadAlertAudioBtn: document.getElementById("uploadAlertAudioBtn"),
+  testAlertAudioBtn: document.getElementById("testAlertAudioBtn"),
+  deleteAlertAudioBtn: document.getElementById("deleteAlertAudioBtn"),
+  soundEnabledToggle: document.getElementById("soundEnabledToggle"),
+  desktopNotifToggle: document.getElementById("desktopNotifToggle"),
+  guardPollSelect: document.getElementById("guardPollSelect"),
+  guardSettleSelect: document.getElementById("guardSettleSelect"),
+  guardCooldownSelect: document.getElementById("guardCooldownSelect"),
+  guardConfSelect: document.getElementById("guardConfSelect"),
+  statTotalToday: document.getElementById("statTotalToday"),
+  statCleanToday: document.getElementById("statCleanToday"),
+  statMessyToday: document.getElementById("statMessyToday"),
+  statNeatnessRate: document.getElementById("statNeatnessRate"),
+  clearHistoryBtn: document.getElementById("clearHistoryBtn"),
   cameraVideo: document.getElementById("cameraVideo"),
   cameraLoading: document.getElementById("cameraLoading"),
   cameraError: document.getElementById("cameraError"),
@@ -84,8 +110,26 @@ const state = {
     connected: false,
     discovering: false,
     busy: false,
-    autoTimer: null,
     lastCaptureId: null,
+  },
+  guard: {
+    running: false,
+    phase: "off", // off | standby | person_detected | settling | analyze | cooldown
+    timer: null,
+    cooldownTimer: null,
+    absentSince: 0,
+    cooldownUntil: 0,
+    lastAlertAt: 0,
+    consecutiveErrors: 0,
+    lastBoxes: [],
+  },
+  audio: {
+    hasCustom: false,
+    filename: "",
+    url: "",
+    sizeBytes: 0,
+    ctx: null,
+    player: null,
   },
 };
 
@@ -415,18 +459,18 @@ function setSourceTab(mode) {
   state.esp32.active = isEsp32;
 
   if (isCamera) {
-    stopEsp32Auto();
+    stopGuardMode();
     els.analyzeBtn.disabled = true;
     els.hint.textContent = "Ambil foto rak sepatu dengan kamera, lalu tekan tombol jepret.";
     startCamera();
   } else if (isEsp32) {
     stopCamera();
     els.analyzeBtn.disabled = true;
-    els.hint.textContent = "Klik Cari Otomatis untuk menemukan ESP32-S3 CAM, lalu tekan Jepret & Analisis.";
+    els.hint.textContent = "Klik Cari Otomatis lalu aktifkan Mode Jaga Lab untuk deteksi otomatis saat ada orang masuk.";
     loadEsp32History();
   } else {
     stopCamera();
-    stopEsp32Auto();
+    stopGuardMode();
     els.analyzeBtn.disabled = !state.file;
     els.hint.textContent = state.file
       ? "Gambar siap dianalisis. Klik tombol di bawah."
@@ -687,13 +731,24 @@ function setEsp32ConnectionUI(connected, metaText) {
   els.esp32EndpointHint.textContent = els.esp32UrlInput.value.trim();
 }
 
+function renderLabStats(stats) {
+  if (!stats || !els.statTotalToday) return;
+  els.statTotalToday.textContent = String(stats.total_today ?? 0);
+  els.statCleanToday.textContent = String(stats.clean_today ?? 0);
+  els.statMessyToday.textContent = String(stats.messy_today ?? 0);
+  els.statNeatnessRate.textContent =
+    stats.neatness_rate === null || stats.neatness_rate === undefined
+      ? "—"
+      : `${stats.neatness_rate.toFixed(0)}%`;
+}
+
 function renderEsp32History(history) {
   els.esp32HistoryList.innerHTML = "";
   if (!history || !history.length) {
     els.esp32HistoryList.innerHTML = '<li class="esp32-history-empty">Belum ada riwayat tangkapan.</li>';
     return;
   }
-  history.slice(0, 6).forEach((item) => {
+  history.slice(0, 8).forEach((item) => {
     const li = document.createElement("li");
     li.className = "esp32-history-item";
 
@@ -701,15 +756,20 @@ function renderEsp32History(history) {
     badge.className = `esp32-history-badge ${item.is_messy ? "is-messy" : "is-clean"}`;
     badge.textContent = item.label_display;
 
+    const triggerTag = document.createElement("span");
+    const isAuto = item.trigger === "guard_auto";
+    triggerTag.className = `esp32-trigger-tag ${isAuto ? "" : "is-manual"}`;
+    triggerTag.textContent = isAuto ? "Jaga Auto" : "Manual";
+
     const info = document.createElement("span");
     info.className = "esp32-history-info";
-    info.textContent = `${formatPercent(item.confidence)} · ${item.latency_ms.toFixed(0)} ms`;
+    info.textContent = `${formatPercent(item.confidence)} · ${Number(item.latency_ms || 0).toFixed(0)} ms`;
 
     const timeEl = document.createElement("span");
     timeEl.className = "esp32-history-time";
     timeEl.textContent = formatShortTime(item.timestamp);
 
-    li.append(badge, info, timeEl);
+    li.append(badge, triggerTag, info, timeEl);
     els.esp32HistoryList.appendChild(li);
   });
 }
@@ -720,6 +780,7 @@ async function loadEsp32History() {
     if (!response.ok) return;
     const data = await response.json();
     renderEsp32History(data.history || []);
+    if (data.stats) renderLabStats(data.stats);
     if (data.latest && data.latest.capture_id !== state.esp32.lastCaptureId) {
       state.esp32.lastCaptureId = data.latest.capture_id;
       els.esp32Preview.src = data.latest.image_url;
@@ -829,20 +890,301 @@ async function checkEsp32Connection(showSnapshot = false) {
   }
 }
 
-async function analyzeFromEsp32() {
-  if (state.esp32.busy) return;
+/* ------------------------------------------------------------------ */
+/* Admin PC Audio Alert (Custom MP3/WAV + Chime Fallback) & Notif      */
+/* ------------------------------------------------------------------ */
+
+function ensureAudioContext() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return null;
+  if (!state.audio.ctx) {
+    state.audio.ctx = new AudioCtx();
+  }
+  if (state.audio.ctx.state === "suspended") {
+    state.audio.ctx.resume().catch(() => {});
+  }
+  return state.audio.ctx;
+}
+
+function playFallbackChime() {
+  const ctx = ensureAudioContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+  const notes = [
+    { freq: 880, start: 0, dur: 0.18 },
+    { freq: 659.25, start: 0.2, dur: 0.28 },
+    { freq: 880, start: 0.55, dur: 0.18 },
+    { freq: 659.25, start: 0.75, dur: 0.32 },
+  ];
+
+  notes.forEach(({ freq, start, dur }) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, now + start);
+    gain.gain.setValueAtTime(0.001, now + start);
+    gain.gain.exponentialRampToValueAtTime(0.24, now + start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now + start);
+    osc.stop(now + start + dur + 0.02);
+  });
+}
+
+async function playAlertSound() {
+  ensureAudioContext();
+  if (state.audio.hasCustom && state.audio.url) {
+    try {
+      if (state.audio.player) {
+        state.audio.player.pause();
+        state.audio.player.currentTime = 0;
+      }
+      const player = new Audio(state.audio.url);
+      player.volume = 1.0;
+      state.audio.player = player;
+      await player.play();
+      return;
+    } catch {
+      // Fallback to built-in chime if browser blocks or file cannot decode
+    }
+  }
+  playFallbackChime();
+}
+
+function requestDesktopNotifPermission() {
+  if (!els.desktopNotifToggle?.checked) return;
+  if (!("Notification" in window)) return;
+  if (Notification.permission === "default") {
+    Notification.requestPermission().catch(() => {});
+  }
+}
+
+function sendDesktopNotification(payload) {
+  if (!els.desktopNotifToggle?.checked) return;
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+
+  const conf = formatPercent(payload.confidence);
+  const timeStr = formatShortTime(payload.timestamp);
+  try {
+    new Notification("Peringatan ShoeSense: Sepatu Berantakan!", {
+      body: `Terdeteksi sepatu tidak rapi (${conf}) pada ${timeStr}. Mohon ingatkan pengunjung lab untuk merapikan sepatu.`,
+      tag: "shoesense-messy-alert",
+      renotify: true,
+    });
+  } catch {
+    // Ignore browser notification restrictions
+  }
+}
+
+function showAdminAlertBanner(payload) {
+  if (!els.adminAlertBanner) return;
+  const conf = formatPercent(payload.confidence);
+  const timeStr = formatShortTime(payload.timestamp);
+  els.adminAlertTitle.textContent = `Sepatu Terdeteksi Berantakan (${conf}) · ${timeStr}`;
+  els.adminAlertDesc.textContent = state.audio.hasCustom
+    ? `Memutar rekaman "${state.audio.filename}" di PC Admin. Tolong sepatu dirapikan terlebih dahulu.`
+    : "Bunyi peringatan diputar di PC Admin (unggah file MP3/WAV untuk suara rekaman sendiri).";
+  els.adminAlertBanner.hidden = false;
+}
+
+function triggerMessyAlert(payload, { respectCooldown = true } = {}) {
+  const cooldownMs = Number(els.guardCooldownSelect?.value || 15) * 1000;
+  const now = Date.now();
+  if (respectCooldown && now - state.guard.lastAlertAt < cooldownMs) {
+    return;
+  }
+  state.guard.lastAlertAt = now;
+
+  showAdminAlertBanner(payload);
+  if (els.soundEnabledToggle?.checked) {
+    playAlertSound();
+  }
+  sendDesktopNotification(payload);
+}
+
+function renderAlertAudioMeta(meta) {
+  const hasCustom = Boolean(meta && meta.has_custom_audio);
+  state.audio.hasCustom = hasCustom;
+  state.audio.filename = hasCustom ? meta.filename : "";
+  state.audio.url = hasCustom ? meta.url : "";
+  state.audio.sizeBytes = hasCustom ? meta.size_bytes : 0;
+
+  if (els.alertAudioStatus) {
+    els.alertAudioStatus.textContent = hasCustom
+      ? `Rekaman aktif: ${meta.filename} (${formatBytes(meta.size_bytes)})`
+      : "Belum ada file rekaman — menggunakan bunyi chime bawaan.";
+  }
+  if (els.audioBadgeMini) {
+    els.audioBadgeMini.textContent = hasCustom ? "MP3/WAV Aktif" : "Chime Bawaan";
+    els.audioBadgeMini.classList.toggle("is-custom", hasCustom);
+  }
+  if (els.deleteAlertAudioBtn) {
+    els.deleteAlertAudioBtn.hidden = !hasCustom;
+  }
+}
+
+async function initAlertAudio() {
+  try {
+    const response = await fetch("/api/admin/alert-audio/meta", { cache: "no-store" });
+    if (!response.ok) return;
+    const meta = await response.json();
+    renderAlertAudioMeta(meta);
+  } catch {
+    // Keep default state
+  }
+}
+
+async function uploadAlertAudio(file) {
+  if (!file) return;
+  const form = new FormData();
+  form.append("file", file, file.name);
+  els.uploadAlertAudioBtn.disabled = true;
+  els.uploadAlertAudioBtn.textContent = "Mengunggah…";
+  clearError();
+  try {
+    const response = await fetch("/api/admin/alert-audio", {
+      method: "POST",
+      body: form,
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(payload.detail || "Gagal mengunggah file audio.");
+    }
+    renderAlertAudioMeta(payload);
+    els.hint.textContent = `Audio peringatan "${payload.filename}" tersimpan! Klik Tes Suara untuk mencoba.`;
+  } catch (error) {
+    showError(error.message || "Gagal mengunggah file audio.");
+  } finally {
+    els.uploadAlertAudioBtn.disabled = false;
+    els.uploadAlertAudioBtn.textContent = "Unggah MP3/WAV";
+  }
+}
+
+async function deleteAlertAudio() {
+  els.deleteAlertAudioBtn.disabled = true;
+  try {
+    const response = await fetch("/api/admin/alert-audio", { method: "DELETE" });
+    const payload = await response.json().catch(() => ({ has_custom_audio: false }));
+    renderAlertAudioMeta(payload);
+  } catch {
+    showError("Gagal menghapus file audio.");
+  } finally {
+    els.deleteAlertAudioBtn.disabled = false;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Person Detection Overlay & Lab Guard State Machine                  */
+/* ------------------------------------------------------------------ */
+
+function clearPersonOverlay() {
+  state.guard.lastBoxes = [];
+  const canvas = els.esp32OverlayCanvas;
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+  canvas.hidden = true;
+}
+
+function drawPersonOverlay(boxes) {
+  state.guard.lastBoxes = boxes || [];
+  const canvas = els.esp32OverlayCanvas;
+  const img = els.esp32Preview;
+  if (!canvas || !img || img.hidden) return;
+
+  if (!boxes || !boxes.length) {
+    clearPersonOverlay();
+    return;
+  }
+
+  const stageRect = img.parentElement.getBoundingClientRect();
+  canvas.width = Math.max(1, Math.round(stageRect.width));
+  canvas.height = Math.max(1, Math.round(stageRect.height));
+  canvas.hidden = false;
+
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Compute rendered image box inside object-fit: contain stage
+  const natW = img.naturalWidth || canvas.width;
+  const natH = img.naturalHeight || canvas.height;
+  const scale = Math.min(canvas.width / natW, canvas.height / natH);
+  const drawW = natW * scale;
+  const drawH = natH * scale;
+  const offsetX = (canvas.width - drawW) / 2;
+  const offsetY = (canvas.height - drawH) / 2;
+
+  ctx.lineWidth = 2.5;
+  ctx.font = "700 12px system-ui, sans-serif";
+
+  boxes.forEach((box) => {
+    const x = offsetX + box.x1 * drawW;
+    const y = offsetY + box.y1 * drawH;
+    const w = Math.max(8, (box.x2 - box.x1) * drawW);
+    const h = Math.max(8, (box.y2 - box.y1) * drawH);
+
+    ctx.strokeStyle = "#f59e0b";
+    ctx.strokeRect(x, y, w, h);
+
+    const label = `Orang ${box.conf}%`;
+    const textW = ctx.measureText(label).width + 12;
+    const tagY = Math.max(0, y - 22);
+    ctx.fillStyle = "rgba(245, 158, 11, 0.92)";
+    ctx.fillRect(x, tagY, textW, 20);
+    ctx.fillStyle = "#111827";
+    ctx.fillText(label, x + 6, tagY + 14);
+  });
+}
+
+function setGuardPhaseUI(phase, text, detail) {
+  state.guard.phase = phase;
+  if (!els.guardBanner) return;
+
+  const classMap = {
+    off: "is-off",
+    standby: "is-standby",
+    person_detected: "is-person",
+    settling: "is-settling",
+    analyze: "is-analyze",
+    cooldown: "is-cooldown",
+  };
+  const badgeMap = {
+    off: "NONAKTIF",
+    standby: "SIAGA",
+    person_detected: "ORANG TERDETEKSI",
+    settling: "MENUNGGU MASUK",
+    analyze: "MENGANALISIS",
+    cooldown: "PENDINGINAN",
+  };
+
+  els.guardBanner.className = `guard-banner ${classMap[phase] || "is-off"}`;
+  els.guardPhaseBadge.textContent = badgeMap[phase] || "SIAGA";
+  if (text) els.guardBannerText.textContent = text;
+  if (detail) els.guardDetailMeta.textContent = detail;
+}
+
+async function analyzeFromEsp32(triggerMode = "manual") {
+  if (state.esp32.busy) return null;
   const url = getEsp32Url();
 
   state.esp32.busy = true;
   els.esp32AnalyzeBtn.disabled = true;
   els.esp32AnalyzeBtn.textContent = "Mengambil & Analisis…";
   clearError();
+  clearPersonOverlay();
 
   try {
     const response = await fetch("/api/esp32/camera/analyze", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url, notify_led: true, model: getSelectedModel() }),
+      body: JSON.stringify({
+        url,
+        notify_led: true,
+        trigger: triggerMode,
+        model: getSelectedModel(),
+      }),
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) {
@@ -858,11 +1200,20 @@ async function analyzeFromEsp32() {
 
     setEsp32ConnectionUI(true, `${payload.device_id} · ${payload.camera_url}`);
     renderResult(payload);
+    if (payload.stats) renderLabStats(payload.stats);
     loadEsp32History();
+
+    if (payload.is_messy) {
+      triggerMessyAlert(payload, { respectCooldown: triggerMode === "guard_auto" });
+    } else if (els.adminAlertBanner) {
+      els.adminAlertBanner.hidden = true;
+    }
+
+    return payload;
   } catch (error) {
     setEsp32ConnectionUI(false, "Gagal mengambil foto dari ESP32");
     showError(error.message || "Gagal mengambil foto dari ESP32.");
-    stopEsp32Auto();
+    return null;
   } finally {
     state.esp32.busy = false;
     els.esp32AnalyzeBtn.disabled = false;
@@ -870,14 +1221,230 @@ async function analyzeFromEsp32() {
   }
 }
 
-function stopEsp32Auto() {
-  if (state.esp32.autoTimer) {
-    window.clearInterval(state.esp32.autoTimer);
-    state.esp32.autoTimer = null;
+function scheduleNextGuardTick(delayMs) {
+  if (!state.guard.running) return;
+  if (state.guard.timer) {
+    window.clearTimeout(state.guard.timer);
   }
-  if (els.esp32AutoToggle) {
-    els.esp32AutoToggle.checked = false;
+  state.guard.timer = window.setTimeout(runGuardTick, Math.max(300, delayMs));
+}
+
+function enterGuardCooldown(lastPayload) {
+  const cooldownSec = Number(els.guardCooldownSelect?.value || 15);
+  state.guard.cooldownUntil = Date.now() + cooldownSec * 1000;
+
+  const statusWord = lastPayload?.is_messy
+    ? "BERANTAKAN — peringatan suara & notif admin telah dikirim"
+    : "RAPI — kondisi sepatu tertata baik";
+
+  const updateCountdown = () => {
+    if (!state.guard.running) return;
+    const remSec = Math.ceil((state.guard.cooldownUntil - Date.now()) / 1000);
+    if (remSec <= 0) {
+      window.clearInterval(state.guard.cooldownTimer);
+      state.guard.cooldownTimer = null;
+      const pollSec = (Number(els.guardPollSelect?.value || 2000) / 1000).toFixed(1).replace(".0", "");
+      setGuardPhaseUI(
+        "standby",
+        `Siaga memantau pintu lab (cek tiap ${pollSec} dtk · aman untuk ESP32)…`,
+        "Menunggu orang terdeteksi di area rak sepatu."
+      );
+      scheduleNextGuardTick(500);
+      return;
+    }
+    setGuardPhaseUI(
+      "cooldown",
+      `Selesai diperiksa (${statusWord}). Kembali siaga dalam ${remSec} dtk…`,
+      "Jeda pendinginan mencegah suara & foto berulang terlalu cepat."
+    );
+  };
+
+  if (state.guard.cooldownTimer) window.clearInterval(state.guard.cooldownTimer);
+  updateCountdown();
+  state.guard.cooldownTimer = window.setInterval(updateCountdown, 1000);
+}
+
+async function runGuardTick() {
+  if (!state.guard.running || !state.esp32.active) {
+    stopGuardMode();
+    return;
   }
+  if (state.esp32.busy) {
+    scheduleNextGuardTick(600);
+    return;
+  }
+
+  const pollMs = Number(els.guardPollSelect?.value || 2000);
+  const settleSec = Number(els.guardSettleSelect?.value || 3);
+  const conf = Number(els.guardConfSelect?.value || 0.35);
+  const url = getEsp32Url();
+
+  try {
+    const response = await fetch("/api/esp32/guard/tick", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url, conf }),
+    });
+    const tick = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(tick.detail || "Gagal mengambil frame pantau dari ESP32.");
+    }
+
+    state.guard.consecutiveErrors = 0;
+    clearError();
+    setEsp32ConnectionUI(true, `${tick.device_id} · ${tick.camera_url}`);
+
+    // Update live preview using the same frame (no extra ESP32 capture)
+    els.esp32Preview.onload = () => {
+      drawPersonOverlay(tick.boxes || []);
+    };
+    els.esp32Preview.src = tick.frame_url;
+    els.esp32Preview.hidden = false;
+    els.esp32Empty.hidden = true;
+    els.esp32CaptureMeta.hidden = false;
+    els.esp32CaptureMeta.textContent = `Pantau #${tick.frame_id} · ${formatShortTime(tick.timestamp)} · Orang: ${tick.person_count} (${tick.detect_latency_ms} ms)`;
+
+    const hasPerson = Boolean(tick.person_detected);
+
+    if (state.guard.phase === "standby") {
+      if (hasPerson) {
+        state.guard.absentSince = 0;
+        setGuardPhaseUI(
+          "person_detected",
+          `Orang terdeteksi (${tick.person_count} orang) — menunggu selesai melepas sepatu & masuk lab…`,
+          `Deteksi YOLOv8n ${tick.max_confidence}% · Belum memotret agar rak tidak terhalang.`
+        );
+      } else {
+        const pollSec = (pollMs / 1000).toFixed(1).replace(".0", "");
+        setGuardPhaseUI(
+          "standby",
+          `Siaga memantau pintu lab (cek tiap ${pollSec} dtk · aman untuk ESP32)…`,
+          `Terakhir dicek ${formatShortTime(tick.timestamp)} · Tidak ada orang di depan rak.`
+        );
+      }
+      scheduleNextGuardTick(pollMs);
+      return;
+    }
+
+    if (state.guard.phase === "person_detected") {
+      if (hasPerson) {
+        setGuardPhaseUI(
+          "person_detected",
+          `Orang masih di depan rak (${tick.person_count} orang) — menunggu masuk ke dalam lab…`,
+          `Deteksi YOLOv8n ${tick.max_confidence}% · Klasifikasi dimulai setelah area kosong.`
+        );
+        scheduleNextGuardTick(pollMs);
+      } else {
+        state.guard.absentSince = Date.now();
+        setGuardPhaseUI(
+          "settling",
+          `Orang sudah masuk lab — memotret sepatu dalam ${settleSec} detik…`,
+          "Memastikan area rak benar-benar kosong sebelum capture resmi."
+        );
+        scheduleNextGuardTick(Math.min(pollMs, Math.max(900, settleSec * 1000)));
+      }
+      return;
+    }
+
+    if (state.guard.phase === "settling") {
+      if (hasPerson) {
+        state.guard.absentSince = 0;
+        setGuardPhaseUI(
+          "person_detected",
+          `Orang muncul kembali (${tick.person_count} orang) — menunggu lagi sampai masuk lab…`,
+          "Timer capture direset otomatis agar foto rak tetap bersih."
+        );
+        scheduleNextGuardTick(pollMs);
+        return;
+      }
+
+      const elapsedSec = (Date.now() - state.guard.absentSince) / 1000;
+      const remainingSec = Math.max(0, settleSec - elapsedSec);
+
+      if (remainingSec > 0.35) {
+        setGuardPhaseUI(
+          "settling",
+          `Area kosong — memotret & menganalisis sepatu dalam ${Math.ceil(remainingSec)} detik…`,
+          "Menunggu stabil sebelum menjalankan model klasifikasi sepatu."
+        );
+        scheduleNextGuardTick(Math.min(pollMs, remainingSec * 1000));
+        return;
+      }
+
+      // Person has entered the lab and area is settled -> capture & classify shoes!
+      setGuardPhaseUI(
+        "analyze",
+        "Mengambil foto bersih & mengklasifikasikan susunan sepatu…",
+        "Tahap 2: Menjalankan model klasifikasi sepatu pada foto rak yang kosong."
+      );
+      clearPersonOverlay();
+      const result = await analyzeFromEsp32("guard_auto");
+      if (state.guard.running) {
+        enterGuardCooldown(result);
+      }
+      return;
+    }
+
+    scheduleNextGuardTick(pollMs);
+  } catch (error) {
+    state.guard.consecutiveErrors += 1;
+    setEsp32ConnectionUI(false, "Koneksi ESP32 terganggu");
+    showError(error.message || "Gagal mengambil frame pantau dari ESP32.");
+
+    if (state.guard.consecutiveErrors >= 3) {
+      stopGuardMode("Mode Jaga Lab dihentikan otomatis setelah 3x gagal terhubung ke ESP32.");
+    } else {
+      scheduleNextGuardTick(Math.max(pollMs, 2500));
+    }
+  }
+}
+
+function startGuardMode() {
+  if (state.guard.running) return;
+  ensureAudioContext();
+  requestDesktopNotifPermission();
+  clearError();
+
+  state.guard.running = true;
+  state.guard.consecutiveErrors = 0;
+  state.guard.absentSince = 0;
+
+  if (els.esp32GuardToggleBtn) {
+    els.esp32GuardToggleBtn.textContent = "Hentikan Mode Jaga";
+    els.esp32GuardToggleBtn.classList.add("is-active");
+  }
+
+  const pollSec = (Number(els.guardPollSelect?.value || 2000) / 1000).toFixed(1).replace(".0", "");
+  setGuardPhaseUI(
+    "standby",
+    `Siaga memantau pintu lab (cek tiap ${pollSec} dtk · aman untuk ESP32)…`,
+    "Mengambil frame pantau pertama dari ESP32-CAM…"
+  );
+  runGuardTick();
+}
+
+function stopGuardMode(reasonText) {
+  state.guard.running = false;
+  if (state.guard.timer) {
+    window.clearTimeout(state.guard.timer);
+    state.guard.timer = null;
+  }
+  if (state.guard.cooldownTimer) {
+    window.clearInterval(state.guard.cooldownTimer);
+    state.guard.cooldownTimer = null;
+  }
+  clearPersonOverlay();
+
+  if (els.esp32GuardToggleBtn) {
+    els.esp32GuardToggleBtn.textContent = "Mulai Mode Jaga Lab";
+    els.esp32GuardToggleBtn.classList.remove("is-active");
+  }
+
+  setGuardPhaseUI(
+    "off",
+    reasonText || "Mode Jaga Lab nonaktif — klik Mulai Mode Jaga Lab untuk deteksi otomatis saat ada orang masuk.",
+    "Tahap 1: Deteksi orang (YOLOv8n di PC Server, aman untuk suhu ESP32) · Tahap 2: Klasifikasi sepatu setelah orang masuk lab"
+  );
 }
 
 els.esp32UrlInput.value = state.esp32.cameraUrl;
@@ -892,19 +1459,71 @@ els.esp32UrlInput.addEventListener("keydown", (event) => {
 });
 els.esp32DiscoverBtn.addEventListener("click", discoverEsp32);
 els.esp32CheckBtn.addEventListener("click", () => checkEsp32Connection(true));
-els.esp32AnalyzeBtn.addEventListener("click", analyzeFromEsp32);
-els.esp32AutoToggle.addEventListener("change", () => {
-  if (els.esp32AutoToggle.checked) {
-    analyzeFromEsp32();
-    state.esp32.autoTimer = window.setInterval(() => {
-      if (state.esp32.active && !state.esp32.busy) {
-        analyzeFromEsp32();
-      }
-    }, 5000);
-  } else {
-    stopEsp32Auto();
-  }
+els.esp32AnalyzeBtn.addEventListener("click", () => {
+  ensureAudioContext();
+  requestDesktopNotifPermission();
+  analyzeFromEsp32("manual");
 });
+
+if (els.esp32GuardToggleBtn) {
+  els.esp32GuardToggleBtn.addEventListener("click", () => {
+    if (state.guard.running) {
+      stopGuardMode();
+    } else {
+      startGuardMode();
+    }
+  });
+}
+
+if (els.adminAlertDismissBtn) {
+  els.adminAlertDismissBtn.addEventListener("click", () => {
+    els.adminAlertBanner.hidden = true;
+  });
+}
+
+if (els.uploadAlertAudioBtn && els.alertAudioInput) {
+  els.uploadAlertAudioBtn.addEventListener("click", () => els.alertAudioInput.click());
+  els.alertAudioInput.addEventListener("change", () => {
+    const file = els.alertAudioInput.files && els.alertAudioInput.files[0];
+    if (file) uploadAlertAudio(file);
+    els.alertAudioInput.value = "";
+  });
+}
+
+if (els.testAlertAudioBtn) {
+  els.testAlertAudioBtn.addEventListener("click", () => {
+    requestDesktopNotifPermission();
+    playAlertSound();
+  });
+}
+
+if (els.deleteAlertAudioBtn) {
+  els.deleteAlertAudioBtn.addEventListener("click", deleteAlertAudio);
+}
+
+if (els.desktopNotifToggle) {
+  els.desktopNotifToggle.addEventListener("change", () => {
+    if (els.desktopNotifToggle.checked) {
+      requestDesktopNotifPermission();
+    }
+  });
+}
+
+if (els.clearHistoryBtn) {
+  els.clearHistoryBtn.addEventListener("click", async () => {
+    if (!window.confirm("Hapus seluruh riwayat ketertiban lab yang tersimpan?")) return;
+    try {
+      const response = await fetch("/api/esp32/history", { method: "DELETE" });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok) {
+        renderEsp32History([]);
+        if (data.stats) renderLabStats(data.stats);
+      }
+    } catch {
+      showError("Gagal menghapus riwayat.");
+    }
+  });
+}
 
 function getSelectedModel() {
   return (els.modelSelect && els.modelSelect.value) || state.selectedModel || "pure_yolo_v2";
@@ -948,5 +1567,7 @@ async function initModelSelector() {
 /* ------------------------------------------------------------------ */
 
 initModelSelector();
+initAlertAudio();
+loadEsp32History();
 loadSamples();
 loadEsp32History();

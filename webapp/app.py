@@ -8,6 +8,7 @@ Run from the project root:
 
 from __future__ import annotations
 
+import csv
 import io
 import json
 import mimetypes
@@ -46,6 +47,19 @@ MODEL21_ML_PATH = MODEL21_DIR / "outputs" / "models" / "best_model21_ml.pkl"
 PURE_YOLO_V2_PATH = MODEL21_DIR / "outputs" / "models" / "pure_yolo_v2_best.pt"
 SAMPLE_DIR = MODEL2_DIR / "dataset_yolo_cls" / "val"
 STATIC_DIR = WEBAPP_DIR / "static"
+PERSON_DETECTOR_PATH = WEBAPP_DIR / "models" / "yolov8n.pt"
+DATA_DIR = Path(os.getenv("SHOESENSE_DATA_DIR", str(WEBAPP_DIR / "data")))
+GUARD_LOG_PATH = DATA_DIR / "guard_log.json"
+ALERT_AUDIO_META_PATH = DATA_DIR / "alert_audio.json"
+
+ALLOWED_AUDIO_EXTS = {
+    ".mp3": "audio/mpeg",
+    ".wav": "audio/wav",
+    ".ogg": "audio/ogg",
+    ".m4a": "audio/mp4",
+    ".webm": "audio/webm",
+}
+MAX_AUDIO_BYTES = 5 * 1024 * 1024  # 5 MB
 
 CLASS_LABELS = ["berantakan", "tidak_berantakan"]
 DISPLAY_LABELS = {
@@ -310,20 +324,195 @@ def _predict(image: Image.Image, model_key: Optional[str] = None) -> dict:
     }
 
 
+def _load_person_detector() -> object:
+    """Lazy-load pretrained YOLOv8n COCO object detector for Stage-1 person detection."""
+    global _model_error
+    cache_key = "detector:person"
+
+    with _model_lock:
+        if cache_key in _models:
+            return _models[cache_key]
+        try:
+            from ultralytics import YOLO
+
+            weights = PERSON_DETECTOR_PATH
+            if not weights.exists():
+                raise RuntimeError(
+                    f"File detector orang tidak ditemukan: {weights}. "
+                    "Pastikan webapp/models/yolov8n.pt tersedia."
+                )
+            _models[cache_key] = YOLO(str(weights))
+            _model_error = None
+            return _models[cache_key]
+        except Exception as exc:  # pragma: no cover - depends on environment
+            _model_error = str(exc)
+            raise RuntimeError(f"Gagal memuat detektor orang (yolov8n): {exc}") from exc
+
+
+def _detect_persons(image: Image.Image, conf: float = 0.35) -> dict:
+    """Detect humans (COCO class 0 = person) in an image quickly on CPU."""
+    detector = _load_person_detector()
+    started = time.perf_counter()
+    res = detector.predict(
+        source=image,
+        classes=[0],
+        conf=max(0.15, min(0.9, float(conf))),
+        imgsz=320,
+        verbose=False,
+    )[0]  # type: ignore[attr-defined]
+    elapsed_ms = (time.perf_counter() - started) * 1000
+
+    boxes_out: list[dict] = []
+    max_conf = 0.0
+    width = max(1, image.width)
+    height = max(1, image.height)
+
+    if getattr(res, "boxes", None) is not None and len(res.boxes) > 0:
+        xyxy_arr = res.boxes.xyxy.cpu().numpy() if hasattr(res.boxes.xyxy, "cpu") else np.asarray(res.boxes.xyxy)
+        conf_arr = res.boxes.conf.cpu().numpy() if hasattr(res.boxes.conf, "cpu") else np.asarray(res.boxes.conf)
+        for coords, score in zip(xyxy_arr, conf_arr):
+            score_f = float(score)
+            max_conf = max(max_conf, score_f)
+            x1, y1, x2, y2 = [float(v) for v in coords]
+            boxes_out.append(
+                {
+                    "x1": round(max(0.0, min(1.0, x1 / width)), 4),
+                    "y1": round(max(0.0, min(1.0, y1 / height)), 4),
+                    "x2": round(max(0.0, min(1.0, x2 / width)), 4),
+                    "y2": round(max(0.0, min(1.0, y2 / height)), 4),
+                    "conf": round(score_f * 100, 1),
+                }
+            )
+
+    return {
+        "person_detected": len(boxes_out) > 0,
+        "person_count": len(boxes_out),
+        "max_confidence": round(max_conf * 100, 1),
+        "boxes": boxes_out,
+        "detect_latency_ms": round(elapsed_ms, 1),
+    }
+
+
 # ---------------------------------------------------------------------------
-# ESP32-CAM state & helpers
+# ESP32-CAM state, persistent guard log, & custom alert audio helpers
 # ---------------------------------------------------------------------------
 
 ESP32_API_KEY = os.getenv("ESP32_API_KEY", "").strip()
 ESP32_ONLINE_TTL_SEC = 35.0
-ESP32_HISTORY_LIMIT = 20
+ESP32_HISTORY_LIMIT = 500
 
 _esp32_lock = Lock()
 _esp32_capture_seq = 0
+_esp32_guard_frame_seq = 0
+_esp32_guard_frame_bytes: bytes | None = None
 _esp32_global_trigger = False
 _esp32_devices: dict[str, dict] = {}
 _esp32_latest: dict | None = None
 _esp32_history: deque[dict] = deque(maxlen=ESP32_HISTORY_LIMIT)
+
+
+def _ensure_data_dir() -> None:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def _load_guard_log() -> None:
+    global _esp32_capture_seq
+    if not GUARD_LOG_PATH.exists():
+        return
+    try:
+        raw = json.loads(GUARD_LOG_PATH.read_text(encoding="utf-8"))
+        if not isinstance(raw, list):
+            return
+        max_id = 0
+        for item in raw[:ESP32_HISTORY_LIMIT]:
+            if isinstance(item, dict):
+                _esp32_history.append(item)
+                cid = _parse_optional_int(item.get("capture_id")) or 0
+                if cid > max_id:
+                    max_id = cid
+        _esp32_capture_seq = max_id
+    except Exception:
+        pass
+
+
+def _save_guard_log_locked() -> None:
+    """Persist capture history to disk (call while holding _esp32_lock)."""
+    try:
+        _ensure_data_dir()
+        tmp_path = GUARD_LOG_PATH.with_suffix(".tmp")
+        tmp_path.write_text(
+            json.dumps(list(_esp32_history), ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        tmp_path.replace(GUARD_LOG_PATH)
+    except Exception:
+        pass
+
+
+def _compute_daily_stats(items: list[dict]) -> dict:
+    today_prefix = datetime.now(timezone.utc).astimezone().date().isoformat()
+    today_items = [it for it in items if str(it.get("timestamp") or "").startswith(today_prefix)]
+    total_today = len(today_items)
+    messy_today = sum(1 for it in today_items if bool(it.get("is_messy")))
+    clean_today = total_today - messy_today
+    neatness_rate = round((clean_today / total_today) * 100, 1) if total_today > 0 else None
+    last_messy = next((it.get("timestamp") for it in today_items if bool(it.get("is_messy"))), None)
+
+    total_all = len(items)
+    messy_all = sum(1 for it in items if bool(it.get("is_messy")))
+    clean_all = total_all - messy_all
+
+    return {
+        "date": today_prefix,
+        "total_today": total_today,
+        "clean_today": clean_today,
+        "messy_today": messy_today,
+        "neatness_rate": neatness_rate,
+        "last_messy_at": last_messy,
+        "total_all": total_all,
+        "clean_all": clean_all,
+        "messy_all": messy_all,
+    }
+
+
+def _read_alert_audio_meta() -> dict:
+    if not ALERT_AUDIO_META_PATH.exists():
+        return {"has_custom_audio": False}
+    try:
+        meta = json.loads(ALERT_AUDIO_META_PATH.read_text(encoding="utf-8"))
+        stored_name = str(meta.get("stored_name") or "")
+        audio_path = DATA_DIR / stored_name
+        if not stored_name or not audio_path.is_file():
+            return {"has_custom_audio": False}
+        updated_at = str(meta.get("updated_at") or "")
+        version = urllib.parse.quote(updated_at or str(audio_path.stat().st_mtime_ns))
+        return {
+            "has_custom_audio": True,
+            "filename": str(meta.get("filename") or stored_name),
+            "size_bytes": audio_path.stat().st_size,
+            "content_type": str(meta.get("content_type") or "audio/mpeg"),
+            "updated_at": updated_at,
+            "url": f"/api/admin/alert-audio?v={version}",
+        }
+    except Exception:
+        return {"has_custom_audio": False}
+
+
+def _resolve_alert_audio_file() -> tuple[Path, str] | None:
+    if not ALERT_AUDIO_META_PATH.exists():
+        return None
+    try:
+        meta = json.loads(ALERT_AUDIO_META_PATH.read_text(encoding="utf-8"))
+        stored_name = str(meta.get("stored_name") or "")
+        audio_path = DATA_DIR / stored_name
+        if stored_name and audio_path.is_file():
+            return audio_path, str(meta.get("content_type") or "audio/mpeg")
+    except Exception:
+        pass
+    return None
+
+
+_load_guard_log()
 
 
 def _detect_lan_ip() -> str:
@@ -475,6 +664,8 @@ def health() -> dict:
         "classifier_exists": CLASSIFIER_PATH.exists(),
         "pure_yolo_v2_exists": PURE_YOLO_V2_PATH.exists(),
         "model21_ml_exists": MODEL21_ML_PATH.exists(),
+        "person_detector_exists": PERSON_DETECTOR_PATH.exists(),
+        "has_custom_alert_audio": _read_alert_audio_meta().get("has_custom_audio", False),
         "server_lan_ip": _detect_lan_ip(),
         "esp32_devices_online": sum(1 for d in devices if d["online"]),
     }
@@ -621,6 +812,8 @@ async def esp32_predict(request: Request) -> dict:
                 "capture_id": capture_id,
                 "device_id": device_id,
                 "timestamp": now_iso,
+                "trigger": "push",
+                "model_key": result["model"]["key"],
                 "label": pred_key,
                 "label_display": result["prediction"]["label"],
                 "is_messy": is_messy,
@@ -628,6 +821,7 @@ async def esp32_predict(request: Request) -> dict:
                 "latency_ms": result["latency_ms"],
             }
         )
+        _save_guard_log_locked()
 
     return {
         "capture_id": capture_id,
@@ -756,7 +950,8 @@ def esp32_latest(request: Request) -> dict:
         "pending_trigger": pending,
         "devices": devices,
         "latest": latest_payload,
-        "history": history,
+        "history": history[:30],
+        "stats": _compute_daily_stats(history),
     }
 
 
@@ -978,6 +1173,7 @@ async def esp32_camera_analyze(request: Request, url: Optional[str] = None) -> d
 
     raw_url = url or str(body.get("url") or "")
     notify_led = bool(body.get("notify_led", True))
+    trigger_mode = str(body.get("trigger") or "manual").strip()[:32] or "manual"
     model_key = str(body.get("model") or request.query_params.get("model") or "").strip() or None
     base_url = _normalize_esp32_url(raw_url)
 
@@ -1038,6 +1234,8 @@ async def esp32_camera_analyze(request: Request, url: Optional[str] = None) -> d
                 "capture_id": capture_id,
                 "device_id": device_id,
                 "timestamp": now_iso,
+                "trigger": trigger_mode,
+                "model_key": result["model"]["key"],
                 "label": pred_key,
                 "label_display": result["prediction"]["label"],
                 "is_messy": is_messy,
@@ -1045,19 +1243,260 @@ async def esp32_camera_analyze(request: Request, url: Optional[str] = None) -> d
                 "latency_ms": result["latency_ms"],
             }
         )
+        _save_guard_log_locked()
+        stats = _compute_daily_stats(list(_esp32_history))
 
     return {
         "capture_id": capture_id,
         "device_id": device_id,
         "camera_url": base_url,
         "timestamp": now_iso,
+        "trigger": trigger_mode,
         "is_messy": is_messy,
         "label": pred_key,
         "label_display": result["prediction"]["label"],
         "image_url": f"/api/esp32/latest/image?v={capture_id}",
         "image_size_bytes": len(normalized_jpeg),
+        "stats": stats,
         **result,
     }
+
+
+# ---------------------------------------------------------------------------
+# Lab Guard Mode (Stage-1 Person Detection, Stats, CSV Export, Admin Audio)
+# ---------------------------------------------------------------------------
+
+
+@app.post("/api/esp32/guard/tick")
+async def esp32_guard_tick(request: Request, url: Optional[str] = None) -> dict:
+    """Pull 1 lightweight JPEG from ESP32-CAM and run YOLOv8n person detection on CPU."""
+    global _esp32_guard_frame_seq, _esp32_guard_frame_bytes
+
+    body: dict = {}
+    if "application/json" in (request.headers.get("content-type") or "").lower():
+        try:
+            parsed = await request.json()
+            if isinstance(parsed, dict):
+                body = parsed
+        except Exception:
+            body = {}
+
+    raw_url = url or str(body.get("url") or "")
+    conf = float(body.get("conf") or 0.35)
+    base_url = _normalize_esp32_url(raw_url)
+
+    try:
+        raw, resp_headers = _http_get_bytes(f"{base_url}/capture", timeout=6.0)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Gagal mengambil frame pantau dari ESP32 ({base_url}): {exc}",
+        ) from exc
+
+    if not raw:
+        raise HTTPException(status_code=502, detail="ESP32 mengembalikan frame kosong.")
+
+    image = _read_upload(raw)
+    try:
+        detection = _detect_persons(image, conf=conf)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except Exception as exc:  # pragma: no cover - inference guard
+        raise HTTPException(status_code=500, detail=f"Deteksi orang gagal: {exc}") from exc
+
+    device_id = (resp_headers.get("x-device-id") or urllib.parse.urlparse(base_url).hostname or "esp32-s3-cam").strip()[:64]
+    parsed_host = urllib.parse.urlparse(base_url).hostname
+    _touch_esp32_device(device_id, ip=parsed_host, board="ESP32-S3 CAM (Universal)")
+
+    now_iso = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+    with _esp32_lock:
+        _esp32_guard_frame_seq += 1
+        frame_id = _esp32_guard_frame_seq
+        _esp32_guard_frame_bytes = raw
+
+    return {
+        "frame_id": frame_id,
+        "device_id": device_id,
+        "camera_url": base_url,
+        "timestamp": now_iso,
+        "frame_url": f"/api/esp32/guard/frame?v={frame_id}",
+        **detection,
+    }
+
+
+@app.get("/api/esp32/guard/frame")
+def esp32_guard_frame() -> Response:
+    """Serve the latest lightweight watch frame fetched during Guard Mode (no extra ESP32 hit)."""
+    with _esp32_lock:
+        if _esp32_guard_frame_bytes is None:
+            raise HTTPException(status_code=404, detail="Belum ada frame pantau.")
+        frame_bytes = _esp32_guard_frame_bytes
+
+    return Response(
+        content=frame_bytes,
+        media_type="image/jpeg",
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.post("/api/esp32/guard/test-person")
+async def esp32_guard_test_person(file: UploadFile = File(...), conf: float = 0.35) -> dict:
+    """Test Stage-1 YOLOv8n person detection on an uploaded image."""
+    raw = await file.read()
+    image = _read_upload(raw)
+    try:
+        detection = _detect_persons(image, conf=conf)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    return {
+        "image": {"width": image.width, "height": image.height},
+        **detection,
+    }
+
+
+@app.get("/api/esp32/stats")
+def esp32_stats() -> dict:
+    """Return daily & cumulative lab neatness statistics."""
+    with _esp32_lock:
+        items = list(_esp32_history)
+    return _compute_daily_stats(items)
+
+
+@app.get("/api/esp32/history/export")
+def esp32_history_export() -> Response:
+    """Export persistent lab shoe-neatness log as UTF-8 BOM CSV for Excel."""
+    with _esp32_lock:
+        items = list(_esp32_history)
+
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(
+        [
+            "capture_id",
+            "timestamp",
+            "device_id",
+            "trigger",
+            "model_key",
+            "label",
+            "status_display",
+            "confidence_pct",
+            "latency_ms",
+        ]
+    )
+    for it in items:
+        writer.writerow(
+            [
+                it.get("capture_id", ""),
+                it.get("timestamp", ""),
+                it.get("device_id", ""),
+                it.get("trigger", "manual"),
+                it.get("model_key", ""),
+                it.get("label", ""),
+                it.get("label_display", ""),
+                it.get("confidence", ""),
+                it.get("latency_ms", ""),
+            ]
+        )
+
+    today_str = datetime.now(timezone.utc).astimezone().date().isoformat()
+    csv_bytes = ("\ufeff" + buf.getvalue()).encode("utf-8")
+    return Response(
+        content=csv_bytes,
+        media_type="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="laporan-kerapian-sepatu-{today_str}.csv"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+@app.delete("/api/esp32/history")
+def esp32_history_clear() -> dict:
+    """Clear stored guard/capture history log."""
+    with _esp32_lock:
+        _esp32_history.clear()
+        _save_guard_log_locked()
+        stats = _compute_daily_stats([])
+    return {"status": "cleared", "stats": stats}
+
+
+@app.get("/api/admin/alert-audio/meta")
+def admin_alert_audio_meta() -> dict:
+    """Return metadata of the custom admin alert audio file."""
+    return _read_alert_audio_meta()
+
+
+@app.get("/api/admin/alert-audio")
+def admin_alert_audio_get() -> FileResponse:
+    """Serve the custom admin alert audio file (MP3/WAV/OGG/M4A)."""
+    resolved = _resolve_alert_audio_file()
+    if resolved is None:
+        raise HTTPException(status_code=404, detail="Belum ada file audio peringatan khusus yang diunggah.")
+    audio_path, content_type = resolved
+    return FileResponse(
+        audio_path,
+        media_type=content_type,
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.post("/api/admin/alert-audio")
+async def admin_alert_audio_upload(file: UploadFile = File(...)) -> dict:
+    """Upload custom MP3/WAV alert sound played on the admin PC when messy shoes are detected."""
+    orig_name = Path(file.filename or "peringatan.mp3").name
+    ext = Path(orig_name).suffix.lower()
+    if ext not in ALLOWED_AUDIO_EXTS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Format audio tidak didukung ({ext or 'tanpa ekstensi'}). Gunakan: {', '.join(sorted(ALLOWED_AUDIO_EXTS))}.",
+        )
+
+    raw = await file.read()
+    if not raw:
+        raise HTTPException(status_code=400, detail="File audio kosong.")
+    if len(raw) > MAX_AUDIO_BYTES:
+        raise HTTPException(status_code=413, detail="Ukuran file audio melebihi 5 MB.")
+
+    _ensure_data_dir()
+    for old_ext in ALLOWED_AUDIO_EXTS:
+        old_file = DATA_DIR / f"alert_audio{old_ext}"
+        if old_file.exists():
+            try:
+                old_file.unlink()
+            except OSError:
+                pass
+
+    stored_name = f"alert_audio{ext}"
+    dest = DATA_DIR / stored_name
+    dest.write_bytes(raw)
+
+    now_iso = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+    meta = {
+        "filename": orig_name[:120],
+        "stored_name": stored_name,
+        "content_type": ALLOWED_AUDIO_EXTS[ext],
+        "updated_at": now_iso,
+    }
+    ALERT_AUDIO_META_PATH.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    return _read_alert_audio_meta()
+
+
+@app.delete("/api/admin/alert-audio")
+def admin_alert_audio_delete() -> dict:
+    """Delete custom alert audio and fall back to built-in chime."""
+    if ALERT_AUDIO_META_PATH.exists():
+        try:
+            ALERT_AUDIO_META_PATH.unlink()
+        except OSError:
+            pass
+    for ext in ALLOWED_AUDIO_EXTS:
+        old_file = DATA_DIR / f"alert_audio{ext}"
+        if old_file.exists():
+            try:
+                old_file.unlink()
+            except OSError:
+                pass
+    return {"has_custom_audio": False}
 
 
 @app.get("/")

@@ -25,13 +25,15 @@ RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 
     torch torchvision \
     && pip install --no-cache-dir -r requirements.txt
 
-# Copy web application, trained models, and validation sample images
+# Copy web application (including offline yolov8n.pt person detector), trained models, and validation sample images
 COPY webapp ./webapp
 COPY model2.0/yolov8n-cls.pt ./model2.0/yolov8n-cls.pt
 COPY model2.0/outputs/models/best_model2_ml.pkl ./model2.0/outputs/models/best_model2_ml.pkl
 COPY model2.0/dataset_yolo_cls/val ./model2.0/dataset_yolo_cls/val
 COPY model2.1/outputs/models/best_model21_ml.pkl ./model2.1/outputs/models/best_model21_ml.pkl
 COPY model2.1/outputs/models/pure_yolo_v2_best.pt ./model2.1/outputs/models/pure_yolo_v2_best.pt
+
+RUN mkdir -p /app/webapp/data
 
 EXPOSE 8087
 

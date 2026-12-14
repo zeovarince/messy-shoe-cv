@@ -9,4 +9,10 @@ services:
       - "8087:8087"
     environment:
       - PORT=8087
+      - SHOESENSE_DATA_DIR=/app/webapp/data
+    volumes:
+      - shoesense_data:/app/webapp/data
     restart: unless-stopped
+
+volumes:
+  shoesense_data:

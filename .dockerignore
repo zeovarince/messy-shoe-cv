@@ -23,6 +23,7 @@ model2.1/outputs/features
 model2.1/outputs/models/yolo_runs
 yolov8n-cls.pt
 !model2.0/yolov8n-cls.pt
+webapp/data
 *.pdf
 *.csv
 *.xlsx
