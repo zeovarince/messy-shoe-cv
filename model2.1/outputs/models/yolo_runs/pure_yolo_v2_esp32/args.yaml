@@ -1,8 +1,8 @@
 task: classify
 mode: train
-model: D:\laragon\www\messy-shoe-cv\model2.0\yolov8n-cls.pt
-data: D:\laragon\www\messy-shoe-cv\model2.1\dataset_yolo_cls
-epochs: 6
+model: C:\laragon\www\messy-shoe-cv\model2.0\yolov8n-cls.pt
+data: C:\laragon\www\messy-shoe-cv\model2.1\dataset_yolo_cls
+epochs: 8
 time: null
 patience: 100
 batch: 16
@@ -12,7 +12,7 @@ save_period: -1
 cache: false
 device: cpu
 workers: 0
-project: D:\laragon\www\messy-shoe-cv\model2.1\outputs\models\yolo_runs
+project: C:\laragon\www\messy-shoe-cv\model2.1\outputs\models\yolo_runs
 name: pure_yolo_v2_esp32
 exist_ok: true
 pretrained: true
@@ -47,6 +47,7 @@ dnn: false
 plots: false
 nms: null
 tile: false
+tile_overlap: 0.2
 source: null
 vid_stride: 1
 stream_buffer: false
@@ -94,7 +95,7 @@ dlam: 1.0
 nbs: 64
 hsv_h: 0.015
 hsv_s: 0.7
-hsv_v: 0.4
+hsv_v: 0.55
 degrees: 0.0
 translate: 0.1
 scale: 0.5
@@ -112,4 +113,4 @@ auto_augment: randaugment
 erasing: 0.25
 cfg: null
 tracker: tracktrack.yaml
-save_dir: D:\laragon\www\messy-shoe-cv\model2.1\outputs\models\yolo_runs\pure_yolo_v2_esp32
+save_dir: C:\laragon\www\messy-shoe-cv\model2.1\outputs\models\yolo_runs\pure_yolo_v2_esp32

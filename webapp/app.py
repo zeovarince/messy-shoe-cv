@@ -8,6 +8,7 @@ Run from the project root:
 
 from __future__ import annotations
 
+import base64
 import csv
 import io
 import json
@@ -21,9 +22,10 @@ import urllib.parse
 import urllib.request
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from threading import Lock
+from threading import Lock, Thread
 from typing import Optional
 
 import joblib
@@ -31,7 +33,7 @@ import numpy as np
 from fastapi import FastAPI, File, HTTPException, Request, Response, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from PIL import Image, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps
 
 # ---------------------------------------------------------------------------
 # Paths & constants
@@ -48,18 +50,9 @@ PURE_YOLO_V2_PATH = MODEL21_DIR / "outputs" / "models" / "pure_yolo_v2_best.pt"
 SAMPLE_DIR = MODEL2_DIR / "dataset_yolo_cls" / "val"
 STATIC_DIR = WEBAPP_DIR / "static"
 PERSON_DETECTOR_PATH = WEBAPP_DIR / "models" / "yolov8n.pt"
+SHOE_DETECTOR_PATH = WEBAPP_DIR / "models" / "shoe_yolov8n.pt"
 DATA_DIR = Path(os.getenv("SHOESENSE_DATA_DIR", str(WEBAPP_DIR / "data")))
 GUARD_LOG_PATH = DATA_DIR / "guard_log.json"
-ALERT_AUDIO_META_PATH = DATA_DIR / "alert_audio.json"
-
-ALLOWED_AUDIO_EXTS = {
-    ".mp3": "audio/mpeg",
-    ".wav": "audio/wav",
-    ".ogg": "audio/ogg",
-    ".m4a": "audio/mp4",
-    ".webm": "audio/webm",
-}
-MAX_AUDIO_BYTES = 5 * 1024 * 1024  # 5 MB
 
 CLASS_LABELS = ["berantakan", "tidak_berantakan"]
 DISPLAY_LABELS = {
@@ -70,31 +63,43 @@ MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB
 MAX_IMAGE_SIDE = 1600
 BLUR_SHARPNESS_THRESHOLD = 45.0
 
+# Pure YOLO object detection (Stage-1 person + shoe bounding boxes)
+PERSON_CONF_DEFAULT = 0.35
+SHOE_CONF_DEFAULT = 0.25
+DETECTION_MAX_SHOES = 40
+DETECTION_MAX_PERSONS = 6
+PERSON_CROP_LIMIT = 1
+SHOE_DETECT_IMGSZ = 640
+
 MODEL_REGISTRY = {
     "pure_yolo_v2": {
         "key": "pure_yolo_v2",
         "kind": "yolo",
-        "name": "Pure YOLO v2 (ESP32-Ready)",
+        "name": "Pure YOLO v2 (ESP32 & Malam-Ready)",
         "short_name": "Pure YOLO v2",
-        "architecture": "End-to-End YOLOv8n-cls · Multi-Skenario ESP32",
+        "architecture": "End-to-End YOLOv8n-cls · Multi-Skenario ESP32 + Malam",
         "weights_path": PURE_YOLO_V2_PATH,
         "holdout_orig": 100.0,
         "holdout_lowres": 100.0,
         "holdout_esp32": 100.0,
-        "dataset_size": 632,
+        "holdout_night": 100.0,
+        "holdout_esp32_night": 97.22,
+        "dataset_size": 948,
     },
     "model21_ml": {
         "key": "model21_ml",
         "kind": "ml",
         "name": "Model 2.1 ML (SVM RBF)",
         "short_name": "Model 2.1 ML",
-        "architecture": "YOLOv8 Deep Embeddings + SVM RBF · Multi-Skenario ESP32",
+        "architecture": "YOLOv8 Deep Embeddings + SVM RBF · Multi-Skenario ESP32 + Malam",
         "extractor_path": EXTRACTOR_PATH,
         "classifier_path": MODEL21_ML_PATH,
         "holdout_orig": 100.0,
         "holdout_lowres": 100.0,
         "holdout_esp32": 100.0,
-        "dataset_size": 632,
+        "holdout_night": 91.67,
+        "holdout_esp32_night": 83.33,
+        "dataset_size": 948,
     },
     "model20_ml": {
         "key": "model20_ml",
@@ -146,16 +151,17 @@ def _list_available_models() -> list[dict]:
 
 
 MODEL_INFO = {
-    "name": "Pure YOLO v2 (ESP32-Ready)",
-    "architecture": "End-to-End YOLOv8n-cls · Multi-Skenario ESP32",
-    "extractor": "End-to-End YOLOv8n-cls (fine-tuned 632 citra multi-skenario)",
+    "name": "Pure YOLO v2 (ESP32 & Malam-Ready)",
+    "architecture": "End-to-End YOLOv8n-cls · Multi-Skenario ESP32 + Malam",
+    "extractor": "End-to-End YOLOv8n-cls (fine-tuned 948 citra multi-skenario + malam)",
     "classifier": "YOLOv8n-cls / SVM RBF / LogisticRegression",
     "classes": CLASS_LABELS,
-    "cv_accuracy": 98.15,
+    "cv_accuracy": 89.32,
     "holdout_accuracy": 100.0,
     "holdout_esp32_accuracy": 100.0,
-    "model_size_kb": 14564.0,
-    "dataset_size": 632,
+    "holdout_night_accuracy": 100.0,
+    "model_size_kb": 2894.0,
+    "dataset_size": 948,
 }
 
 # ---------------------------------------------------------------------------
@@ -349,48 +355,345 @@ def _load_person_detector() -> object:
             raise RuntimeError(f"Gagal memuat detektor orang (yolov8n): {exc}") from exc
 
 
-def _detect_persons(image: Image.Image, conf: float = 0.35) -> dict:
-    """Detect humans (COCO class 0 = person) in an image quickly on CPU."""
-    detector = _load_person_detector()
-    started = time.perf_counter()
-    res = detector.predict(
-        source=image,
-        classes=[0],
-        conf=max(0.15, min(0.9, float(conf))),
-        imgsz=320,
-        verbose=False,
-    )[0]  # type: ignore[attr-defined]
-    elapsed_ms = (time.perf_counter() - started) * 1000
+def _load_shoe_detector() -> object:
+    """Lazy-load the pure YOLOv8n shoe detector (single class: shoes)."""
+    global _model_error
+    cache_key = "detector:shoe"
 
-    boxes_out: list[dict] = []
-    max_conf = 0.0
+    with _model_lock:
+        if cache_key in _models:
+            return _models[cache_key]
+        try:
+            from ultralytics import YOLO
+
+            weights = SHOE_DETECTOR_PATH
+            if not weights.exists():
+                raise RuntimeError(
+                    f"File detector sepatu tidak ditemukan: {weights}. "
+                    "Pastikan webapp/models/shoe_yolov8n.pt tersedia."
+                )
+            _models[cache_key] = YOLO(str(weights))
+            _model_error = None
+            return _models[cache_key]
+        except Exception as exc:  # pragma: no cover - depends on environment
+            _model_error = str(exc)
+            raise RuntimeError(f"Gagal memuat detektor sepatu (YOLO): {exc}") from exc
+
+
+def _iou_xyxy(a: list[float], b: list[float]) -> float:
+    """Intersection-over-union for two [x1, y1, x2, y2] boxes."""
+    inter_x1 = max(a[0], b[0])
+    inter_y1 = max(a[1], b[1])
+    inter_x2 = min(a[2], b[2])
+    inter_y2 = min(a[3], b[3])
+    inter_w = max(0.0, inter_x2 - inter_x1)
+    inter_h = max(0.0, inter_y2 - inter_y1)
+    inter = inter_w * inter_h
+    if inter <= 0:
+        return 0.0
+    area_a = max(0.0, a[2] - a[0]) * max(0.0, a[3] - a[1])
+    area_b = max(0.0, b[2] - b[0]) * max(0.0, b[3] - b[1])
+    union = area_a + area_b - inter
+    return inter / union if union > 0 else 0.0
+
+
+def _nms_boxes(boxes: list[list[float]], iou_threshold: float = 0.45) -> list[list[float]]:
+    """Greedy non-maximum suppression: boxes are [x1, y1, x2, y2, conf]."""
+    ordered = sorted(boxes, key=lambda item: item[4], reverse=True)
+    kept: list[list[float]] = []
+    for candidate in ordered:
+        if all(_iou_xyxy(candidate, existing) < iou_threshold for existing in kept):
+            kept.append(candidate)
+    return kept
+
+
+def _tensor_to_numpy(value) -> np.ndarray:
+    return value.cpu().numpy() if hasattr(value, "cpu") else np.asarray(value)
+
+
+def _group_shoe_boxes(
+    shoe_boxes: list[list[float]],
+    width: int,
+    height: int,
+) -> list[tuple[float, float, float, float, float, int]]:
+    """Cluster nearby or same-row individual shoe detections into group boxes.
+
+    For example, 2 shoes on the left merge into one box ("2 Sepatu") while 10 shoes
+    lined up on the right merge into their own box ("10 Sepatu").
+    """
+    n = len(shoe_boxes)
+    if n == 0:
+        return []
+    if n == 1:
+        x1, y1, x2, y2, score = shoe_boxes[0]
+        return [(x1, y1, x2, y2, score, 1)]
+
+    parent = list(range(n))
+
+    def _find(idx: int) -> int:
+        while parent[idx] != idx:
+            parent[idx] = parent[parent[idx]]
+            idx = parent[idx]
+        return idx
+
+    def _union(a_idx: int, b_idx: int) -> None:
+        ra, rb = _find(a_idx), _find(b_idx)
+        if ra != rb:
+            parent[rb] = ra
+
+    for i in range(n):
+        ax1, ay1, ax2, ay2, _ = shoe_boxes[i]
+        aw = max(1.0, ax2 - ax1)
+        ah = max(1.0, ay2 - ay1)
+        acy = (ay1 + ay2) * 0.5
+        for j in range(i + 1, n):
+            bx1, by1, bx2, by2, _ = shoe_boxes[j]
+            bw = max(1.0, bx2 - bx1)
+            bh = max(1.0, by2 - by1)
+            bcy = (by1 + by2) * 0.5
+
+            dx = max(0.0, max(ax1, bx1) - min(ax2, bx2))
+            dy = max(0.0, max(ay1, by1) - min(ay2, by2))
+            ref_w = max(aw, bw)
+            ref_h = max(ah, bh)
+
+            overlapping = dx <= min(aw, bw) * 0.25 and dy <= min(ah, bh) * 0.25
+            same_row_adjacent = (
+                dx <= max(ref_w * 1.05, width * 0.055)
+                and abs(acy - bcy) <= max(ref_h * 0.75, height * 0.055)
+                and dy <= max(ref_h * 0.45, height * 0.035)
+            )
+            if overlapping or same_row_adjacent:
+                _union(i, j)
+
+    clusters: dict[int, list[list[float]]] = {}
+    for idx, box in enumerate(shoe_boxes):
+        clusters.setdefault(_find(idx), []).append(box)
+
+    grouped: list[tuple[float, float, float, float, float, int]] = []
+    for members in clusters.values():
+        gx1 = min(b[0] for b in members)
+        gy1 = min(b[1] for b in members)
+        gx2 = max(b[2] for b in members)
+        gy2 = max(b[3] for b in members)
+        avg_conf = sum(b[4] for b in members) / len(members)
+        grouped.append((gx1, gy1, gx2, gy2, avg_conf, len(members)))
+
+    grouped.sort(key=lambda item: (item[1], item[0]))
+    return grouped
+
+
+def _prepare_detection_image(image: Image.Image) -> Image.Image:
+    """Apply lightweight brightness/gamma lift only on dark frames for Stage-1 YOLO boxes."""
+    probe = image.convert("L")
+    probe.thumbnail((64, 64), Image.Resampling.BILINEAR)
+    mean_luma = float(np.asarray(probe, dtype=np.float32).mean())
+    if mean_luma >= 75.0:
+        return image
+    arr = np.asarray(image, dtype=np.float32) / 255.0
+    lifted = np.power(np.clip(arr, 0.0, 1.0), 0.65) * 255.0
+    out = Image.fromarray(np.clip(lifted, 0, 255).astype(np.uint8), mode="RGB")
+    return ImageEnhance.Contrast(out).enhance(1.12)
+
+
+def _detect_objects(
+    image: Image.Image,
+    conf: float = PERSON_CONF_DEFAULT,
+    shoe_conf: float = SHOE_CONF_DEFAULT,
+    include_shoes: bool = True,
+    include_person_crops: bool = True,
+) -> dict:
+    """Pure YOLO detection of people + grouped shoe boxes in one pass."""
+    started = time.perf_counter()
+    person_detector = _load_person_detector()
+    safe_conf = max(0.15, min(0.9, float(conf)))
+    safe_shoe_conf = max(0.10, min(0.9, float(shoe_conf)))
+    det_image = _prepare_detection_image(image)
+
     width = max(1, image.width)
     height = max(1, image.height)
 
-    if getattr(res, "boxes", None) is not None and len(res.boxes) > 0:
-        xyxy_arr = res.boxes.xyxy.cpu().numpy() if hasattr(res.boxes.xyxy, "cpu") else np.asarray(res.boxes.xyxy)
-        conf_arr = res.boxes.conf.cpu().numpy() if hasattr(res.boxes.conf, "cpu") else np.asarray(res.boxes.conf)
-        for coords, score in zip(xyxy_arr, conf_arr):
-            score_f = float(score)
-            max_conf = max(max_conf, score_f)
+    person_res = person_detector.predict(
+        source=det_image,
+        classes=[0],
+        conf=safe_conf,
+        imgsz=320,
+        max_det=DETECTION_MAX_PERSONS,
+        verbose=False,
+    )[0]
+
+    person_boxes: list[list[float]] = []
+    if getattr(person_res, "boxes", None) is not None and len(person_res.boxes) > 0:
+        xyxy = _tensor_to_numpy(person_res.boxes.xyxy)
+        scores = _tensor_to_numpy(person_res.boxes.conf)
+        for coords, score in zip(xyxy, scores):
             x1, y1, x2, y2 = [float(v) for v in coords]
-            boxes_out.append(
-                {
-                    "x1": round(max(0.0, min(1.0, x1 / width)), 4),
-                    "y1": round(max(0.0, min(1.0, y1 / height)), 4),
-                    "x2": round(max(0.0, min(1.0, x2 / width)), 4),
-                    "y2": round(max(0.0, min(1.0, y2 / height)), 4),
-                    "conf": round(score_f * 100, 1),
-                }
-            )
+            person_boxes.append([x1, y1, x2, y2, float(score)])
+
+    shoe_boxes: list[list[float]] = []
+    grouped_shoes: list[tuple[float, float, float, float, float, int]] = []
+    shoe_error: Optional[str] = None
+    if include_shoes:
+        try:
+            shoe_detector = _load_shoe_detector()
+
+            def _collect(
+                source_image: Image.Image,
+                offset_x: float = 0.0,
+                offset_y: float = 0.0,
+                imgsz: int = SHOE_DETECT_IMGSZ,
+            ) -> None:
+                res = shoe_detector.predict(
+                    source=source_image,
+                    conf=safe_shoe_conf,
+                    imgsz=imgsz,
+                    max_det=DETECTION_MAX_SHOES,
+                    verbose=False,
+                )[0]
+                if getattr(res, "boxes", None) is None or len(res.boxes) == 0:
+                    return
+                local_xyxy = _tensor_to_numpy(res.boxes.xyxy)
+                local_scores = _tensor_to_numpy(res.boxes.conf)
+                for coords, score in zip(local_xyxy, local_scores):
+                    x1, y1, x2, y2 = [float(v) for v in coords]
+                    shoe_boxes.append(
+                        [
+                            x1 + offset_x,
+                            y1 + offset_y,
+                            x2 + offset_x,
+                            y2 + offset_y,
+                            float(score),
+                        ]
+                    )
+
+            # 1) Whole frame (detects shoes on the rack / floor).
+            _collect(det_image, imgsz=SHOE_DETECT_IMGSZ)
+
+            # 2) Optional person crop fallback when a person is visible and few shoes found.
+            if include_person_crops and person_boxes:
+                for px1, py1, px2, py2, _score in person_boxes[:PERSON_CROP_LIMIT]:
+                    pad_x = max(8.0, (px2 - px1) * 0.12)
+                    pad_y = max(8.0, (py2 - py1) * 0.08)
+                    crop_x1 = max(0.0, px1 - pad_x)
+                    crop_y1 = max(0.0, py1 - pad_y)
+                    crop_x2 = min(float(width), px2 + pad_x)
+                    crop_y2 = min(float(height), py2 + pad_y)
+                    if crop_x2 - crop_x1 < 24 or crop_y2 - crop_y1 < 24:
+                        continue
+                    crop = det_image.crop((int(crop_x1), int(crop_y1), int(crop_x2), int(crop_y2)))
+                    _collect(crop, crop_x1, crop_y1, imgsz=320)
+
+            shoe_boxes = _nms_boxes(shoe_boxes)[:DETECTION_MAX_SHOES]
+            grouped_shoes = _group_shoe_boxes(shoe_boxes, width, height)
+        except Exception as exc:  # shoe weights missing/corrupt -> keep person boxes
+            shoe_error = str(exc)
+
+    def _normalized(
+        x1: float,
+        y1: float,
+        x2: float,
+        y2: float,
+        score: float,
+        obj_class: str,
+        label: str,
+        count: int = 1,
+    ) -> dict:
+        return {
+            "x1": round(max(0.0, min(1.0, x1 / width)), 4),
+            "y1": round(max(0.0, min(1.0, y1 / height)), 4),
+            "x2": round(max(0.0, min(1.0, x2 / width)), 4),
+            "y2": round(max(0.0, min(1.0, y2 / height)), 4),
+            "conf": round(float(score) * 100, 1),
+            "class": obj_class,
+            "label": label,
+            "count": count,
+        }
+
+    boxes_out = [_normalized(*box, "person", "Orang") for box in person_boxes]
+    boxes_out += [
+        _normalized(
+            gx1,
+            gy1,
+            gx2,
+            gy2,
+            score,
+            "shoe",
+            f"{count} Sepatu" if count > 1 else "Sepatu",
+            count=count,
+        )
+        for gx1, gy1, gx2, gy2, score, count in grouped_shoes
+    ]
+    max_person_conf = max((box[4] for box in person_boxes), default=0.0)
 
     return {
-        "person_detected": len(boxes_out) > 0,
-        "person_count": len(boxes_out),
-        "max_confidence": round(max_conf * 100, 1),
+        "person_detected": len(person_boxes) > 0,
+        "person_count": len(person_boxes),
+        "shoe_count": len(shoe_boxes),
+        "shoe_group_count": len(grouped_shoes),
+        "max_confidence": round(max_person_conf * 100, 1),
         "boxes": boxes_out,
-        "detect_latency_ms": round(elapsed_ms, 1),
+        "detection_engine": "Pure YOLO (YOLOv8n person + YOLOv8n shoe group)",
+        "shoe_error": shoe_error,
+        "detect_latency_ms": round((time.perf_counter() - started) * 1000, 1),
     }
+
+
+def _detect_persons(image: Image.Image, conf: float = PERSON_CONF_DEFAULT) -> dict:
+    """Backward-compatible helper: person-only detection summary."""
+    return _detect_objects(image, conf=conf, include_shoes=False)
+
+
+def _annotation_font(size: int) -> ImageFont.ImageFont:
+    for candidate in ("segoeui.ttf", "arial.ttf", "DejaVuSans.ttf"):
+        try:
+            return ImageFont.truetype(candidate, size)
+        except Exception:
+            continue
+    return ImageFont.load_default()
+
+
+def _annotate_detection(image: Image.Image, detection: dict) -> bytes:
+    """Draw person + shoe bounding boxes on a copy of the image (JPEG bytes)."""
+    canvas = image.convert("RGB").copy()
+    boxes = detection.get("boxes") or []
+    if not boxes:
+        return _encode_jpeg(canvas)
+
+    draw = ImageDraw.Draw(canvas)
+    base_side = min(canvas.width, canvas.height)
+    font = _annotation_font(max(12, min(28, round(base_side * 0.045))))
+    stroke = max(2, round(base_side * 0.005))
+    palette = {
+        "person": ((245, 158, 11), (17, 24, 39)),
+        "shoe": ((34, 211, 238), (8, 47, 73)),
+    }
+
+    for box in boxes:
+        x1 = box["x1"] * canvas.width
+        y1 = box["y1"] * canvas.height
+        x2 = box["x2"] * canvas.width
+        y2 = box["y2"] * canvas.height
+        color, text_color = palette.get(box.get("class"), palette["shoe"])
+        draw.rectangle([x1, y1, x2, y2], outline=color, width=stroke)
+
+        label = f"{box.get('label', 'Objek')} {box.get('conf', 0)}%"
+        try:
+            text_box = draw.textbbox((0, 0), label, font=font)
+            text_w = text_box[2] - text_box[0]
+            text_h = text_box[3] - text_box[1]
+        except Exception:
+            text_w, text_h = len(label) * 7, 12
+        pad = 4
+        tag_y = max(0.0, y1 - text_h - pad * 2)
+        draw.rectangle([x1, tag_y, x1 + text_w + pad * 2, tag_y + text_h + pad * 2], fill=color)
+        draw.text((x1 + pad, tag_y + pad - 1), label, fill=text_color, font=font)
+
+    return _encode_jpeg(canvas)
+
+
+def _jpeg_data_url(jpeg_bytes: bytes) -> str:
+    return "data:image/jpeg;base64," + base64.b64encode(jpeg_bytes).decode("ascii")
+
 
 
 # ---------------------------------------------------------------------------
@@ -409,6 +712,9 @@ _esp32_global_trigger = False
 _esp32_devices: dict[str, dict] = {}
 _esp32_latest: dict | None = None
 _esp32_history: deque[dict] = deque(maxlen=ESP32_HISTORY_LIMIT)
+_capture_images: dict[int, dict[str, bytes]] = {}
+_capture_order: deque[int] = deque()
+CAPTURE_IMAGE_LIMIT = 40
 
 
 def _ensure_data_dir() -> None:
@@ -435,18 +741,27 @@ def _load_guard_log() -> None:
         pass
 
 
+_log_write_lock = Lock()
+
+
+def _write_guard_log_snapshot(snapshot: list[dict]) -> None:
+    with _log_write_lock:
+        try:
+            _ensure_data_dir()
+            tmp_path = GUARD_LOG_PATH.with_suffix(".tmp")
+            tmp_path.write_text(
+                json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")),
+                encoding="utf-8",
+            )
+            tmp_path.replace(GUARD_LOG_PATH)
+        except Exception:
+            pass
+
+
 def _save_guard_log_locked() -> None:
-    """Persist capture history to disk (call while holding _esp32_lock)."""
-    try:
-        _ensure_data_dir()
-        tmp_path = GUARD_LOG_PATH.with_suffix(".tmp")
-        tmp_path.write_text(
-            json.dumps(list(_esp32_history), ensure_ascii=False, indent=2),
-            encoding="utf-8",
-        )
-        tmp_path.replace(GUARD_LOG_PATH)
-    except Exception:
-        pass
+    """Persist capture history asynchronously (call while holding _esp32_lock)."""
+    snapshot = list(_esp32_history)
+    Thread(target=_write_guard_log_snapshot, args=(snapshot,), name="shoesense-log-save", daemon=True).start()
 
 
 def _compute_daily_stats(items: list[dict]) -> dict:
@@ -475,41 +790,85 @@ def _compute_daily_stats(items: list[dict]) -> dict:
     }
 
 
-def _read_alert_audio_meta() -> dict:
-    if not ALERT_AUDIO_META_PATH.exists():
-        return {"has_custom_audio": False}
-    try:
-        meta = json.loads(ALERT_AUDIO_META_PATH.read_text(encoding="utf-8"))
-        stored_name = str(meta.get("stored_name") or "")
-        audio_path = DATA_DIR / stored_name
-        if not stored_name or not audio_path.is_file():
-            return {"has_custom_audio": False}
-        updated_at = str(meta.get("updated_at") or "")
-        version = urllib.parse.quote(updated_at or str(audio_path.stat().st_mtime_ns))
-        return {
-            "has_custom_audio": True,
-            "filename": str(meta.get("filename") or stored_name),
-            "size_bytes": audio_path.stat().st_size,
-            "content_type": str(meta.get("content_type") or "audio/mpeg"),
-            "updated_at": updated_at,
-            "url": f"/api/admin/alert-audio?v={version}",
+def _record_capture(
+    *,
+    source: str,
+    device_id: str,
+    image: Image.Image,
+    result: dict,
+    detection: dict,
+    trigger: str,
+    annotated_jpeg: bytes | None = None,
+) -> dict:
+    """Store one analyzed capture (webcam or ESP32) + update shared history/stats."""
+    global _esp32_capture_seq, _esp32_latest
+
+    now_iso = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+    pred_key = result["prediction"]["key"]
+    is_messy = pred_key == "berantakan"
+    raw_jpeg = _encode_jpeg(image)
+    annotated_bytes = annotated_jpeg or _annotate_detection(image, detection)
+
+    with _esp32_lock:
+        _esp32_capture_seq += 1
+        capture_id = _esp32_capture_seq
+        if source == "esp32" and device_id in _esp32_devices:
+            _esp32_devices[device_id]["capture_count"] += 1
+
+        payload = {
+            "capture_id": capture_id,
+            "source": source,
+            "device_id": device_id,
+            "timestamp": now_iso,
+            "trigger": trigger,
+            "is_messy": is_messy,
+            "label": pred_key,
+            "label_display": result["prediction"]["label"],
+            "image_url": f"/api/capture/{capture_id}/image?v={capture_id}",
+            "annotated_image_url": f"/api/capture/{capture_id}/annotated?v={capture_id}",
+            "image_size_bytes": len(raw_jpeg),
+            "detection": detection,
+            **result,
         }
-    except Exception:
-        return {"has_custom_audio": False}
 
+        _capture_images[capture_id] = {"raw": raw_jpeg, "annotated": annotated_bytes}
+        _capture_order.append(capture_id)
+        while len(_capture_order) > CAPTURE_IMAGE_LIMIT:
+            stale_id = _capture_order.popleft()
+            _capture_images.pop(stale_id, None)
 
-def _resolve_alert_audio_file() -> tuple[Path, str] | None:
-    if not ALERT_AUDIO_META_PATH.exists():
-        return None
-    try:
-        meta = json.loads(ALERT_AUDIO_META_PATH.read_text(encoding="utf-8"))
-        stored_name = str(meta.get("stored_name") or "")
-        audio_path = DATA_DIR / stored_name
-        if stored_name and audio_path.is_file():
-            return audio_path, str(meta.get("content_type") or "audio/mpeg")
-    except Exception:
-        pass
-    return None
+        _esp32_latest = {
+            "capture_id": capture_id,
+            "source": source,
+            "device_id": device_id,
+            "timestamp": now_iso,
+            "image_bytes": raw_jpeg,
+            "annotated_bytes": annotated_bytes,
+            "image_size_bytes": len(raw_jpeg),
+            "result": result,
+            "detection": detection,
+        }
+        _esp32_history.appendleft(
+            {
+                "capture_id": capture_id,
+                "source": source,
+                "device_id": device_id,
+                "timestamp": now_iso,
+                "trigger": trigger,
+                "model_key": result["model"]["key"],
+                "label": pred_key,
+                "label_display": result["prediction"]["label"],
+                "is_messy": is_messy,
+                "confidence": result["confidence"],
+                "latency_ms": result["latency_ms"],
+                "person_count": detection.get("person_count", 0),
+                "shoe_count": detection.get("shoe_count", 0),
+            }
+        )
+        _save_guard_log_locked()
+        payload["stats"] = _compute_daily_stats(list(_esp32_history))
+
+    return payload
 
 
 _load_guard_log()
@@ -617,9 +976,9 @@ def _serialize_esp32_devices() -> list[dict]:
     return items
 
 
-def _encode_jpeg(image: Image.Image) -> bytes:
+def _encode_jpeg(image: Image.Image, quality: int = 82) -> bytes:
     buf = io.BytesIO()
-    image.save(buf, format="JPEG", quality=88, optimize=True)
+    image.save(buf, format="JPEG", quality=quality)
     return buf.getvalue()
 
 
@@ -646,7 +1005,32 @@ async def _extract_esp32_raw_image(request: Request) -> bytes:
 # App
 # ---------------------------------------------------------------------------
 
-app = FastAPI(title="ShoeSense — Model 2.0 API", version="2.1.0")
+def _prewarm_detectors() -> None:
+    """Load and warm up YOLO detectors + default classifier so requests have no cold-start lag."""
+    dummy = Image.new("RGB", (64, 64), (32, 32, 32))
+    try:
+        person = _load_person_detector()
+        person.predict(source=dummy, classes=[0], imgsz=224, verbose=False)
+    except Exception as exc:  # pragma: no cover - warmup is best effort
+        print(f"[warmup] Gagal memuat detektor person: {exc}")
+    try:
+        shoe = _load_shoe_detector()
+        shoe.predict(source=dummy, imgsz=224, verbose=False)
+    except Exception as exc:  # pragma: no cover - warmup is best effort
+        print(f"[warmup] Gagal memuat detektor shoe: {exc}")
+    try:
+        _predict(dummy, model_key=_default_model_key())
+    except Exception as exc:  # pragma: no cover - warmup is best effort
+        print(f"[warmup] Gagal memuat model klasifikasi default: {exc}")
+
+
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    Thread(target=_prewarm_detectors, name="shoesense-warmup", daemon=True).start()
+    yield
+
+
+app = FastAPI(title="ShoeSense - Model 2.0 API", version="2.1.0", lifespan=_lifespan)
 
 
 @app.get("/api/health")
@@ -665,7 +1049,7 @@ def health() -> dict:
         "pure_yolo_v2_exists": PURE_YOLO_V2_PATH.exists(),
         "model21_ml_exists": MODEL21_ML_PATH.exists(),
         "person_detector_exists": PERSON_DETECTOR_PATH.exists(),
-        "has_custom_alert_audio": _read_alert_audio_meta().get("has_custom_audio", False),
+        "shoe_detector_exists": SHOE_DETECTOR_PATH.exists(),
         "server_lan_ip": _detect_lan_ip(),
         "esp32_devices_online": sum(1 for d in devices if d["online"]),
     }
@@ -677,6 +1061,13 @@ def info() -> dict:
         **MODEL_INFO,
         "default_model": _default_model_key(),
         "available_models": _list_available_models(),
+        "detection": {
+            "engine": "Pure YOLO (Ultralytics)",
+            "person_model": "YOLOv8n COCO (person)",
+            "shoe_model": "YOLOv8n shoe detector (shoes)",
+            "person_weights": "webapp/models/yolov8n.pt",
+            "shoe_weights": "webapp/models/shoe_yolov8n.pt",
+        },
     }
 
 
@@ -723,7 +1114,7 @@ def sample_image(label: str, filename: str) -> FileResponse:
 
 
 @app.post("/api/predict")
-async def predict(file: UploadFile = File(...), model: Optional[str] = None) -> dict:
+async def predict(file: UploadFile = File(...), model: Optional[str] = None, conf: float = PERSON_CONF_DEFAULT) -> dict:
     raw = await file.read()
     if not raw:
         raise HTTPException(status_code=400, detail="File gambar kosong.")
@@ -731,13 +1122,44 @@ async def predict(file: UploadFile = File(...), model: Optional[str] = None) -> 
     image = _read_upload(raw)
 
     try:
-        return _predict(image, model_key=model)
+        result = _predict(image, model_key=model)
+        detection = _detect_objects(image, conf=conf, include_person_crops=False)
     except HTTPException:
         raise
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:  # pragma: no cover - inference guard
         raise HTTPException(status_code=500, detail=f"Inferensi gagal: {exc}") from exc
+
+    return {
+        **result,
+        "detection": detection,
+        "annotated_image": _jpeg_data_url(_annotate_detection(image, detection)),
+    }
+
+
+@app.get("/api/capture/{capture_id}/image")
+def capture_image(capture_id: int) -> Response:
+    """Serve the raw JPEG of a recorded capture (webcam or ESP32)."""
+    with _esp32_lock:
+        stored = _capture_images.get(capture_id)
+        if stored is None:
+            raise HTTPException(status_code=404, detail="Capture tidak ditemukan atau sudah kedaluwarsa.")
+        image_bytes = stored["raw"]
+
+    return Response(content=image_bytes, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/capture/{capture_id}/annotated")
+def capture_annotated(capture_id: int) -> Response:
+    """Serve the annotated JPEG (person + shoe boxes) of a recorded capture."""
+    with _esp32_lock:
+        stored = _capture_images.get(capture_id)
+        if stored is None:
+            raise HTTPException(status_code=404, detail="Capture tidak ditemukan atau sudah kedaluwarsa.")
+        image_bytes = stored["annotated"]
+
+    return Response(content=image_bytes, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
 
 # ---------------------------------------------------------------------------
@@ -757,11 +1179,11 @@ async def esp32_predict(request: Request) -> dict:
         raise HTTPException(status_code=400, detail="Payload gambar dari ESP32 kosong.")
 
     image = _read_upload(raw)
-    normalized_jpeg = _encode_jpeg(image)
 
     model_key = request.query_params.get("model") or request.headers.get("x-model")
     try:
         result = _predict(image, model_key=model_key)
+        detection = _detect_objects(image)
     except HTTPException:
         raise
     except RuntimeError as exc:
@@ -789,49 +1211,15 @@ async def esp32_predict(request: Request) -> dict:
         clear_trigger=True,
     )
 
-    now_iso = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
-    pred_key = result["prediction"]["key"]
-    is_messy = pred_key == "berantakan"
-
-    with _esp32_lock:
-        _esp32_capture_seq += 1
-        capture_id = _esp32_capture_seq
-        if device_id in _esp32_devices:
-            _esp32_devices[device_id]["capture_count"] += 1
-
-        _esp32_latest = {
-            "capture_id": capture_id,
-            "device_id": device_id,
-            "timestamp": now_iso,
-            "image_bytes": normalized_jpeg,
-            "image_size_bytes": len(normalized_jpeg),
-            "result": result,
-        }
-        _esp32_history.appendleft(
-            {
-                "capture_id": capture_id,
-                "device_id": device_id,
-                "timestamp": now_iso,
-                "trigger": "push",
-                "model_key": result["model"]["key"],
-                "label": pred_key,
-                "label_display": result["prediction"]["label"],
-                "is_messy": is_messy,
-                "confidence": result["confidence"],
-                "latency_ms": result["latency_ms"],
-            }
-        )
-        _save_guard_log_locked()
-
-    return {
-        "capture_id": capture_id,
-        "device_id": device_id,
-        "timestamp": now_iso,
-        "is_messy": is_messy,
-        "label": pred_key,
-        "label_display": result["prediction"]["label"],
-        **result,
-    }
+    payload = _record_capture(
+        source="esp32",
+        device_id=device_id,
+        image=image,
+        result=result,
+        detection=detection,
+        trigger="push",
+    )
+    return {**payload, "device_id": device_id}
 
 
 @app.post("/api/esp32/heartbeat")
@@ -936,10 +1324,13 @@ def esp32_latest(request: Request) -> dict:
         if _esp32_latest is not None:
             latest_payload = {
                 "capture_id": _esp32_latest["capture_id"],
+                "source": _esp32_latest.get("source", "esp32"),
                 "device_id": _esp32_latest["device_id"],
                 "timestamp": _esp32_latest["timestamp"],
                 "image_size_bytes": _esp32_latest["image_size_bytes"],
                 "image_url": f"/api/esp32/latest/image?v={_esp32_latest['capture_id']}",
+                "annotated_image_url": f"/api/capture/{_esp32_latest['capture_id']}/annotated",
+                "detection": _esp32_latest.get("detection"),
                 "result": _esp32_latest["result"],
             }
 
@@ -1159,9 +1550,7 @@ def esp32_camera_snapshot(url: str) -> Response:
 
 @app.post("/api/esp32/camera/analyze")
 async def esp32_camera_analyze(request: Request, url: Optional[str] = None) -> dict:
-    """Pull a fresh JPEG from ESP32-S3 CAM, run Model 2.0, and optionally update ESP32 LED."""
-    global _esp32_capture_seq, _esp32_latest
-
+    """Pull a fresh JPEG from ESP32-S3 CAM, run Pure YOLO detection + shoe classifier, update LED."""
     body: dict = {}
     if "application/json" in (request.headers.get("content-type") or "").lower():
         try:
@@ -1175,6 +1564,7 @@ async def esp32_camera_analyze(request: Request, url: Optional[str] = None) -> d
     notify_led = bool(body.get("notify_led", True))
     trigger_mode = str(body.get("trigger") or "manual").strip()[:32] or "manual"
     model_key = str(body.get("model") or request.query_params.get("model") or "").strip() or None
+    conf = float(body.get("conf") or PERSON_CONF_DEFAULT)
     base_url = _normalize_esp32_url(raw_url)
 
     try:
@@ -1189,10 +1579,10 @@ async def esp32_camera_analyze(request: Request, url: Optional[str] = None) -> d
         raise HTTPException(status_code=502, detail="ESP32 mengembalikan gambar kosong.")
 
     image = _read_upload(raw)
-    normalized_jpeg = _encode_jpeg(image)
 
     try:
         result = _predict(image, model_key=model_key)
+        detection = _detect_objects(image, conf=conf, include_person_crops=False)
     except HTTPException:
         raise
     except RuntimeError as exc:
@@ -1214,62 +1604,107 @@ async def esp32_camera_analyze(request: Request, url: Optional[str] = None) -> d
     parsed_host = urllib.parse.urlparse(base_url).hostname
     _touch_esp32_device(device_id, ip=parsed_host, board="ESP32-S3 CAM (Universal)")
 
-    now_iso = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
-    with _esp32_lock:
-        _esp32_capture_seq += 1
-        capture_id = _esp32_capture_seq
-        if device_id in _esp32_devices:
-            _esp32_devices[device_id]["capture_count"] += 1
+    payload = _record_capture(
+        source="esp32",
+        device_id=device_id,
+        image=image,
+        result=result,
+        detection=detection,
+        trigger=trigger_mode,
+    )
+    return {**payload, "camera_url": base_url}
 
-        _esp32_latest = {
-            "capture_id": capture_id,
-            "device_id": device_id,
-            "timestamp": now_iso,
-            "image_bytes": normalized_jpeg,
-            "image_size_bytes": len(normalized_jpeg),
-            "result": result,
-        }
-        _esp32_history.appendleft(
-            {
-                "capture_id": capture_id,
-                "device_id": device_id,
-                "timestamp": now_iso,
-                "trigger": trigger_mode,
-                "model_key": result["model"]["key"],
-                "label": pred_key,
-                "label_display": result["prediction"]["label"],
-                "is_messy": is_messy,
-                "confidence": result["confidence"],
-                "latency_ms": result["latency_ms"],
-            }
-        )
-        _save_guard_log_locked()
-        stats = _compute_daily_stats(list(_esp32_history))
+
+# ---------------------------------------------------------------------------
+# Lab Guard Mode (Pure YOLO person + shoe boxes, Stats, CSV Export, Admin Audio)
+# ---------------------------------------------------------------------------
+
+
+@app.post("/api/guard/person-detect")
+async def guard_person_detect(file: UploadFile = File(...), conf: float = 0.35) -> dict:
+    """Detect people in a webcam frame supplied by the browser."""
+    raw = await file.read()
+    if not raw:
+        raise HTTPException(status_code=400, detail="Frame webcam kosong.")
+
+    image = _read_upload(raw)
+    try:
+        detection = _detect_persons(image, conf=conf)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except Exception as exc:  # pragma: no cover - inference guard
+        raise HTTPException(status_code=500, detail=f"Deteksi orang gagal: {exc}") from exc
 
     return {
-        "capture_id": capture_id,
-        "device_id": device_id,
-        "camera_url": base_url,
-        "timestamp": now_iso,
-        "trigger": trigger_mode,
-        "is_messy": is_messy,
-        "label": pred_key,
-        "label_display": result["prediction"]["label"],
-        "image_url": f"/api/esp32/latest/image?v={capture_id}",
-        "image_size_bytes": len(normalized_jpeg),
-        "stats": stats,
-        **result,
+        "image": {"width": image.width, "height": image.height},
+        **detection,
     }
 
 
-# ---------------------------------------------------------------------------
-# Lab Guard Mode (Stage-1 Person Detection, Stats, CSV Export, Admin Audio)
-# ---------------------------------------------------------------------------
+@app.post("/api/guard/detect")
+async def guard_detect(
+    file: UploadFile = File(...),
+    conf: float = PERSON_CONF_DEFAULT,
+    shoe_conf: float = SHOE_CONF_DEFAULT,
+) -> dict:
+    """Pure YOLO person + shoe bounding boxes for a webcam/PC camera frame."""
+    raw = await file.read()
+    if not raw:
+        raise HTTPException(status_code=400, detail="Frame kamera kosong.")
+
+    image = _read_upload(raw)
+    try:
+        detection = _detect_objects(image, conf=conf, shoe_conf=shoe_conf)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except Exception as exc:  # pragma: no cover - inference guard
+        raise HTTPException(status_code=500, detail=f"Deteksi objek gagal: {exc}") from exc
+
+    return {
+        "image": {"width": image.width, "height": image.height},
+        **detection,
+    }
+
+
+@app.post("/api/guard/analyze")
+async def guard_analyze(
+    file: UploadFile = File(...),
+    model: Optional[str] = None,
+    trigger: str = "manual",
+    conf: float = PERSON_CONF_DEFAULT,
+    shoe_conf: float = SHOE_CONF_DEFAULT,
+) -> dict:
+    """Analyze a webcam frame: Pure YOLO boxes + shoe condition classification + history."""
+    raw = await file.read()
+    if not raw:
+        raise HTTPException(status_code=400, detail="Frame kamera kosong.")
+
+    image = _read_upload(raw)
+    trigger_mode = (trigger or "manual").strip()[:32] or "manual"
+
+    try:
+        result = _predict(image, model_key=model)
+        detection = _detect_objects(image, conf=conf, shoe_conf=shoe_conf, include_person_crops=False)
+    except HTTPException:
+        raise
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except Exception as exc:  # pragma: no cover - inference guard
+        raise HTTPException(status_code=500, detail=f"Inferensi gagal: {exc}") from exc
+
+    return _record_capture(
+        source="webcam",
+        device_id="webcam-pc",
+        image=image,
+        result=result,
+        detection=detection,
+        trigger=trigger_mode,
+    )
 
 
 @app.post("/api/esp32/guard/tick")
 async def esp32_guard_tick(request: Request, url: Optional[str] = None) -> dict:
-    """Pull 1 lightweight JPEG from ESP32-CAM and run YOLOv8n person detection on CPU."""
+    """Pull 1 lightweight JPEG from ESP32-CAM and run Pure YOLO person + shoe detection on CPU."""
     global _esp32_guard_frame_seq, _esp32_guard_frame_bytes
 
     body: dict = {}
@@ -1282,7 +1717,8 @@ async def esp32_guard_tick(request: Request, url: Optional[str] = None) -> dict:
             body = {}
 
     raw_url = url or str(body.get("url") or "")
-    conf = float(body.get("conf") or 0.35)
+    conf = float(body.get("conf") or PERSON_CONF_DEFAULT)
+    shoe_conf = float(body.get("shoe_conf") or SHOE_CONF_DEFAULT)
     base_url = _normalize_esp32_url(raw_url)
 
     try:
@@ -1298,11 +1734,11 @@ async def esp32_guard_tick(request: Request, url: Optional[str] = None) -> dict:
 
     image = _read_upload(raw)
     try:
-        detection = _detect_persons(image, conf=conf)
+        detection = _detect_objects(image, conf=conf, shoe_conf=shoe_conf)
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:  # pragma: no cover - inference guard
-        raise HTTPException(status_code=500, detail=f"Deteksi orang gagal: {exc}") from exc
+        raise HTTPException(status_code=500, detail=f"Deteksi objek gagal: {exc}") from exc
 
     device_id = (resp_headers.get("x-device-id") or urllib.parse.urlparse(base_url).hostname or "esp32-s3-cam").strip()[:64]
     parsed_host = urllib.parse.urlparse(base_url).hostname
@@ -1341,11 +1777,11 @@ def esp32_guard_frame() -> Response:
 
 @app.post("/api/esp32/guard/test-person")
 async def esp32_guard_test_person(file: UploadFile = File(...), conf: float = 0.35) -> dict:
-    """Test Stage-1 YOLOv8n person detection on an uploaded image."""
+    """Test Pure YOLO person + shoe detection on an uploaded image."""
     raw = await file.read()
     image = _read_upload(raw)
     try:
-        detection = _detect_persons(image, conf=conf)
+        detection = _detect_objects(image, conf=conf)
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     return {
@@ -1374,12 +1810,15 @@ def esp32_history_export() -> Response:
         [
             "capture_id",
             "timestamp",
+            "source",
             "device_id",
             "trigger",
             "model_key",
             "label",
             "status_display",
             "confidence_pct",
+            "person_count",
+            "shoe_count",
             "latency_ms",
         ]
     )
@@ -1388,12 +1827,15 @@ def esp32_history_export() -> Response:
             [
                 it.get("capture_id", ""),
                 it.get("timestamp", ""),
+                it.get("source", "esp32"),
                 it.get("device_id", ""),
                 it.get("trigger", "manual"),
                 it.get("model_key", ""),
                 it.get("label", ""),
                 it.get("label_display", ""),
                 it.get("confidence", ""),
+                it.get("person_count", ""),
+                it.get("shoe_count", ""),
                 it.get("latency_ms", ""),
             ]
         )
@@ -1420,88 +1862,9 @@ def esp32_history_clear() -> dict:
     return {"status": "cleared", "stats": stats}
 
 
-@app.get("/api/admin/alert-audio/meta")
-def admin_alert_audio_meta() -> dict:
-    """Return metadata of the custom admin alert audio file."""
-    return _read_alert_audio_meta()
-
-
-@app.get("/api/admin/alert-audio")
-def admin_alert_audio_get() -> FileResponse:
-    """Serve the custom admin alert audio file (MP3/WAV/OGG/M4A)."""
-    resolved = _resolve_alert_audio_file()
-    if resolved is None:
-        raise HTTPException(status_code=404, detail="Belum ada file audio peringatan khusus yang diunggah.")
-    audio_path, content_type = resolved
-    return FileResponse(
-        audio_path,
-        media_type=content_type,
-        headers={"Cache-Control": "no-store"},
-    )
-
-
-@app.post("/api/admin/alert-audio")
-async def admin_alert_audio_upload(file: UploadFile = File(...)) -> dict:
-    """Upload custom MP3/WAV alert sound played on the admin PC when messy shoes are detected."""
-    orig_name = Path(file.filename or "peringatan.mp3").name
-    ext = Path(orig_name).suffix.lower()
-    if ext not in ALLOWED_AUDIO_EXTS:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Format audio tidak didukung ({ext or 'tanpa ekstensi'}). Gunakan: {', '.join(sorted(ALLOWED_AUDIO_EXTS))}.",
-        )
-
-    raw = await file.read()
-    if not raw:
-        raise HTTPException(status_code=400, detail="File audio kosong.")
-    if len(raw) > MAX_AUDIO_BYTES:
-        raise HTTPException(status_code=413, detail="Ukuran file audio melebihi 5 MB.")
-
-    _ensure_data_dir()
-    for old_ext in ALLOWED_AUDIO_EXTS:
-        old_file = DATA_DIR / f"alert_audio{old_ext}"
-        if old_file.exists():
-            try:
-                old_file.unlink()
-            except OSError:
-                pass
-
-    stored_name = f"alert_audio{ext}"
-    dest = DATA_DIR / stored_name
-    dest.write_bytes(raw)
-
-    now_iso = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
-    meta = {
-        "filename": orig_name[:120],
-        "stored_name": stored_name,
-        "content_type": ALLOWED_AUDIO_EXTS[ext],
-        "updated_at": now_iso,
-    }
-    ALERT_AUDIO_META_PATH.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-    return _read_alert_audio_meta()
-
-
-@app.delete("/api/admin/alert-audio")
-def admin_alert_audio_delete() -> dict:
-    """Delete custom alert audio and fall back to built-in chime."""
-    if ALERT_AUDIO_META_PATH.exists():
-        try:
-            ALERT_AUDIO_META_PATH.unlink()
-        except OSError:
-            pass
-    for ext in ALLOWED_AUDIO_EXTS:
-        old_file = DATA_DIR / f"alert_audio{ext}"
-        if old_file.exists():
-            try:
-                old_file.unlink()
-            except OSError:
-                pass
-    return {"has_custom_audio": False}
-
-
 @app.get("/")
 def index() -> FileResponse:
-    return FileResponse(STATIC_DIR / "index.html")
+    return FileResponse(STATIC_DIR / "index.html", headers={"Cache-Control": "no-store"})
 
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

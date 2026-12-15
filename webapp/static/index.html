@@ -8,7 +8,7 @@
       name="description"
       content="Demo computer vision untuk mengklasifikasikan kondisi susunan rak sepatu: berantakan atau rapi. Menggunakan Model 2.0 (YOLOv8 + Logistic Regression)."
     />
-    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="/static/style.css?v=20261215d" />
     <link
       rel="icon"
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👟</text></svg>"
@@ -32,7 +32,7 @@
         <span class="pulse"></span>
         <label for="modelSelect" class="sr-only">Model Aktif</label>
         <select id="modelSelect" class="model-select" aria-label="Pilih model klasifikasi">
-          <option value="pure_yolo_v2">Pure YOLO v2 (ESP32-Ready)</option>
+          <option value="pure_yolo_v2">Pure YOLO v2 (ESP32 &amp; Malam-Ready)</option>
           <option value="model21_ml">Model 2.1 ML (SVM RBF)</option>
           <option value="model20_ml">Model 2.0 (Lama)</option>
         </select>
@@ -51,7 +51,7 @@
         </h1>
         <p>
           Unggah, jepret dari webcam, atau tarik langsung dari <strong>ESP32-CAM</strong> — kini didukung
-          <strong>Pure YOLO v2 &amp; Model 2.1</strong> yang dilatih pada simulasi multi-skenario (tajam, resolusi rendah, blur, dan warna pucat).
+          <strong>Pure YOLO v2 &amp; Model 2.1</strong> yang dilatih pada simulasi multi-skenario (tajam, resolusi rendah, blur, warna pucat, dan kondisi gelap/malam).
         </p>
       </section>
 
@@ -62,10 +62,10 @@
         </div>
         <div class="stat">
           <span class="stat-value">100%</span>
-          <span class="stat-label">Holdout ESP32 Blur+Abu</span>
+          <span class="stat-label">Holdout Malam (Webcam)</span>
         </div>
         <div class="stat">
-          <span class="stat-value">632</span>
+          <span class="stat-value">948</span>
           <span class="stat-label">Citra Train Multi-Skenario</span>
         </div>
         <div class="stat">
@@ -167,6 +167,7 @@
           <div id="cameraPane" class="camera-pane" role="tabpanel" aria-labelledby="tabCamera" hidden>
             <div class="camera-stage">
               <video id="cameraVideo" class="camera-video" autoplay playsinline muted></video>
+              <canvas id="cameraOverlayCanvas" class="camera-overlay-canvas" aria-hidden="true"></canvas>
 
               <div id="cameraLoading" class="camera-overlay">
                 <span class="camera-spinner" aria-hidden="true"></span>
@@ -214,7 +215,17 @@
                 <span class="camera-side-spacer" aria-hidden="true"></span>
               </div>
             </div>
-            <p class="camera-hint">Arahkan kamera ke rak sepatu, lalu tekan tombol jepret.</p>
+            <div class="camera-guard-controls">
+              <button id="cameraAnalyzeBtn" class="esp32-trigger-btn" type="button" disabled>
+                Jepret &amp; Analisis Webcam
+              </button>
+              <span id="cameraGuardStatus" class="camera-guard-status" role="status">
+                Mode Jaga Webcam berjalan otomatis saat kamera siap.
+              </span>
+            </div>
+            <p class="camera-hint">
+              Kotak oranye = orang, kotak biru = sepatu (Pure YOLO). Mode Jaga berjalan otomatis: menunggu orang masuk lab, lalu mengklasifikasikan rak yang sudah kosong.
+            </p>
           </div>
 
           <div id="esp32Pane" class="esp32-pane" role="tabpanel" aria-labelledby="tabEsp32" hidden>
@@ -244,35 +255,10 @@
                 <span id="esp32DeviceMeta" class="esp32-meta-text">Klik Cari Otomatis atau Cek untuk menghubungkan</span>
               </div>
               <div class="esp32-actions">
-                <button id="esp32GuardToggleBtn" class="guard-toggle-btn" type="button">
-                  Mulai Mode Jaga Lab
-                </button>
                 <button id="esp32AnalyzeBtn" class="esp32-trigger-btn" type="button">
                   Jepret &amp; Analisis
                 </button>
               </div>
-            </div>
-
-            <div id="guardBanner" class="guard-banner is-off" role="status" aria-live="polite">
-              <div class="guard-banner-top">
-                <span id="guardPhaseBadge" class="guard-phase-badge">NONAKTIF</span>
-                <span id="guardBannerText" class="guard-banner-text">
-                  Mode Jaga Lab nonaktif — klik <strong>Mulai Mode Jaga Lab</strong> untuk deteksi otomatis saat ada orang masuk.
-                </span>
-              </div>
-              <div class="guard-banner-sub">
-                <span id="guardDetailMeta">Tahap 1: Deteksi orang (YOLOv8n di PC Server, aman untuk suhu ESP32) · Tahap 2: Klasifikasi sepatu setelah orang masuk lab</span>
-              </div>
-            </div>
-
-            <div id="adminAlertBanner" class="admin-alert-banner" role="alert" hidden>
-              <div class="admin-alert-copy">
-                <strong id="adminAlertTitle">Peringatan: Sepatu Terdeteksi Berantakan!</strong>
-                <span id="adminAlertDesc">Suara peringatan diputar pada PC Admin.</span>
-              </div>
-              <button id="adminAlertDismissBtn" class="admin-alert-dismiss" type="button" aria-label="Tutup peringatan">
-                Tutup
-              </button>
             </div>
 
             <div class="esp32-stage">
@@ -289,55 +275,72 @@
                 <p><strong>Mode Jaga Lab — ESP32-CAM (Anti-Panas)</strong></p>
                 <span>
                   1. Konek PC Admin ke Hotspot <code>ShoeSense-CAM</code> (pass: <code>shoesense</code>, IP <code>192.168.4.1</code>) atau Wi-Fi lab.<br />
-                  2. Klik <strong>Cari Otomatis</strong>, unggah rekaman suara MP3/WAV, lalu aktifkan <strong>Mulai Mode Jaga Lab</strong>.
+                  2. Klik <strong>Cari Otomatis</strong> — <strong>Mode Jaga Lab langsung aktif otomatis</strong> dan alarm <code>alrm.mp3</code> siap berbunyi.
                 </span>
               </div>
               <span id="esp32CaptureMeta" class="preview-meta" hidden></span>
             </div>
+          </div>
+
+          <div id="labGuardPanel" class="lab-guard-panel" hidden>
+            <div id="guardBanner" class="guard-banner is-off" role="status" aria-live="polite">
+              <div class="guard-banner-top">
+                <span id="guardPhaseBadge" class="guard-phase-badge">NONAKTIF</span>
+                <span id="guardBannerText" class="guard-banner-text">
+                  Mode Jaga berjalan otomatis — menunggu orang masuk area lab.
+                </span>
+              </div>
+              <div class="guard-banner-sub">
+                <span id="guardDetailMeta">Tahap 1: Deteksi orang + sepatu (Pure YOLO di PC Server) · Tahap 2: Klasifikasi sepatu setelah orang masuk lab</span>
+              </div>
+            </div>
+
+            <div id="adminAlertBanner" class="admin-alert-banner" role="alert" hidden>
+              <div class="admin-alert-copy">
+                <strong id="adminAlertTitle">Peringatan: Sepatu Terdeteksi Berantakan!</strong>
+                <span id="adminAlertDesc">Suara peringatan diputar pada PC Admin.</span>
+              </div>
+              <button id="adminAlertDismissBtn" class="admin-alert-dismiss" type="button" aria-label="Tutup peringatan">
+                Tutup
+              </button>
+            </div>
 
             <details class="guard-settings" open>
               <summary class="guard-settings-summary">
-                <span>Pengaturan Notifikasi PC Admin &amp; Mode Jaga</span>
-                <span id="audioBadgeMini" class="audio-badge-mini">Chime Bawaan</span>
+                <span>Pengaturan Notifikasi PC Admin &amp; Mode Jaga (Webcam + ESP32)</span>
+                <span id="audioBadgeMini" class="audio-badge-mini">alrm.mp3</span>
               </summary>
               <div class="guard-settings-body">
                 <div class="audio-panel">
-                  <div class="audio-panel-info">
-                    <strong>Suara Peringatan PC Admin (MP3 / WAV)</strong>
-                    <span id="alertAudioStatus">Belum ada file rekaman — menggunakan bunyi chime bawaan.</span>
-                  </div>
-                  <div class="audio-panel-actions">
-                    <input id="alertAudioInput" type="file" accept=".mp3,.wav,.ogg,.m4a,.webm,audio/*" hidden />
-                    <button id="uploadAlertAudioBtn" class="esp32-secondary-btn" type="button">
-                      Unggah MP3/WAV
-                    </button>
-                    <button id="testAlertAudioBtn" class="esp32-secondary-btn" type="button">
-                      Tes Suara
-                    </button>
-                    <button id="deleteAlertAudioBtn" class="esp32-secondary-btn is-danger" type="button" hidden>
-                      Hapus
-                    </button>
-                  </div>
-                </div>
+              <div class="audio-panel-info">
+                <strong>Suara Peringatan PC Admin</strong>
+                <span id="alertAudioStatus">Menggunakan alarm bawaan: alrm.mp3.</span>
+              </div>
+              <div class="audio-panel-actions">
+                <button id="testAlertAudioBtn" class="esp32-secondary-btn" type="button">
+                  Tes Suara
+                </button>
+              </div>
+            </div>
 
-                <div class="guard-toggles-row">
-                  <label class="esp32-auto-toggle">
-                    <input id="soundEnabledToggle" type="checkbox" checked />
-                    <span>Putar suara saat berantakan</span>
-                  </label>
-                  <label class="esp32-auto-toggle">
-                    <input id="desktopNotifToggle" type="checkbox" checked />
-                    <span>Notifikasi Desktop PC Admin</span>
-                  </label>
-                </div>
+            <div class="guard-toggles-row">
+              <label class="esp32-auto-toggle">
+                <input id="soundEnabledToggle" type="checkbox" checked />
+                <span>Putar suara saat berantakan</span>
+              </label>
+              <label class="esp32-auto-toggle">
+                <input id="desktopNotifToggle" type="checkbox" checked />
+                <span>Notifikasi Desktop PC Admin</span>
+              </label>
+            </div>
 
-                <div class="guard-params-grid">
+            <div class="guard-params-grid">
                   <label class="guard-param">
-                    <span>Interval cek ESP32</span>
+                    <span>Interval cek kamera</span>
                     <select id="guardPollSelect">
                       <option value="1500">1.5 detik</option>
-                      <option value="2000" selected>2 detik (Aman &amp; Dingin)</option>
-                      <option value="3000">3 detik (Ekstra Dingin)</option>
+                      <option value="2000" selected>2 detik</option>
+                      <option value="3000">3 detik</option>
                     </select>
                   </label>
                   <label class="guard-param">
@@ -390,7 +393,7 @@
 
             <div class="esp32-history-wrap">
               <div class="esp32-history-head">
-                <span>Riwayat Ketertiban Lab</span>
+                <span>Riwayat Ketertiban Lab (Webcam + ESP32)</span>
                 <div class="esp32-history-tools">
                   <span id="esp32EndpointHint" class="esp32-endpoint-mini"></span>
                   <a id="exportCsvBtn" class="history-tool-btn" href="/api/esp32/history/export" download>
@@ -444,11 +447,16 @@
               </svg>
             </span>
             <p>Hasil prediksi akan muncul di sini.</p>
-            <span>Secara default menggunakan <strong>Pure YOLO v2 (ESP32-Ready)</strong> yang tahan terhadap resolusi rendah, blur, dan saturasi pucat.</span>
+            <span>Secara default menggunakan <strong>Pure YOLO v2 (ESP32 &amp; Malam-Ready)</strong> yang tahan terhadap resolusi rendah, blur, saturasi pucat, dan kondisi gelap/malam.</span>
           </div>
 
           <div id="resultContent" class="result-content" hidden>
             <div id="qualityWarning" class="quality-warning" role="status" hidden></div>
+
+            <figure id="resultPreviewWrap" class="result-preview" hidden>
+              <img id="resultPreviewImg" alt="Pratinjau hasil deteksi orang dan sepatu (bounding box Pure YOLO)" />
+              <figcaption id="resultDetectionMeta" class="result-preview-caption"></figcaption>
+            </figure>
 
             <div id="verdict" class="verdict">
               <span id="verdictIcon" class="verdict-icon" aria-hidden="true"></span>
@@ -526,9 +534,9 @@
 
     <footer class="footer">
       <span>ShoeSense · Demo Computer Vision</span>
-      <span>Model 2.0 — YOLOv8 Deep Embeddings + Logistic Regression</span>
+      <span>Pure YOLO v2 &amp; Model 2.1 — Multi-Skenario ESP32 &amp; Kondisi Malam</span>
     </footer>
 
-    <script src="/static/app.js"></script>
+    <script src="/static/app.js?v=20261215d"></script>
   </body>
 </html>

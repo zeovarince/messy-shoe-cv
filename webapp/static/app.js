@@ -27,7 +27,6 @@ const els = {
   esp32FoundList: document.getElementById("esp32FoundList"),
   esp32StatusBadge: document.getElementById("esp32StatusBadge"),
   esp32DeviceMeta: document.getElementById("esp32DeviceMeta"),
-  esp32GuardToggleBtn: document.getElementById("esp32GuardToggleBtn"),
   esp32AnalyzeBtn: document.getElementById("esp32AnalyzeBtn"),
   esp32Preview: document.getElementById("esp32Preview"),
   esp32OverlayCanvas: document.getElementById("esp32OverlayCanvas"),
@@ -45,10 +44,7 @@ const els = {
   adminAlertDismissBtn: document.getElementById("adminAlertDismissBtn"),
   audioBadgeMini: document.getElementById("audioBadgeMini"),
   alertAudioStatus: document.getElementById("alertAudioStatus"),
-  alertAudioInput: document.getElementById("alertAudioInput"),
-  uploadAlertAudioBtn: document.getElementById("uploadAlertAudioBtn"),
   testAlertAudioBtn: document.getElementById("testAlertAudioBtn"),
-  deleteAlertAudioBtn: document.getElementById("deleteAlertAudioBtn"),
   soundEnabledToggle: document.getElementById("soundEnabledToggle"),
   desktopNotifToggle: document.getElementById("desktopNotifToggle"),
   guardPollSelect: document.getElementById("guardPollSelect"),
@@ -62,6 +58,9 @@ const els = {
   clearHistoryBtn: document.getElementById("clearHistoryBtn"),
   cameraVideo: document.getElementById("cameraVideo"),
   cameraLoading: document.getElementById("cameraLoading"),
+  cameraOverlayCanvas: document.getElementById("cameraOverlayCanvas"),
+  cameraAnalyzeBtn: document.getElementById("cameraAnalyzeBtn"),
+  cameraGuardStatus: document.getElementById("cameraGuardStatus"),
   cameraError: document.getElementById("cameraError"),
   cameraErrorText: document.getElementById("cameraErrorText"),
   cameraControls: document.getElementById("cameraControls"),
@@ -70,7 +69,11 @@ const els = {
   closeCameraBtn: document.getElementById("closeCameraBtn"),
   retryCameraBtn: document.getElementById("retryCameraBtn"),
   modelSelect: document.getElementById("modelSelect"),
+  labGuardPanel: document.getElementById("labGuardPanel"),
   qualityWarning: document.getElementById("qualityWarning"),
+  resultPreviewWrap: document.getElementById("resultPreviewWrap"),
+  resultPreviewImg: document.getElementById("resultPreviewImg"),
+  resultDetectionMeta: document.getElementById("resultDetectionMeta"),
   resultCard: document.getElementById("resultCard"),
   resultEmpty: document.getElementById("resultEmpty"),
   resultContent: document.getElementById("resultContent"),
@@ -89,6 +92,8 @@ const els = {
   metaModel: document.getElementById("metaModel"),
 };
 
+const DEFAULT_ALERT_AUDIO_URL = "/static/alrm.mp3";
+
 const state = {
   file: null,
   previewUrl: null,
@@ -103,6 +108,15 @@ const state = {
     devices: [],
     deviceIndex: 0,
     facingMode: "environment",
+    guardRunning: false,
+    guardTimer: null,
+    guardController: null,
+    guardPhase: "off", // off | standby | person_detected | settling | analyze | cooldown
+    absentSince: 0,
+    cooldownUntil: 0,
+    cooldownTimer: null,
+    consecutiveErrors: 0,
+    busy: false,
   },
   esp32: {
     active: false,
@@ -116,6 +130,7 @@ const state = {
     running: false,
     phase: "off", // off | standby | person_detected | settling | analyze | cooldown
     timer: null,
+    autoTimer: null,
     cooldownTimer: null,
     absentSince: 0,
     cooldownUntil: 0,
@@ -124,10 +139,6 @@ const state = {
     lastBoxes: [],
   },
   audio: {
-    hasCustom: false,
-    filename: "",
-    url: "",
-    sizeBytes: 0,
     ctx: null,
     player: null,
   },
@@ -249,10 +260,13 @@ function stopStream() {
 }
 
 function stopCamera() {
+  stopCameraGuardMode();
   state.camera.requestId += 1;
   state.camera.starting = false;
   stopStream();
+  clearCameraOverlay();
   els.cameraControls.hidden = true;
+  if (els.cameraAnalyzeBtn) els.cameraAnalyzeBtn.disabled = true;
   els.cameraError.hidden = true;
   els.cameraLoading.hidden = false;
   els.cameraVideo.style.visibility = "hidden";
@@ -263,6 +277,7 @@ function showCameraError(message) {
   els.cameraError.hidden = false;
   els.cameraErrorText.textContent = message;
   els.cameraControls.hidden = true;
+  if (els.cameraAnalyzeBtn) els.cameraAnalyzeBtn.disabled = true;
   els.cameraVideo.style.visibility = "hidden";
 }
 
@@ -391,7 +406,13 @@ async function startCamera() {
     els.cameraLoading.hidden = true;
     els.cameraVideo.style.visibility = "visible";
     els.cameraControls.hidden = false;
+    if (els.cameraAnalyzeBtn) els.cameraAnalyzeBtn.disabled = false;
     await refreshCameraDevices();
+
+    // Mode Jaga Webcam berjalan otomatis setelah kamera siap.
+    if (!state.camera.guardRunning && !els.cameraPane.hidden) {
+      startCameraGuardMode();
+    }
   } catch (error) {
     if (requestId !== state.camera.requestId) return;
     stopStream();
@@ -405,6 +426,7 @@ async function startCamera() {
 
 async function switchCamera() {
   if (state.camera.devices.length < 2) return;
+  stopCameraGuardMode("Mode Jaga Webcam dihentikan karena kamera diganti.");
   state.camera.deviceIndex = (state.camera.deviceIndex + 1) % state.camera.devices.length;
   await startCamera();
 }
@@ -440,6 +462,353 @@ function capturePhoto() {
   );
 }
 
+function captureCameraFrame(maxSide = 960, quality = 0.82) {
+  const video = els.cameraVideo;
+  if (!video.videoWidth || !video.videoHeight) {
+    return Promise.reject(new Error("Kamera belum siap mengambil frame."));
+  }
+
+  const scale = Math.min(1, maxSide / Math.max(video.videoWidth, video.videoHeight));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+  canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+  canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error("Gagal mengambil frame dari webcam."))),
+      "image/jpeg",
+      quality
+    );
+  });
+}
+
+function setCameraGuardStatus(message) {
+  if (!els.cameraGuardStatus) return;
+  els.cameraGuardStatus.textContent = message;
+  els.cameraGuardStatus.classList.toggle("is-active", state.camera.guardRunning);
+}
+
+function setCameraGuardPhase(phase, text, detail) {
+  state.camera.guardPhase = phase;
+  setCameraGuardStatus(text);
+  setGuardPhaseUI(phase, text, detail);
+}
+
+function startCameraGuardMode() {
+  if (!state.camera.stream || !els.cameraVideo.videoWidth) {
+    setCameraGuardStatus("Webcam belum siap — Mode Jaga Webcam menyala otomatis setelah kamera aktif.");
+    return;
+  }
+
+  if (state.guard.running) stopGuardMode();
+
+  ensureAudioContext();
+  requestDesktopNotifPermission();
+  clearError();
+
+  if (state.camera.guardTimer) {
+    window.clearTimeout(state.camera.guardTimer);
+    state.camera.guardTimer = null;
+  }
+  if (state.camera.cooldownTimer) {
+    window.clearInterval(state.camera.cooldownTimer);
+    state.camera.cooldownTimer = null;
+  }
+
+  state.camera.guardRunning = true;
+  state.camera.absentSince = 0;
+  state.camera.cooldownUntil = 0;
+  state.camera.consecutiveErrors = 0;
+  state.camera.busy = false;
+  setCameraGuardPhase(
+    "standby",
+    "Mode Jaga Webcam aktif — memantau orang & sepatu di depan kamera…",
+    "Tahap 1: Pure YOLO mendeteksi orang dan sepatu setiap 1 detik. Tahap 2: klasifikasi dijalankan setelah area kosong."
+  );
+  runCameraGuardTick();
+}
+
+function stopCameraGuardMode(reasonText) {
+  const wasRunning = state.camera.guardRunning;
+  state.camera.guardRunning = false;
+  state.camera.guardPhase = "off";
+  if (state.camera.guardTimer) {
+    window.clearTimeout(state.camera.guardTimer);
+    state.camera.guardTimer = null;
+  }
+  if (state.camera.cooldownTimer) {
+    window.clearInterval(state.camera.cooldownTimer);
+    state.camera.cooldownTimer = null;
+  }
+  if (state.camera.guardController) {
+    state.camera.guardController.abort();
+    state.camera.guardController = null;
+  }
+  state.camera.absentSince = 0;
+  state.camera.cooldownUntil = 0;
+  state.camera.consecutiveErrors = 0;
+  clearCameraOverlay();
+  setCameraGuardStatus(reasonText || "Mode Jaga Webcam dijeda.");
+
+  if (wasRunning && !state.guard.running) {
+    setGuardPhaseUI(
+      "off",
+      reasonText || "Mode Jaga Webcam dijeda saat berpindah tab.",
+      "Buka kembali tab Kamera untuk menjalankan Mode Jaga Webcam otomatis, atau tab ESP32-CAM untuk kamera ESP32."
+    );
+  }
+}
+
+function scheduleCameraGuardTick(delayMs) {
+  if (!state.camera.guardRunning) return;
+  if (state.camera.guardTimer) {
+    window.clearTimeout(state.camera.guardTimer);
+  }
+  state.camera.guardTimer = window.setTimeout(runCameraGuardTick, Math.max(300, delayMs));
+}
+
+function enterCameraGuardCooldown(lastPayload) {
+  const cooldownSec = Number(els.guardCooldownSelect?.value || 15);
+  state.camera.cooldownUntil = Date.now() + cooldownSec * 1000;
+
+  const statusWord = lastPayload?.is_messy
+    ? "BERANTAKAN — peringatan suara & notifikasi admin dikirim"
+    : "RAPI — kondisi sepatu tertata baik";
+
+  const updateCountdown = () => {
+    if (!state.camera.guardRunning) return;
+    const remSec = Math.ceil((state.camera.cooldownUntil - Date.now()) / 1000);
+    if (remSec <= 0) {
+      window.clearInterval(state.camera.cooldownTimer);
+      state.camera.cooldownTimer = null;
+      setCameraGuardPhase(
+        "standby",
+        "Siaga memantau webcam (cek tiap 1 dtk) — menunggu orang berikutnya…",
+        "Menunggu orang masuk area rak sepatu di depan kamera."
+      );
+      scheduleCameraGuardTick(700);
+      return;
+    }
+    setCameraGuardPhase(
+      "cooldown",
+      `Selesai diperiksa (${statusWord}). Siaga kembali dalam ${remSec} dtk…`,
+      "Jeda pendinginan mencegah alarm & foto berulang terlalu cepat."
+    );
+  };
+
+  if (state.camera.cooldownTimer) window.clearInterval(state.camera.cooldownTimer);
+  updateCountdown();
+  state.camera.cooldownTimer = window.setInterval(updateCountdown, 1000);
+}
+
+async function analyzeFromCamera(triggerMode = "manual") {
+  if (state.camera.busy) return null;
+  const isManual = triggerMode !== "guard_auto";
+
+  if (state.camera.guardController) {
+    state.camera.guardController.abort();
+    state.camera.guardController = null;
+  }
+
+  state.camera.busy = true;
+  if (isManual) {
+    clearError();
+    if (els.cameraAnalyzeBtn) {
+      els.cameraAnalyzeBtn.disabled = true;
+      els.cameraAnalyzeBtn.textContent = "Mengambil & Analisis…";
+    }
+  }
+
+  try {
+    const frame = await captureCameraFrame(960, 0.82);
+    const form = new FormData();
+    form.append("file", frame, `webcam-${Date.now()}.jpg`);
+
+    const conf = Number(els.guardConfSelect?.value || 0.35);
+    const modelParam = encodeURIComponent(getSelectedModel());
+    const response = await fetch(
+      `/api/guard/analyze?model=${modelParam}&trigger=${encodeURIComponent(triggerMode)}&conf=${encodeURIComponent(conf)}`,
+      { method: "POST", body: form }
+    );
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(payload.detail || "Gagal menganalisis frame webcam.");
+    }
+
+    renderResult(payload);
+    if (payload.stats) renderLabStats(payload.stats);
+    loadEsp32History();
+
+    if (isManual) {
+      const label = payload.prediction?.label || "Hasil tersedia";
+      setCameraGuardStatus(
+        `Hasil webcam #${payload.capture_id}: ${label} (${formatPercent(payload.confidence)}).`
+      );
+    }
+
+    if (payload.is_messy) {
+      triggerMessyAlert(
+        { ...payload, timestamp: payload.timestamp || new Date().toISOString() },
+        { respectCooldown: !isManual }
+      );
+    } else if (els.adminAlertBanner) {
+      els.adminAlertBanner.hidden = true;
+    }
+
+    return payload;
+  } catch (error) {
+    showError(error.message || "Gagal menganalisis frame webcam.");
+    return null;
+  } finally {
+    state.camera.busy = false;
+    if (els.cameraAnalyzeBtn) {
+      els.cameraAnalyzeBtn.disabled = !state.camera.stream;
+      els.cameraAnalyzeBtn.textContent = "Jepret & Analisis Webcam";
+    }
+  }
+}
+
+async function runCameraGuardTick() {
+  if (!state.camera.guardRunning || els.cameraPane.hidden) return;
+  state.camera.guardTimer = null;
+
+  const controller = new AbortController();
+  state.camera.guardController = controller;
+
+  const pollMs = 1000;
+  const settleSec = Number(els.guardSettleSelect?.value || 3);
+  const conf = Number(els.guardConfSelect?.value || 0.35);
+
+  try {
+    const frame = await captureCameraFrame(720, 0.8);
+    const form = new FormData();
+    form.append("file", frame, "webcam-pantau.jpg");
+
+    const response = await fetch(`/api/guard/detect?conf=${encodeURIComponent(conf)}`, {
+      method: "POST",
+      body: form,
+      signal: controller.signal,
+    });
+    const detection = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(detection.detail || "Gagal mendeteksi objek pada frame webcam.");
+    }
+    if (!state.camera.guardRunning || controller.signal.aborted) return;
+
+    state.camera.consecutiveErrors = 0;
+    clearError();
+    drawCameraOverlay(detection.boxes || []);
+
+    const hasPerson = Boolean(detection.person_detected);
+    const personCount = Number(detection.person_count || 0);
+    const shoeCount = Number(detection.shoe_count || 0);
+    const maxConf = detection.max_confidence ?? 0;
+
+    if (state.camera.guardPhase === "standby") {
+      if (hasPerson) {
+        state.camera.absentSince = 0;
+        setCameraGuardPhase(
+          "person_detected",
+          `Orang terdeteksi (${personCount} orang · ${shoeCount} sepatu) — menunggu orang masuk lab…`,
+          `Pure YOLO ${maxConf}% · Belum memotret agar rak tidak terhalang.`
+        );
+      } else {
+        setCameraGuardPhase(
+          "standby",
+          "Siaga memantau webcam (cek tiap 1 dtk) — menunggu orang masuk area rak…",
+          `${shoeCount} sepatu terlihat · tidak ada orang di depan kamera.`
+        );
+      }
+      scheduleCameraGuardTick(pollMs);
+      return;
+    }
+
+    if (state.camera.guardPhase === "person_detected") {
+      if (hasPerson) {
+        setCameraGuardPhase(
+          "person_detected",
+          `Orang masih di depan kamera (${personCount} orang · ${shoeCount} sepatu) — menunggu masuk lab…`,
+          `Pure YOLO ${maxConf}% · Klasifikasi dimulai setelah area kosong.`
+        );
+        scheduleCameraGuardTick(pollMs);
+      } else {
+        state.camera.absentSince = Date.now();
+        setCameraGuardPhase(
+          "settling",
+          `Orang sudah masuk lab — memotret sepatu dalam ${settleSec} detik…`,
+          "Memastikan area rak benar-benar kosong sebelum capture resmi."
+        );
+        scheduleCameraGuardTick(Math.min(pollMs, Math.max(700, settleSec * 1000)));
+      }
+      return;
+    }
+
+    if (state.camera.guardPhase === "settling") {
+      if (hasPerson) {
+        state.camera.absentSince = 0;
+        setCameraGuardPhase(
+          "person_detected",
+          `Orang muncul kembali (${personCount} orang) — menunggu lagi sampai masuk lab…`,
+          "Timer capture direset otomatis agar foto rak tetap bersih."
+        );
+        scheduleCameraGuardTick(pollMs);
+        return;
+      }
+
+      const elapsedSec = (Date.now() - state.camera.absentSince) / 1000;
+      const remainingSec = Math.max(0, settleSec - elapsedSec);
+
+      if (remainingSec > 0.35) {
+        setCameraGuardPhase(
+          "settling",
+          `Area kosong — memotret & menganalisis sepatu dalam ${Math.ceil(remainingSec)} detik…`,
+          "Menunggu stabil sebelum menjalankan model klasifikasi sepatu."
+        );
+        scheduleCameraGuardTick(Math.min(pollMs, remainingSec * 1000));
+        return;
+      }
+
+      setCameraGuardPhase(
+        "analyze",
+        "Mengambil foto bersih & mengklasifikasikan susunan sepatu…",
+        "Tahap 2: Menjalankan model klasifikasi sepatu pada frame rak yang kosong."
+      );
+      clearCameraOverlay();
+      const result = await analyzeFromCamera("guard_auto");
+      if (!state.camera.guardRunning) return;
+      if (result) {
+        enterCameraGuardCooldown(result);
+      } else {
+        setCameraGuardPhase(
+          "standby",
+          "Analisis otomatis gagal — kembali siaga memantau webcam…",
+          "Periksa pesan kesalahan, lalu Mode Jaga akan mencoba lagi otomatis."
+        );
+        scheduleCameraGuardTick(1500);
+      }
+      return;
+    }
+
+    scheduleCameraGuardTick(pollMs);
+  } catch (error) {
+    if (controller.signal.aborted) return;
+    state.camera.consecutiveErrors += 1;
+    const message = error.message || "Mode Jaga Webcam gagal mengambil frame.";
+    if (state.camera.consecutiveErrors >= 3) {
+      setCameraGuardStatus(`Koneksi deteksi terganggu (${message}) — mencoba ulang otomatis…`);
+      scheduleCameraGuardTick(3000);
+    } else {
+      setCameraGuardStatus(`Gagal memproses frame (${state.camera.consecutiveErrors}/3): ${message}`);
+      scheduleCameraGuardTick(pollMs + 600);
+    }
+  } finally {
+    if (state.camera.guardController === controller) {
+      state.camera.guardController = null;
+    }
+  }
+}
+
 function setSourceTab(mode) {
   if (state.analyzing) return;
 
@@ -456,19 +825,40 @@ function setSourceTab(mode) {
   els.uploadPane.hidden = !isUpload;
   els.cameraPane.hidden = !isCamera;
   els.esp32Pane.hidden = !isEsp32;
+  els.labGuardPanel.hidden = isUpload;
   state.esp32.active = isEsp32;
 
   if (isCamera) {
-    stopGuardMode();
+    if (state.guard.running) stopGuardMode();
     els.analyzeBtn.disabled = true;
-    els.hint.textContent = "Ambil foto rak sepatu dengan kamera, lalu tekan tombol jepret.";
-    startCamera();
+    els.hint.textContent = "Mode Jaga Webcam otomatis berjalan. Gunakan Jepret & Analisis hanya untuk capture manual.";
+    els.esp32EndpointHint.textContent = "Webcam PC";
+    if (els.cameraAnalyzeBtn) els.cameraAnalyzeBtn.disabled = !state.camera.stream;
+    if (!state.camera.guardRunning) {
+      setGuardPhaseUI(
+        "off",
+        "Mode Jaga Webcam otomatis — kamera sedang disiapkan…",
+        "Kotak oranye = orang, kotak biru = sepatu (Pure YOLO). Mode Jaga menyala sendiri tanpa tombol Mulai."
+      );
+    }
+    if (!state.camera.stream && !state.camera.starting) startCamera();
   } else if (isEsp32) {
+    stopCameraGuardMode();
     stopCamera();
     els.analyzeBtn.disabled = true;
-    els.hint.textContent = "Klik Cari Otomatis lalu aktifkan Mode Jaga Lab untuk deteksi otomatis saat ada orang masuk.";
+    els.hint.textContent = "Mode Jaga Lab otomatis aktif. Klik Cari Otomatis jika ESP32-CAM belum terhubung.";
+    els.esp32EndpointHint.textContent = els.esp32UrlInput.value.trim() || state.esp32.cameraUrl;
+    if (!state.guard.running) {
+      setGuardPhaseUI(
+        "off",
+        "Mode Jaga Lab ESP32 menyala otomatis — menunggu koneksi ESP32-CAM…",
+        "Tahap 1: Pure YOLO orang + sepatu di PC Server · Tahap 2: klasifikasi setelah area kosong."
+      );
+    }
     loadEsp32History();
+    scheduleAutoStartGuard();
   } else {
+    stopCameraGuardMode();
     stopCamera();
     stopGuardMode();
     els.analyzeBtn.disabled = !state.file;
@@ -538,11 +928,22 @@ els.retryCameraBtn.addEventListener("click", () => startCamera());
 els.switchCameraBtn.addEventListener("click", () => switchCamera());
 els.captureBtn.addEventListener("click", capturePhoto);
 
+if (els.cameraAnalyzeBtn) {
+  els.cameraAnalyzeBtn.addEventListener("click", () => {
+    ensureAudioContext();
+    requestDesktopNotifPermission();
+    analyzeFromCamera("manual");
+  });
+}
+
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !els.cameraPane.hidden) setSourceTab("upload");
 });
 
-window.addEventListener("pagehide", stopStream);
+window.addEventListener("pagehide", () => {
+  stopCameraGuardMode();
+  stopStream();
+});
 
 /* ------------------------------------------------------------------ */
 /* Samples                                                             */
@@ -661,11 +1062,46 @@ function renderResult(result) {
     }
   }
 
+  renderDetectionPreview(result);
+
   els.resultEmpty.hidden = true;
   els.resultContent.hidden = false;
   els.resultContent.style.animation = "none";
   void els.resultContent.offsetWidth;
   els.resultContent.style.animation = "";
+}
+
+function renderDetectionPreview(result) {
+  if (!els.resultPreviewWrap || !els.resultPreviewImg) return;
+
+  const detection = result.detection || null;
+  const source =
+    result.annotated_image ||
+    result.annotated_image_url ||
+    (result.capture_id ? `/api/capture/${result.capture_id}/annotated` : null);
+
+  if (!source) {
+    els.resultPreviewWrap.hidden = true;
+    els.resultPreviewImg.removeAttribute("src");
+    return;
+  }
+
+  els.resultPreviewImg.src = source;
+  els.resultPreviewWrap.hidden = false;
+
+  if (els.resultDetectionMeta) {
+    const personCount = Number(detection?.person_count ?? 0);
+    const shoeCount = Number(detection?.shoe_count ?? 0);
+    const groupCount = Number(detection?.shoe_group_count ?? 0);
+    const sourceLabel = result.source === "webcam" ? "Webcam" : result.source === "esp32" ? "ESP32-CAM" : null;
+    const shoeText = groupCount > 0 && groupCount !== shoeCount
+      ? `${shoeCount} sepatu (${groupCount} kelompok)`
+      : `${shoeCount} sepatu`;
+    const parts = [`Pure YOLO: ${personCount} orang`, shoeText];
+    if (sourceLabel) parts.unshift(sourceLabel);
+    if (result.capture_id) parts.push(`#${result.capture_id}`);
+    els.resultDetectionMeta.textContent = parts.join(" · ");
+  }
 }
 
 async function analyze() {
@@ -756,6 +1192,11 @@ function renderEsp32History(history) {
     badge.className = `esp32-history-badge ${item.is_messy ? "is-messy" : "is-clean"}`;
     badge.textContent = item.label_display;
 
+    const sourceTag = document.createElement("span");
+    const isWebcam = (item.source || "esp32") === "webcam";
+    sourceTag.className = `esp32-trigger-tag ${isWebcam ? "is-webcam" : ""}`.trim();
+    sourceTag.textContent = isWebcam ? "Webcam" : "ESP32";
+
     const triggerTag = document.createElement("span");
     const isAuto = item.trigger === "guard_auto";
     triggerTag.className = `esp32-trigger-tag ${isAuto ? "" : "is-manual"}`;
@@ -763,13 +1204,15 @@ function renderEsp32History(history) {
 
     const info = document.createElement("span");
     info.className = "esp32-history-info";
-    info.textContent = `${formatPercent(item.confidence)} · ${Number(item.latency_ms || 0).toFixed(0)} ms`;
+    const personCount = Number(item.person_count ?? 0);
+    const shoeCount = Number(item.shoe_count ?? 0);
+    info.textContent = `${formatPercent(item.confidence)} · ${personCount} orang · ${shoeCount} sepatu`;
 
     const timeEl = document.createElement("span");
     timeEl.className = "esp32-history-time";
     timeEl.textContent = formatShortTime(item.timestamp);
 
-    li.append(badge, triggerTag, info, timeEl);
+    li.append(badge, sourceTag, triggerTag, info, timeEl);
     els.esp32HistoryList.appendChild(li);
   });
 }
@@ -779,15 +1222,21 @@ async function loadEsp32History() {
     const response = await fetch("/api/esp32/latest", { cache: "no-store" });
     if (!response.ok) return;
     const data = await response.json();
-    renderEsp32History(data.history || []);
+    const history = data.history || [];
+    renderEsp32History(history);
     if (data.stats) renderLabStats(data.stats);
-    if (data.latest && data.latest.capture_id !== state.esp32.lastCaptureId) {
-      state.esp32.lastCaptureId = data.latest.capture_id;
-      els.esp32Preview.src = data.latest.image_url;
+
+    // Only refresh the ESP32-CAM preview while its tab is visible, and only with
+    // captures that really came from the ESP32 (webcam captures use another stage).
+    if (els.esp32Pane.hidden) return;
+    const latestEsp = history.find((item) => (item.source || "esp32") === "esp32");
+    if (latestEsp && latestEsp.capture_id !== state.esp32.lastCaptureId) {
+      state.esp32.lastCaptureId = latestEsp.capture_id;
+      els.esp32Preview.src = `/api/capture/${latestEsp.capture_id}/image?v=${latestEsp.capture_id}`;
       els.esp32Preview.hidden = false;
       els.esp32Empty.hidden = true;
       els.esp32CaptureMeta.hidden = false;
-      els.esp32CaptureMeta.textContent = `#${data.latest.capture_id} · ${data.latest.device_id} · ${formatShortTime(data.latest.timestamp)} · ${formatBytes(data.latest.image_size_bytes)}`;
+      els.esp32CaptureMeta.textContent = `#${latestEsp.capture_id} · ${latestEsp.device_id} · ${formatShortTime(latestEsp.timestamp)} · ${Number(latestEsp.shoe_count ?? 0)} sepatu`;
     }
   } catch {
     // Ignore transient errors
@@ -841,7 +1290,8 @@ async function discoverEsp32() {
       const parts = [first.device_id || "ESP32-S3 CAM", first.ip || first.url];
       if (first.rssi) parts.push(`${first.rssi} dBm`);
       setEsp32ConnectionUI(true, parts.join(" · "));
-      els.hint.textContent = `Ditemukan ${devices.length} perangkat ESP32-CAM. Klik Jepret & Analisis.`;
+      els.hint.textContent = `Ditemukan ${devices.length} perangkat ESP32-CAM. Mode Jaga Lab aktif otomatis.`;
+      scheduleAutoStartGuard();
     } else {
       setEsp32ConnectionUI(false, "ESP32 belum ditemukan di jaringan ini");
       showError("Tidak ada ESP32-CAM terdeteksi. Pastikan laptop terhubung ke Wi-Fi ShoeSense-CAM (pass: shoesense) atau Wi-Fi kelas yang sama.");
@@ -872,7 +1322,8 @@ async function checkEsp32Connection(showSnapshot = false) {
     if (data.wifi_connected && data.rssi) parts.push(`${data.rssi} dBm`);
     parts.push(data.camera_ready ? "Kamera siap" : "Kamera belum siap");
     setEsp32ConnectionUI(true, parts.join(" · "));
-    els.hint.textContent = "ESP32-S3 CAM terhubung! Klik Jepret & Analisis.";
+    els.hint.textContent = "ESP32-S3 CAM terhubung! Mode Jaga Lab aktif otomatis.";
+    scheduleAutoStartGuard();
 
     if (showSnapshot && data.camera_ready) {
       els.esp32Preview.src = `/api/esp32/camera/snapshot?url=${encodeURIComponent(url)}&t=${Date.now()}`;
@@ -891,7 +1342,7 @@ async function checkEsp32Connection(showSnapshot = false) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Admin PC Audio Alert (Custom MP3/WAV + Chime Fallback) & Notif      */
+/* Admin PC Audio Alert (alrm.mp3 bawaan) & Notif                       */
 /* ------------------------------------------------------------------ */
 
 function ensureAudioContext() {
@@ -935,20 +1386,18 @@ function playFallbackChime() {
 
 async function playAlertSound() {
   ensureAudioContext();
-  if (state.audio.hasCustom && state.audio.url) {
-    try {
-      if (state.audio.player) {
-        state.audio.player.pause();
-        state.audio.player.currentTime = 0;
-      }
-      const player = new Audio(state.audio.url);
-      player.volume = 1.0;
-      state.audio.player = player;
-      await player.play();
-      return;
-    } catch {
-      // Fallback to built-in chime if browser blocks or file cannot decode
+  try {
+    if (state.audio.player) {
+      state.audio.player.pause();
+      state.audio.player.currentTime = 0;
     }
+    const player = new Audio(DEFAULT_ALERT_AUDIO_URL);
+    player.volume = 1.0;
+    state.audio.player = player;
+    await player.play();
+    return;
+  } catch {
+    // Use the built-in chime if alrm.mp3 cannot play.
   }
   playFallbackChime();
 }
@@ -983,9 +1432,7 @@ function showAdminAlertBanner(payload) {
   const conf = formatPercent(payload.confidence);
   const timeStr = formatShortTime(payload.timestamp);
   els.adminAlertTitle.textContent = `Sepatu Terdeteksi Berantakan (${conf}) · ${timeStr}`;
-  els.adminAlertDesc.textContent = state.audio.hasCustom
-    ? `Memutar rekaman "${state.audio.filename}" di PC Admin. Tolong sepatu dirapikan terlebih dahulu.`
-    : "Bunyi peringatan diputar di PC Admin (unggah file MP3/WAV untuk suara rekaman sendiri).";
+  els.adminAlertDesc.textContent = `Memutar alarm "alrm.mp3" di PC Admin. Tolong sepatu dirapikan terlebih dahulu.`;
   els.adminAlertBanner.hidden = false;
 }
 
@@ -1004,138 +1451,107 @@ function triggerMessyAlert(payload, { respectCooldown = true } = {}) {
   sendDesktopNotification(payload);
 }
 
-function renderAlertAudioMeta(meta) {
-  const hasCustom = Boolean(meta && meta.has_custom_audio);
-  state.audio.hasCustom = hasCustom;
-  state.audio.filename = hasCustom ? meta.filename : "";
-  state.audio.url = hasCustom ? meta.url : "";
-  state.audio.sizeBytes = hasCustom ? meta.size_bytes : 0;
-
-  if (els.alertAudioStatus) {
-    els.alertAudioStatus.textContent = hasCustom
-      ? `Rekaman aktif: ${meta.filename} (${formatBytes(meta.size_bytes)})`
-      : "Belum ada file rekaman — menggunakan bunyi chime bawaan.";
-  }
-  if (els.audioBadgeMini) {
-    els.audioBadgeMini.textContent = hasCustom ? "MP3/WAV Aktif" : "Chime Bawaan";
-    els.audioBadgeMini.classList.toggle("is-custom", hasCustom);
-  }
-  if (els.deleteAlertAudioBtn) {
-    els.deleteAlertAudioBtn.hidden = !hasCustom;
-  }
-}
-
-async function initAlertAudio() {
-  try {
-    const response = await fetch("/api/admin/alert-audio/meta", { cache: "no-store" });
-    if (!response.ok) return;
-    const meta = await response.json();
-    renderAlertAudioMeta(meta);
-  } catch {
-    // Keep default state
-  }
-}
-
-async function uploadAlertAudio(file) {
-  if (!file) return;
-  const form = new FormData();
-  form.append("file", file, file.name);
-  els.uploadAlertAudioBtn.disabled = true;
-  els.uploadAlertAudioBtn.textContent = "Mengunggah…";
-  clearError();
-  try {
-    const response = await fetch("/api/admin/alert-audio", {
-      method: "POST",
-      body: form,
-    });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      throw new Error(payload.detail || "Gagal mengunggah file audio.");
-    }
-    renderAlertAudioMeta(payload);
-    els.hint.textContent = `Audio peringatan "${payload.filename}" tersimpan! Klik Tes Suara untuk mencoba.`;
-  } catch (error) {
-    showError(error.message || "Gagal mengunggah file audio.");
-  } finally {
-    els.uploadAlertAudioBtn.disabled = false;
-    els.uploadAlertAudioBtn.textContent = "Unggah MP3/WAV";
-  }
-}
-
-async function deleteAlertAudio() {
-  els.deleteAlertAudioBtn.disabled = true;
-  try {
-    const response = await fetch("/api/admin/alert-audio", { method: "DELETE" });
-    const payload = await response.json().catch(() => ({ has_custom_audio: false }));
-    renderAlertAudioMeta(payload);
-  } catch {
-    showError("Gagal menghapus file audio.");
-  } finally {
-    els.deleteAlertAudioBtn.disabled = false;
-  }
-}
-
 /* ------------------------------------------------------------------ */
 /* Person Detection Overlay & Lab Guard State Machine                  */
 /* ------------------------------------------------------------------ */
 
-function clearPersonOverlay() {
-  state.guard.lastBoxes = [];
-  const canvas = els.esp32OverlayCanvas;
+const DETECTION_STYLES = {
+  person: { stroke: "#f59e0b", fill: "rgba(245, 158, 11, 0.92)", text: "#111827", fallback: "Orang" },
+  shoe: { stroke: "#38bdf8", fill: "rgba(56, 189, 248, 0.92)", text: "#082f49", fallback: "Sepatu" },
+};
+
+function clearOverlayCanvas(canvas) {
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
   canvas.hidden = true;
 }
 
-function drawPersonOverlay(boxes) {
-  state.guard.lastBoxes = boxes || [];
-  const canvas = els.esp32OverlayCanvas;
-  const img = els.esp32Preview;
-  if (!canvas || !img || img.hidden) return;
+function clearPersonOverlay() {
+  state.guard.lastBoxes = [];
+  clearOverlayCanvas(els.esp32OverlayCanvas);
+}
 
-  if (!boxes || !boxes.length) {
-    clearPersonOverlay();
+function clearCameraOverlay() {
+  clearOverlayCanvas(els.cameraOverlayCanvas);
+}
+
+function drawDetectionBoxes(canvas, media, boxes, fit = "contain") {
+  if (!canvas || !media) return;
+
+  const mediaWidth = media.naturalWidth || media.videoWidth || 0;
+  const mediaHeight = media.naturalHeight || media.videoHeight || 0;
+  const stage = media.parentElement;
+
+  if (!boxes || !boxes.length || !mediaWidth || !mediaHeight || !stage) {
+    clearOverlayCanvas(canvas);
     return;
   }
 
-  const stageRect = img.parentElement.getBoundingClientRect();
+  const stageRect = stage.getBoundingClientRect();
+  if (!stageRect.width || !stageRect.height) {
+    clearOverlayCanvas(canvas);
+    return;
+  }
+
   canvas.width = Math.max(1, Math.round(stageRect.width));
   canvas.height = Math.max(1, Math.round(stageRect.height));
   canvas.hidden = false;
 
   const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  // Compute rendered image box inside object-fit: contain stage
-  const natW = img.naturalWidth || canvas.width;
-  const natH = img.naturalHeight || canvas.height;
-  const scale = Math.min(canvas.width / natW, canvas.height / natH);
-  const drawW = natW * scale;
-  const drawH = natH * scale;
+  // Map normalized boxes onto the rendered media area for object-fit: contain/cover.
+  const scale =
+    fit === "cover"
+      ? Math.max(canvas.width / mediaWidth, canvas.height / mediaHeight)
+      : Math.min(canvas.width / mediaWidth, canvas.height / mediaHeight);
+  const drawW = mediaWidth * scale;
+  const drawH = mediaHeight * scale;
   const offsetX = (canvas.width - drawW) / 2;
   const offsetY = (canvas.height - drawH) / 2;
 
   ctx.lineWidth = 2.5;
   ctx.font = "700 12px system-ui, sans-serif";
+  ctx.textBaseline = "alphabetic";
 
   boxes.forEach((box) => {
+    if (!box || box.x2 <= box.x1 || box.y2 <= box.y1) return;
+
+    const kind = box.class === "shoe" || String(box.label || "").includes("Sepatu") ? "shoe" : "person";
+    const style = DETECTION_STYLES[kind] || DETECTION_STYLES.person;
+
     const x = offsetX + box.x1 * drawW;
     const y = offsetY + box.y1 * drawH;
     const w = Math.max(8, (box.x2 - box.x1) * drawW);
     const h = Math.max(8, (box.y2 - box.y1) * drawH);
 
-    ctx.strokeStyle = "#f59e0b";
+    ctx.strokeStyle = style.stroke;
     ctx.strokeRect(x, y, w, h);
 
-    const label = `Orang ${box.conf}%`;
+    const conf = Number.isFinite(Number(box.conf)) ? Math.round(Number(box.conf)) : null;
+    const label = `${box.label || style.fallback}${conf === null ? "" : ` ${conf}%`}`;
     const textW = ctx.measureText(label).width + 12;
-    const tagY = Math.max(0, y - 22);
-    ctx.fillStyle = "rgba(245, 158, 11, 0.92)";
-    ctx.fillRect(x, tagY, textW, 20);
-    ctx.fillStyle = "#111827";
-    ctx.fillText(label, x + 6, tagY + 14);
+    const tagH = 20;
+    const tagX = Math.min(Math.max(2, x), Math.max(2, canvas.width - textW - 2));
+    const tagY = y - tagH - 2 < 0 ? y + 2 : y - tagH - 2;
+
+    ctx.fillStyle = style.fill;
+    ctx.fillRect(tagX, tagY, textW, tagH);
+    ctx.fillStyle = style.text;
+    ctx.fillText(label, tagX + 6, tagY + 14);
   });
+}
+
+function drawPersonOverlay(boxes) {
+  state.guard.lastBoxes = boxes || [];
+  drawDetectionBoxes(els.esp32OverlayCanvas, els.esp32Preview, boxes, "contain");
+}
+
+function drawCameraOverlay(boxes) {
+  drawDetectionBoxes(els.cameraOverlayCanvas, els.cameraVideo, boxes, "cover");
 }
 
 function setGuardPhaseUI(phase, text, detail) {
@@ -1192,6 +1608,9 @@ async function analyzeFromEsp32(triggerMode = "manual") {
     }
 
     state.esp32.lastCaptureId = payload.capture_id;
+    els.esp32Preview.onload = () => {
+      drawPersonOverlay(payload.detection?.boxes || []);
+    };
     els.esp32Preview.src = payload.image_url;
     els.esp32Preview.hidden = false;
     els.esp32Empty.hidden = true;
@@ -1302,7 +1721,7 @@ async function runGuardTick() {
     els.esp32Preview.hidden = false;
     els.esp32Empty.hidden = true;
     els.esp32CaptureMeta.hidden = false;
-    els.esp32CaptureMeta.textContent = `Pantau #${tick.frame_id} · ${formatShortTime(tick.timestamp)} · Orang: ${tick.person_count} (${tick.detect_latency_ms} ms)`;
+    els.esp32CaptureMeta.textContent = `Pantau #${tick.frame_id} · ${formatShortTime(tick.timestamp)} · Orang: ${tick.person_count} · Sepatu: ${tick.shoe_count ?? 0} (${tick.detect_latency_ms} ms)`;
 
     const hasPerson = Boolean(tick.person_detected);
 
@@ -1311,8 +1730,8 @@ async function runGuardTick() {
         state.guard.absentSince = 0;
         setGuardPhaseUI(
           "person_detected",
-          `Orang terdeteksi (${tick.person_count} orang) — menunggu selesai melepas sepatu & masuk lab…`,
-          `Deteksi YOLOv8n ${tick.max_confidence}% · Belum memotret agar rak tidak terhalang.`
+          `Orang terdeteksi (${tick.person_count} orang · ${tick.shoe_count ?? 0} sepatu) — menunggu selesai melepas sepatu & masuk lab…`,
+          `Deteksi Pure YOLO ${tick.max_confidence}% · Belum memotret agar rak tidak terhalang.`
         );
       } else {
         const pollSec = (pollMs / 1000).toFixed(1).replace(".0", "");
@@ -1330,8 +1749,8 @@ async function runGuardTick() {
       if (hasPerson) {
         setGuardPhaseUI(
           "person_detected",
-          `Orang masih di depan rak (${tick.person_count} orang) — menunggu masuk ke dalam lab…`,
-          `Deteksi YOLOv8n ${tick.max_confidence}% · Klasifikasi dimulai setelah area kosong.`
+          `Orang masih di depan rak (${tick.person_count} orang · ${tick.shoe_count ?? 0} sepatu) — menunggu masuk ke dalam lab…`,
+          `Deteksi Pure YOLO ${tick.max_confidence}% · Klasifikasi dimulai setelah area kosong.`
         );
         scheduleNextGuardTick(pollMs);
       } else {
@@ -1351,7 +1770,7 @@ async function runGuardTick() {
         state.guard.absentSince = 0;
         setGuardPhaseUI(
           "person_detected",
-          `Orang muncul kembali (${tick.person_count} orang) — menunggu lagi sampai masuk lab…`,
+          `Orang muncul kembali (${tick.person_count} orang · ${tick.shoe_count ?? 0} sepatu) — menunggu lagi sampai masuk lab…`,
           "Timer capture direset otomatis agar foto rak tetap bersih."
         );
         scheduleNextGuardTick(pollMs);
@@ -1392,15 +1811,66 @@ async function runGuardTick() {
     showError(error.message || "Gagal mengambil frame pantau dari ESP32.");
 
     if (state.guard.consecutiveErrors >= 3) {
-      stopGuardMode("Mode Jaga Lab dihentikan otomatis setelah 3x gagal terhubung ke ESP32.");
+      stopGuardMode("Koneksi ESP32 terganggu — mencoba menghubungkan kembali otomatis…");
+      scheduleAutoStartGuard(3000);
     } else {
       scheduleNextGuardTick(Math.max(pollMs, 2500));
     }
   }
 }
 
+function scheduleAutoStartGuard(delayMs = 600) {
+  if (state.guard.autoTimer) {
+    window.clearTimeout(state.guard.autoTimer);
+    state.guard.autoTimer = null;
+  }
+  if (state.guard.running || els.esp32Pane.hidden) return;
+  state.guard.autoTimer = window.setTimeout(() => {
+    state.guard.autoTimer = null;
+    autoStartEsp32Guard();
+  }, Math.max(0, delayMs));
+}
+
+async function autoStartEsp32Guard() {
+  if (state.guard.running || els.esp32Pane.hidden) return;
+
+  if (!state.esp32.connected) {
+    setGuardPhaseUI(
+      "off",
+      "Mode Jaga Lab aktif otomatis — mencari koneksi ESP32-CAM…",
+      "Pastikan PC Admin terhubung ke hotspot ShoeSense-CAM (192.168.4.1) atau Wi-Fi lab yang sama."
+    );
+    try {
+      const url = getEsp32Url();
+      const response = await fetch(`/api/esp32/camera/status?url=${encodeURIComponent(url)}`, {
+        cache: "no-store",
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.detail || "ESP32 tidak merespons.");
+      }
+      const parts = [data.device_id || "ESP32-S3 CAM", data.ip || url];
+      if (data.wifi_connected && data.rssi) parts.push(`${data.rssi} dBm`);
+      setEsp32ConnectionUI(true, parts.join(" · "));
+    } catch {
+      setEsp32ConnectionUI(false, "Mode Jaga Lab otomatis — menunggu ESP32-CAM terhubung");
+      setGuardPhaseUI(
+        "off",
+        "Mode Jaga Lab otomatis aktif — menunggu ESP32-CAM terhubung…",
+        "Konek PC ke hotspot ShoeSense-CAM atau klik Cari Otomatis; Mode Jaga Lab langsung berjalan otomatis."
+      );
+      scheduleAutoStartGuard(3000);
+      return;
+    }
+  }
+
+  if (state.guard.running || els.esp32Pane.hidden) return;
+  startGuardMode();
+}
+
 function startGuardMode() {
   if (state.guard.running) return;
+  if (state.camera.guardRunning) stopCameraGuardMode();
   ensureAudioContext();
   requestDesktopNotifPermission();
   clearError();
@@ -1408,11 +1878,6 @@ function startGuardMode() {
   state.guard.running = true;
   state.guard.consecutiveErrors = 0;
   state.guard.absentSince = 0;
-
-  if (els.esp32GuardToggleBtn) {
-    els.esp32GuardToggleBtn.textContent = "Hentikan Mode Jaga";
-    els.esp32GuardToggleBtn.classList.add("is-active");
-  }
 
   const pollSec = (Number(els.guardPollSelect?.value || 2000) / 1000).toFixed(1).replace(".0", "");
   setGuardPhaseUI(
@@ -1425,6 +1890,10 @@ function startGuardMode() {
 
 function stopGuardMode(reasonText) {
   state.guard.running = false;
+  if (state.guard.autoTimer) {
+    window.clearTimeout(state.guard.autoTimer);
+    state.guard.autoTimer = null;
+  }
   if (state.guard.timer) {
     window.clearTimeout(state.guard.timer);
     state.guard.timer = null;
@@ -1435,15 +1904,10 @@ function stopGuardMode(reasonText) {
   }
   clearPersonOverlay();
 
-  if (els.esp32GuardToggleBtn) {
-    els.esp32GuardToggleBtn.textContent = "Mulai Mode Jaga Lab";
-    els.esp32GuardToggleBtn.classList.remove("is-active");
-  }
-
   setGuardPhaseUI(
     "off",
-    reasonText || "Mode Jaga Lab nonaktif — klik Mulai Mode Jaga Lab untuk deteksi otomatis saat ada orang masuk.",
-    "Tahap 1: Deteksi orang (YOLOv8n di PC Server, aman untuk suhu ESP32) · Tahap 2: Klasifikasi sepatu setelah orang masuk lab"
+    reasonText || "Mode Jaga Lab dijeda saat berpindah tab.",
+    "Mode Jaga Lab berjalan otomatis saat tab ESP32-CAM dibuka dan kamera terhubung."
   );
 }
 
@@ -1465,28 +1929,9 @@ els.esp32AnalyzeBtn.addEventListener("click", () => {
   analyzeFromEsp32("manual");
 });
 
-if (els.esp32GuardToggleBtn) {
-  els.esp32GuardToggleBtn.addEventListener("click", () => {
-    if (state.guard.running) {
-      stopGuardMode();
-    } else {
-      startGuardMode();
-    }
-  });
-}
-
 if (els.adminAlertDismissBtn) {
   els.adminAlertDismissBtn.addEventListener("click", () => {
     els.adminAlertBanner.hidden = true;
-  });
-}
-
-if (els.uploadAlertAudioBtn && els.alertAudioInput) {
-  els.uploadAlertAudioBtn.addEventListener("click", () => els.alertAudioInput.click());
-  els.alertAudioInput.addEventListener("change", () => {
-    const file = els.alertAudioInput.files && els.alertAudioInput.files[0];
-    if (file) uploadAlertAudio(file);
-    els.alertAudioInput.value = "";
   });
 }
 
@@ -1495,10 +1940,6 @@ if (els.testAlertAudioBtn) {
     requestDesktopNotifPermission();
     playAlertSound();
   });
-}
-
-if (els.deleteAlertAudioBtn) {
-  els.deleteAlertAudioBtn.addEventListener("click", deleteAlertAudio);
 }
 
 if (els.desktopNotifToggle) {
@@ -1567,7 +2008,5 @@ async function initModelSelector() {
 /* ------------------------------------------------------------------ */
 
 initModelSelector();
-initAlertAudio();
 loadEsp32History();
 loadSamples();
-loadEsp32History();

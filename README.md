@@ -217,9 +217,18 @@ Adaptasi perangkat keras menggunakan **ESP32-CAM / ESP32-S3 CAM** tersedia di fo
 - Panduan lengkap setup & pemakaian multi-kelompok di kelas: [`esp32/README.md`](esp32/README.md)
 
 ### Mode Jaga Lab (Two-Stage CV + Notifikasi Suara PC Admin)
-Buka tab **ESP32-CAM** di Web UI ShoeSense, klik **Cari Otomatis**, lalu aktifkan **Mulai Mode Jaga Lab**:
-1. **Tahap 1 — Deteksi Orang (`webapp/models/yolov8n.pt` di PC Server):** Mengecek kehadiran orang secara ringan tiap 2 detik (aman untuk suhu ESP32, tanpa video streaming dan 100% offline). Saat orang terdeteksi di depan rak, sistem **menunggu sampai orang selesai masuk lab** terlebih dahulu.
+Mode Jaga Lab tersedia di **dua sumber kamera** dengan alur yang sama, plus kotak deteksi **Pure YOLO** untuk orang dan sepatu:
+
+- **Tab Kamera (webcam laptop/HP):** klik **Jepret & Analisis Webcam** untuk capture manual, atau **Mulai Mode Jaga Webcam**.
+- **Tab ESP32-CAM:** klik **Cari Otomatis**, lalu **Mulai Mode Jaga Lab** (firmware ESP32 tidak perlu di-flash ulang).
+
+1. **Tahap 1 — Deteksi Orang + Sepatu (`webapp/models/yolov8n.pt` + `shoe_yolov8n.pt` di PC Server):** Pure YOLO memeriksa frame secara ringan (tiap 1 detik di webcam, tiap 2 detik di ESP32; tanpa video streaming dan 100% offline). Kotak **oranye = orang**, **biru = sepatu**. Saat orang terdeteksi di depan rak, sistem **menunggu sampai orang selesai masuk lab** terlebih dahulu.
 2. **Tahap 2 — Klasifikasi Sepatu (`Pure YOLO v2` / `Model 2.1`):** Setelah area rak kosong & stabil (default 3 detik), sistem mengambil 1 foto bersih dan mengklasifikasikan apakah susunan sepatu **Rapi** atau **Berantakan**.
-3. **Notifikasi PC Admin:** Jika terdeteksi **Berantakan**, PC Admin otomatis memutar **file audio rekaman sendiri (`.mp3`/`.wav`)** (atau chime bawaan) serta memunculkan **Desktop Notification** dan menyalakan LED ESP32.
-4. **Statistik & Laporan Ketertiban Lab:** Menampilkan total kunjungan hari ini, skor kerapian (%), riwayat persisten, dan tombol **Export CSV**.
+3. **Notifikasi PC Admin:** Jika terdeteksi **Berantakan**, PC Admin otomatis memutar **file audio rekaman sendiri (`.mp3`/`.wav`)** (atau `alrm.mp3` bawaan) serta memunculkan **Desktop Notification** dan menyalakan LED ESP32.
+4. **Statistik & Laporan Ketertiban Lab:** Panel Jaga Lab bersama menampilkan total kunjungan hari ini, skor kerapian (%), riwayat persisten (bertanda **Webcam**/ESP32 + jumlah orang/sepatu), dan tombol **Export CSV**.
+
+### Kredit Detektor Bounding Box
+- `webapp/models/yolov8n.pt` — YOLOv8n COCO (kelas `person`) untuk kotak **orang**.
+- `webapp/models/shoe_yolov8n.pt` — detektor khusus sepatu (kelas `shoes`), berasal dari proyek [jmaloney95/Shoe-ObjectDetection-and-ImageClassification](https://github.com/jmaloney95/Shoe-ObjectDetection-and-ImageClassification) (`model.pt`, lisensi MIT). Dijalankan pada frame penuh + crop tiap orang agar sepatu yang dipakai/dipegang tetap terdeteksi.
+
 
