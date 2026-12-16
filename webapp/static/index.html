@@ -244,7 +244,10 @@
                 <span id="esp32DeviceMeta" class="esp32-meta-text">Klik Cari Otomatis atau Cek untuk menghubungkan</span>
               </div>
               <div class="esp32-actions">
-                <label class="esp32-auto-toggle" title="Otomatis jepret dan analisis setiap 5 detik">
+                <button id="esp32LiveBtn" class="esp32-secondary-btn" type="button" title="Mulai atau jeda pratinjau live stream ESP32">
+                  Live
+                </button>
+                <label class="esp32-auto-toggle" title="Otomatis analisis real-time (jeda 1,5 detik setelah tiap prediksi)">
                   <input id="esp32AutoToggle" type="checkbox" />
                   <span>Otomatis</span>
                 </label>
@@ -255,6 +258,7 @@
             </div>
 
             <div class="esp32-stage">
+              <span id="esp32LivePill" class="esp32-live-pill" hidden><i aria-hidden="true"></i> LIVE</span>
               <img id="esp32Preview" class="esp32-preview" alt="Tangkapan terakhir dari ESP32-S3 CAM" hidden />
               <div id="esp32Empty" class="esp32-empty">
                 <span class="esp32-empty-icon" aria-hidden="true">

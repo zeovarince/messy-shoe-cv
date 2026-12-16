@@ -60,8 +60,9 @@ webapp/
 | `POST` | `/api/predict` | Unggah gambar (`multipart/form-data`, field `file`) |
 | `GET` | `/api/esp32/discover` | Cari ESP32-S3 CAM otomatis (UDP broadcast, AP `192.168.4.1`, mDNS) |
 | `GET` | `/api/esp32/camera/status` | Cek status & telemetri kamera ESP32 (`?url=http://...`) |
+| `GET` | `/api/esp32/camera/stream` | Proxy MJPEG live stream real-time dari ESP32 (`?url=http://...`) |
 | `GET` | `/api/esp32/camera/snapshot` | Ambil pratinjau JPEG langsung dari ESP32 (`?url=http://...`) |
-| `POST` | `/api/esp32/camera/analyze` | Tarik foto dari ESP32, jalankan Model 2.0, & perbarui LED ESP32 |
+| `POST` | `/api/esp32/camera/analyze` | Analisis frame terbaru dari ESP32 (0 ms dari live stream cache / `/capture`) & update LED non-blocking |
 | `POST` | `/api/esp32/predict` | Terima raw `image/jpeg` (atau multipart) untuk mode Push opsional |
 | `GET` | `/api/esp32/latest` | Status perangkat, prediksi terakhir, dan riwayat ESP32 |
 | `GET` | `/api/esp32/latest/image` | Serve foto JPEG terakhir dari ESP32 |
