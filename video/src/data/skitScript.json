@@ -1,0 +1,169 @@
+{
+  "title": "Skit — Satu Rak, Satu Pelajaran",
+  "fps": 30,
+  "targetTotalSec": 64,
+  "beats": [
+    {
+      "id": 1,
+      "key": "establishing",
+      "name": "Establishing — Lab Sister",
+      "plannedDurationSec": 4.5,
+      "leadInSec": 0,
+      "tailSec": 0
+    },
+    {
+      "id": 2,
+      "key": "hendrikEnter",
+      "name": "Hendrik masuk & menendang sepatu",
+      "plannedDurationSec": 6.5,
+      "leadInSec": 4.8,
+      "tailSec": 0.4
+    },
+    {
+      "id": 3,
+      "key": "pakMulEnter",
+      "name": "Pak Mul melihat rak & chat dosen lain",
+      "plannedDurationSec": 8,
+      "leadInSec": 0.8,
+      "tailSec": 0.15
+    },
+    {
+      "id": 4,
+      "key": "teguran",
+      "name": "Teguran & nasihat",
+      "plannedDurationSec": 10,
+      "leadInSec": 0.8,
+      "tailSec": 0.15
+    },
+    {
+      "id": 5,
+      "key": "hukuman",
+      "name": "Hukuman / tantangan",
+      "plannedDurationSec": 10,
+      "leadInSec": 0.5,
+      "tailSec": 0.2
+    },
+    {
+      "id": 6,
+      "key": "transisi",
+      "name": "Transisi ke Raffi",
+      "plannedDurationSec": 3.5,
+      "leadInSec": 0.25,
+      "tailSec": 0.1
+    }
+  ],
+  "lines": [
+    {
+      "id": "hendrik_b2_l1",
+      "speaker": "hendrik",
+      "beat": 2,
+      "gapAfterSec": 0.3,
+      "expression": "casual",
+      "text": "Telat lima menit doang... aman."
+    },
+    {
+      "id": "dosenlain_b3_l1",
+      "speaker": "dosenlain",
+      "beat": 3,
+      "gapAfterSec": 0.15,
+      "expression": "annoyed",
+      "text": "Mul, sepatu di Lab Sister berantakan lagi. Tolong ditertibkan."
+    },
+    {
+      "id": "pakmul_b3_l1",
+      "speaker": "pakmul",
+      "beat": 3,
+      "gapAfterSec": 0.15,
+      "expression": "tired",
+      "text": "Iya, Bu. Saya tangani."
+    },
+    {
+      "id": "pakmul_b4_l1",
+      "speaker": "pakmul",
+      "beat": 4,
+      "gapAfterSec": 0.2,
+      "expression": "firm",
+      "text": "Hendrik. Sepatu itu ditaruh di rak, bukan dilempar."
+    },
+    {
+      "id": "hendrik_b4_l1",
+      "speaker": "hendrik",
+      "beat": 4,
+      "gapAfterSec": 0.2,
+      "expression": "embarrassed",
+      "text": "Maaf, Pak. Saya buru-buru."
+    },
+    {
+      "id": "pakmul_b4_l2",
+      "speaker": "pakmul",
+      "beat": 4,
+      "gapAfterSec": 0.2,
+      "expression": "firm",
+      "text": "Buru-buru bukan alasan. Satu rak berantakan, semua kena imbas."
+    },
+    {
+      "id": "pakmul_b4_l3",
+      "speaker": "pakmul",
+      "beat": 4,
+      "gapAfterSec": 0.2,
+      "expression": "thinking",
+      "text": "Duduk dulu. Dosen lain sering menegur saya."
+    },
+    {
+      "id": "pakmul_b5_l1",
+      "speaker": "pakmul",
+      "beat": 5,
+      "gapAfterSec": 0.2,
+      "expression": "inspired",
+      "text": "Kamu anak PSD, kan? Hukumannya bukan push-up, kamu yang bikin sistemnya."
+    },
+    {
+      "id": "hendrik_b5_l1",
+      "speaker": "hendrik",
+      "beat": 5,
+      "gapAfterSec": 0.2,
+      "expression": "shocked",
+      "text": "Sistem apa, Pak?"
+    },
+    {
+      "id": "pakmul_b5_l2",
+      "speaker": "pakmul",
+      "beat": 5,
+      "gapAfterSec": 0.2,
+      "expression": "firm",
+      "text": "Sistem yang bisa lihat rak ini, tahu kapan berantakan. Kamera, AI, notifikasi, terserah kamu."
+    },
+    {
+      "id": "hendrik_b5_l2",
+      "speaker": "hendrik",
+      "beat": 5,
+      "gapAfterSec": 0.2,
+      "expression": "determined",
+      "text": "Oke, Pak. Saya coba."
+    },
+    {
+      "id": "pakmul_b5_l3",
+      "speaker": "pakmul",
+      "beat": 5,
+      "gapAfterSec": 0.25,
+      "expression": "warm",
+      "text": "Bukan coba. Selesaikan. Mulai dari data."
+    },
+    {
+      "id": "hendrik_b5_l3",
+      "speaker": "hendrik",
+      "beat": 5,
+      "gapAfterSec": 0.15,
+      "expression": "determined",
+      "text": "Mulai dari data..."
+    },
+    {
+      "id": "raffi_b6_l1",
+      "speaker": "raffi",
+      "beat": 6,
+      "gapAfterSec": 0.15,
+      "expression": "warm",
+      "text": "Dan dari satu rak yang berantakan, dimulailah proyek ini."
+    }
+  ]
+}

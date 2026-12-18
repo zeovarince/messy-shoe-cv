@@ -1,6 +1,6 @@
 # 01 — Planning Produksi
 
-> **REVISI (skit ditambahkan):** setelah title card kini ada **skit animasi 60 detik** (`S01B_Skit`) yang menceritakan Hendrik, Pak Mul, dan asal-usul proyek. Lihat `06`–`10`. **Timeline resmi mengikuti `09-timeline-dan-integrasi-skit.md`** (target 5:11; opsi 4:55 tersedia), bukan tabel struktur di bawah.
+> **REVISI (skit ditambahkan):** setelah title card kini ada **skit animasi full AI 63,36 detik** (`S01B_Skit`) yang menceritakan Hendrik, Pak Mul, dan asal-usul proyek. Lihat `06`–`11`. **Timeline resmi mengikuti `09-timeline-dan-integrasi-skit.md`** (target **5:14**, 9.431 frame; opsi 4:55 tersedia), bukan tabel struktur lama di bagian 4.
 
 ## 1. Tujuan Video
 
@@ -75,7 +75,9 @@ Pertanyaanmu: *mending selang-seling suara atau full kita (on-camera terus)?*
 
 ---
 
-## 4. Struktur Babak (Total 4:50 = 290 detik = 8.700 frame @30fps)
+## 4. Struktur Babak — rencana lama sebelum skit (4:50 = 290 detik = 8.700 frame @30fps)
+
+> **Tabel ini hanya referensi historis.** Struktur resmi ada di `09` (5:14): ada `S01B_Skit` 63,36 dtk setelah `S01_Title`, S02/S03 dipangkas (18s/20s), durasi lain disesuaikan, total 9.431 frame.
 
 | # | Scene ID | Timecode | Durasi | Frame | Suara | Mode visual | Isi |
 |---|---|---|---|---|---|---|---|

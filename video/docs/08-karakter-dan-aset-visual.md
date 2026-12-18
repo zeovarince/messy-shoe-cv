@@ -241,18 +241,22 @@ hendrik_parts.svg
 6. **Rig** sesuai `rig.json` & pivot di atas; buat mouth shapes + blink manual dari wajah dasar agar konsisten.
 7. **Latar Lab Sister & properti** digenerate terpisah dengan komposisi 16:9; simpan prompt + seed di `video/docs/prompts/`.
 
-> **Catatan realitas:** image AI belum bisa langsung menghasilkan rig siap-animasi. Pemisahan layer & perapian tetap semi-manual. Untuk skit 60 detik ini, itu sepadan dengan kontrol yang didapat. Detail lengkap + prompt ada di `11-pipeline-full-ai-tts-karakter.md`.
+> **Catatan realitas:** image AI belum bisa langsung menghasilkan rig siap-animasi. Pemisahan layer & perapian tetap semi-manual. Untuk skit 63,36 detik ini, itu sepadan dengan kontrol yang didapat. Detail lengkap + prompt ada di `11-pipeline-full-ai-tts-karakter.md` (status: aset image AI belum tergenerate—kredensial; prompt siap di bagian 7).
 
 ---
 
 ## 6. Arahan Suara — FULL AI (TTS)
 
+Profil Edge yang dipakai generate aktual (14 baris, 48,84 dtk suara efektif → timeline skit 63,36 dtk):
+
 | Karakter | Sumber suara AI | Arahan |
 |---|---|---|
-| Hendrik | TTS AI pria muda (mis. Edge/Azure `id-ID-ArdiNeural`, rate +6%) | Natural, seperti bicara ke teman; agak cepat di awal; menyesal saat ditegur; tegas di akhir |
-| Pak Mul | TTS AI pria dewasa **berbeda** (ElevenLabs/Google voice pria) | Rendah, tenang, tempo lambat (−10%); tegas tanpa membentak; hangat di akhir |
-| Dosen lain | TTS AI wanita (mis. `id-ID-GadisNeural`) | Cepat, praktis, sedikit kesal tapi sopan |
-| Raffi transisi | Disarankan tetap suara Raffi asli; atau TTS AI jika full AI total | Hangat, seperti membuka cerita |
+| Hendrik | TTS AI pria muda (Edge `id-ID-ArdiNeural`, `rate +10%`, pitch `+2Hz`; final bisa voice muda ElevenLabs) | Natural, seperti bicara ke teman; agak cepat di awal; menyesal saat ditegur; tegas di akhir |
+| Pak Mul | Prototipe Edge `id-ID-ArdiNeural` dengan `rate +10%`, pitch `−5Hz`; final ganti TTS pria dewasa **berbeda** (ElevenLabs/Google voice pria) | Rendah, tenang, tempo terkendali; tegas tanpa membentak; hangat di akhir |
+| Dosen lain | TTS AI wanita (Edge `id-ID-GadisNeural`, `rate +12%`) | Cepat, praktis, sedikit kesal tapi sopan |
+| Raffi transisi | Disarankan tetap suara Raffi asli; atau TTS AI (`id-ID-ArdiNeural`, `rate +4%`, pitch `−1Hz`) jika full AI total | Hangat, seperti membuka cerita |
+
+> **Catatan prototipe:** Hendrik & Pak Mul masih memakai voice Edge yang sama (`id-ID-ArdiNeural`) karena keterbatasan pilihan suara Indonesia di Edge; pembeda utamanya pitch (`+2Hz` vs `−5Hz`). Untuk produksi final wajib ganti Pak Mul ke voice pria dewasa yang berbeda (lihat `11`).
 
 **Tips TTS (bukan rekaman):**
 - Generate **per kalimat**; simpan `audio/skit/skit_<karakter>_<beat>_<line>.mp3`.

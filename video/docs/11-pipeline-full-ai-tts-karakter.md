@@ -15,16 +15,16 @@
 
 ```text
 Naskah (06)
-   │
-   ├─► Generate karakter & latar (image AI)  ─►  Bersihkan/vektorkan  ─►  Rig layer
-   │
-   ├─► Generate dialog per kalimat (TTS AI)  ─►  Cek durasi (ffprobe)  ─►  skitAudioManifest.json
-   │
-   └─► Animatic (storyboard 07 + audio TTS)  ─►  Animasi Remotion (10)
-                                                   │
-                                                   ├─ Lip sync (amplitudo audio)
-                                                   ├─ Kamera, ekspresi, SFX
-                                                   └─ Render final MP4
+  │
+  ├─► Generate karakter & latar (image AI)  ─►  Bersihkan/vektorkan  ─►  Rig layer
+  │
+  ├─► Generate dialog per kalimat (TTS AI)  ─►  Ukur durasi & jendela suara  ─►  skitAudioManifest.json
+  │
+  └─► Animatic (storyboard 07 + audio TTS)  ─►  Animasi Remotion (10)
+                                                  │
+                                                  ├─ Lip sync (amplitudo audio)
+                                                  ├─ Kamera, ekspresi, SFX
+                                                  └─ Render final MP4
 ```
 
 **Prinsip:** generate **per kalimat**, bukan satu file panjang. Ini memudahkan revisi, sinkronisasi, dan penggantian voice tanpa mengacaukan timeline.
@@ -51,35 +51,38 @@ Naskah (06)
 
 ## 3. Profil Suara Karakter
 
-Simpan konfigurasi ini di `video/src/data/voiceProfiles.ts` (jangan hardcode di banyak tempat):
+Simpan konfigurasi ini di `video/src/data/voiceProfiles.json` + `voiceProfiles.ts` (dibaca juga oleh `scripts/tts/generate_tts.py`; jangan hardcode di banyak tempat). Profil Edge di bawah adalah setelan yang dipakai untuk generate aktual:
 
 ```ts
 export const VOICE_PROFILES = {
   hendrik: {
     provider: 'edge',
     voice: 'id-ID-ArdiNeural',
-    rate: '+6%',
+    rate: '+10%',
     pitch: '+2Hz',
     style: 'Santai, agak cepat, seperti mahasiswa bicara ke teman.',
   },
   pakMul: {
-    provider: 'elevenlabs', // atau google/azure voice pria lain
+    // Prototipe Edge (dipakai saat ini): id-ID-ArdiNeural, rate +10%, pitch -5Hz.
+    // Final: ganti ke voice pria dewasa berbeda, mis. ElevenLabs:
+    provider: 'elevenlabs',
     voice: 'GANTI_DENGAN_VOICE_ID_PRIYA_DEWASA',
-    stability: 0.5,
-    similarity: 0.8,
-    style: 'Tenang, rendah, tempo lambat, tegas tapi hangat. Tidak membentak.',
+    stability: 0.65,
+    similarityBoost: 0.8,
+    style: 0.25,
+    styleNote: 'Tenang, rendah, tempo terkendali, tegas tapi hangat. Tidak membentak.',
   },
   dosenLain: {
     provider: 'edge',
     voice: 'id-ID-GadisNeural',
-    rate: '+4%',
+    rate: '+12%',
     pitch: '+0Hz',
     style: 'Cepat, praktis, sedikit kesal tapi sopan.',
   },
   raffiTransisi: {
     provider: 'edge',
     voice: 'id-ID-ArdiNeural',
-    rate: '-2%',
+    rate: '+4%',
     pitch: '-1Hz',
     style: 'Hangat, seperti membuka cerita.',
   },
@@ -94,11 +97,12 @@ export const VOICE_PROFILES = {
 |---|---|
 | "Telat lima menit doang... aman." | Santai, sedikit malas, volume rendah |
 | "Maaf, Pak. Saya buru-buru." | Menyesal, tempo cepat, volume turun |
-| "Sistem? Sistem apa, Pak?" | Kaget, nada naik |
+| "Sistem apa, Pak?" | Kaget, nada naik |
 | "Oke, Pak. Saya coba." | Ragu → mulai yakin |
 | "Mulai dari data..." | Pelan, penuh tekad |
 | "Hendrik. Sepatu itu ditaruh di rak, bukan dilempar." | Tenang, tegas, jeda setelah "Hendrik." |
-| "Bukan coba. Selesaikan." | Tegas, tempo lambat, penekanan di "Selesaikan" |
+| "Duduk dulu. Dosen lain sering menegur saya." | Lembut tapi mantap; bukan bentakan |
+| "Bukan coba. Selesaikan. Mulai dari data." | Tegas, tempo terkendali, penekanan di "Selesaikan" lalu melunak di "Mulai dari data" |
 
 Banyak TTS mendukung **SSML** (Azure/Google) atau **instruksi gaya** (OpenAI `gpt-4o-mini-tts`, ElevenLabs style). Gunakan jeda (`<break time="400ms"/>`) untuk memberi ruang drama.
 
@@ -135,14 +139,25 @@ Simpan mapping di `src/data/pronunciation.ts`; pipeline TTS memakai versi foneti
 ```powershell
 pip install edge-tts
 
-edge-tts --voice id-ID-ArdiNeural --rate=+6% --pitch=+2Hz `
+edge-tts --voice id-ID-ArdiNeural --rate=+10% --pitch=+2Hz `
   --text "Telat lima menit doang... aman." `
-  --write-media video/public/audio/skit_hendrik_b2_l1.mp3
+  --write-media video/public/audio/skit/skit_hendrik_b2_l1.mp3
 
-edge-tts --voice id-ID-GadisNeural --rate=+4% `
-  --text "Mul, sepatu di Lab Sister berantakan lagi." `
-  --write-media video/public/audio/skit_dosenlain_b3_l1.mp3
+edge-tts --voice id-ID-ArdiNeural --rate=+10% --pitch=-5Hz `
+  --text "Hendrik. Sepatu itu ditaruh di rak, bukan dilempar." `
+  --write-media video/public/audio/skit/skit_pakmul_b4_l1.mp3
+
+edge-tts --voice id-ID-GadisNeural --rate=+12% `
+  --text "Mul, sepatu di Lab Sister berantakan lagi. Tolong ditertibkan." `
+  --write-media video/public/audio/skit/skit_dosenlain_b3_l1.mp3
 ```
+
+**Cara yang dipakai (otomatis):**
+```powershell
+python video\scripts\tts\generate_tts.py --list
+python video\scripts\tts\generate_tts.py --provider edge --force
+```
+Script membaca `skitScript.json`, `voiceProfiles.json`, `pronunciation.json`; generate semua baris; mengukur durasi file + jendela suara; lalu menulis `skitAudioManifest.json`. Contoh per baris/speaker: `--only pakmul_b4_l2 --force`.
 
 ### ElevenLabs (final, akting)
 
@@ -196,17 +211,31 @@ video/public/audio/skit/
 └── skit_raffi_transisi_b6_l1.mp3
 ```
 
-Setelah generate, buat manifest durasi otomatis:
+Setelah generate, manifest durasi dibuat otomatis oleh `video/scripts/tts/generate_tts.py`:
 
 ```powershell
-# Contoh: ambil durasi semua file TTS
-Get-ChildItem video/public/audio/skit -Filter *.mp3 | ForEach-Object {
-  $d = ffprobe -v error -show_entries format=duration -of csv=p=0 $_.FullName
-  [pscustomobject]@{ file = $_.Name; seconds = [double]$d }
-} | ConvertTo-Json | Set-Content video/src/data/skitAudioManifest.json
+python video\scripts\tts\generate_tts.py --provider edge --force
 ```
 
-Lalu `skitTimings.ts` membaca manifest ini untuk menempatkan `<Audio>` dan menghitung durasi scene. Ini membuat penambahan/pengurangan kalimat tidak merusak sinkronisasi.
+Contoh entri `video/src/data/skitAudioManifest.json`:
+```json
+"pakmul_b4_l1": {
+  "file": "audio/skit/skit_pakmul_b4_l1.mp3",
+  "durationSec": 4.584,
+  "speechStartSec": 0.2,
+  "speechEndSec": 3.86,
+  "speechDurationSec": 3.66,
+  "speaker": "pakmul",
+  "beat": 4,
+  "text": "Hendrik. Sepatu itu ditaruh di rak, bukan dilempar."
+}
+```
+
+- `durationSec` = panjang file MP3 mentah (ffprobe, fallback mutagen).
+- `speechStartSec` / `speechEndSec` / `speechDurationSec` = jendela suara hasil analisis RMS (`soundfile` + `numpy`) untuk membuang hening awal/akhir dari timeline.
+- `skitTimings.ts` memakai `speechDurationSec` untuk durasi efektif dan `speechStartSec` untuk menghitung `audioFromFrame` (kapan file mulai diputar).
+
+Manifest ini membuat penambahan/pengurangan kalimat otomatis mengubah `SKIT_TIMELINE` tanpa edit manual.
 
 ---
 
@@ -276,22 +305,38 @@ no logo, no watermark, high resolution
 | **B. AI video (image-to-video)** | Generate klip per shot dengan Runway/Kling/Veo dari karakter referensi | Gerakan natural, cepat | Konsistensi karakter antar shot sulit; teks & lip sync terbatas; biaya |
 | **C. AI talking-head (HeyGen/D-ID)** | Foto karakter AI → video bicara | Cocok untuk close-up dialog | Kurang cocok untuk full-body skit; gestur terbatas |
 
-**Rekomendasi tetap A** untuk skit 60 detik ini. Bisa dipakai untuk 1–2 close-up emosional jika ingin variasi.
+**Rekomendasi tetap A** untuk skit ±63 detik ini. Bisa dipakai untuk 1–2 close-up emosional jika ingin variasi.
 
 ---
 
 ## 9. Sinkronisasi TTS → Animasi
 
 1. Generate TTS **per kalimat**.
-2. Ukur durasi (`ffprobe`) → isi `skitAudioManifest.json`.
-3. Di `skitTimings.ts`, hitung `from` tiap kalimat berurutan + jeda (`gap`) 0,3–0,8 detik.
+2. Ukur durasi + jendela suara (`speechStartSec`, `speechEndSec`, `speechDurationSec`) → isi `skitAudioManifest.json`.
+3. Di `skitTimings.ts`, hitung `fromSec` tiap kalimat berurutan (durasi efektif + `gapAfterSec` 0,15–0,35 dtk) dan `audioFromFrame = round((fromSec - speechStartSec) * fps)`.
 4. Animasi mengikuti audio:
-   - **Ekspresi** berubah di awal kalimat (mis. `embarrassed` saat "Maaf, Pak...").
-   - **Lip sync** dari amplitudo TTS (lihat `10`), dengan smoothing.
-   - **Gesture** (menunjuk, menepuk bahu) ditempatkan di jeda antar kalimat, bukan saat kata penting.
+  - **Audio** diputar di `<Sequence from={line.audioFromFrame}>`; ekspresi/gestur mengacu ke `line.fromFrame` (saat suara mulai terdengar).
+  - **Ekspresi** berubah di awal kalimat (mis. `embarrassed` saat "Maaf, Pak...").
+  - **Lip sync** dari amplitudo TTS (lihat `10`), dengan smoothing.
+  - **Gesture** (menunjuk, menepuk bahu) ditempatkan di jeda antar kalimat, bukan saat kata penting.
 5. Review: tonton 3–4 kali; perbaiki kalimat yang terlalu cepat/lambat dengan mengubah `rate` TTS, bukan memotong audio.
 
-**Tips:** TTS kadang membaca "..." sebagai jeda panjang. Gunakan `<break>` eksplisit atau hapus elipsis jika jeda terlalu lama.
+**Tips:** TTS kadang membaca "..." sebagai jeda panjang. Untuk baris yang terlalu panjang, ringkas teks atau ubah tanda baca di `skitScript.json`, lalu regenerate. File Edge punya hening ekor ±0,8–1,0 dtk; itu wajar dan sudah dikompensasi oleh `speechDurationSec`/`audioFromFrame`.
+
+---
+
+### Status Implementasi Saat Ini
+
+| Item | Status |
+|---|---|
+| Naskah final (`skitScript.json`) | **14 baris / 96 kata** (versi ringkas dari 126 kata/15 baris agar muat) |
+| Profil suara (`voiceProfiles.json`) | Edge: Hendrik `+10%`/`+2Hz`, Pak Mul `+10%`/`-5Hz`, dosen lain `+12%`, Raffi `+4%`/`-1Hz` |
+| Generate TTS Edge (`generate_tts.py`) | **14/14 file MP3** di `public/audio/skit/`; total suara efektif **48,84 dtk** (file mentah 61,22 dtk) |
+| Manifest (`skitAudioManifest.json`) | 14 entri, berisi `durationSec`, `speechStartSec`, `speechEndSec`, `speechDurationSec` |
+| Timeline (`skitTimings.ts`) | **63,36 dtk / 1.901 frame**; `overTarget: false`, tanpa warning |
+| Integrasi total | **5:14 (9.431 frame @30fps)**; semua scene setelah skit bergeser +101 frame (+3,37 dtk) |
+| Verifikasi TS | `npx -y -p typescript@5.6.3 tsc --noEmit -p video\tsconfig.json` lolos |
+| Aset image AI (`assets/concepts/`) | **Belum ada** — generate image AI gagal `Invalid credential`; folder masih kosong. Prompt siap di bagian 7; opsi fallback: gambar SVG/flat vector buatan kode/desainer |
 
 ---
 
@@ -325,7 +370,7 @@ no logo, no watermark, high resolution
 - [ ] Semua dialog skit punya file TTS (per kalimat), volume & tempo konsisten
 - [ ] Pelafalan istilah teknis sudah dicek
 - [ ] Voice ID tiap karakter konsisten; tidak ada suara tertukar
-- [ ] `skitAudioManifest.json` berisi durasi aktual
+- [ ] `skitAudioManifest.json` berisi durasi aktual + jendela suara (`speechDurationSec`)
 - [ ] Karakter AI punya tampilan konsisten di semua shot (referensi/seed)
 - [ ] Layer rig lengkap (kepala, mata, mulut, lengan, kaki, tubuh)
 - [ ] Teks/UI (papan nama, chat, mission card) dibuat di Remotion, bukan image AI

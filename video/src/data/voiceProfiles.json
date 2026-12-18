@@ -1,0 +1,103 @@
+{
+  "note": "Profil TTS AI per karakter skit. Rate disetel agar total skit mendekati target 60-64 detik dengan tempo tetap natural; nada tenang Pak Mul dijaga lewat pitch rendah. Untuk produksi final, ganti voiceId ElevenLabs/Google dengan voice Indonesia yang berbeda antara Hendrik dan Pak Mul. Jangan commit API key.",
+  "characters": {
+    "hendrik": {
+      "displayName": "Hendrik",
+      "description": "Mahasiswa PSD, 21 tahun. Santai, agak cepat, menyesal saat ditegur, tegas di akhir.",
+      "providers": {
+        "edge": {
+          "voice": "id-ID-ArdiNeural",
+          "rate": "+10%",
+          "pitch": "+2Hz"
+        },
+        "elevenlabs": {
+          "voiceId": "REPLACE_WITH_ELEVENLABS_HENDRIK_VOICE_ID",
+          "model": "eleven_multilingual_v2",
+          "stability": 0.45,
+          "similarityBoost": 0.8,
+          "style": 0.35,
+          "useSpeakerBoost": true
+        },
+        "openai": {
+          "model": "gpt-4o-mini-tts",
+          "voice": "echo",
+          "instructions": "Bicara seperti mahasiswa Indonesia berusia 21 tahun: santai, agak cepat, natural. Saat menyesal terdengar pelan dan tulus; saat menerima tantangan terdengar yakin."
+        }
+      }
+    },
+    "pakmul": {
+      "displayName": "Pak Mul",
+      "description": "Kepala Lab Sister & dosen PSD, 48 tahun. Tenang, tegas, bijak, hangat di akhir. Tidak membentak.",
+      "notes": "Di Edge TTS belum ada voice pria Indonesia kedua; fallback memakai ArdiNeural dengan rate/pitch berbeda. Untuk final gunakan ElevenLabs/Google voice pria dewasa yang berbeda dari Hendrik.",
+      "providers": {
+        "edge": {
+          "voice": "id-ID-ArdiNeural",
+          "rate": "+10%",
+          "pitch": "-5Hz"
+        },
+        "elevenlabs": {
+          "voiceId": "REPLACE_WITH_ELEVENLABS_PAKMUL_VOICE_ID",
+          "model": "eleven_multilingual_v2",
+          "stability": 0.65,
+          "similarityBoost": 0.8,
+          "style": 0.25,
+          "useSpeakerBoost": true
+        },
+        "openai": {
+          "model": "gpt-4o-mini-tts",
+          "voice": "onyx",
+          "instructions": "Bicara sebagai dosen Indonesia berusia 48 tahun, tenang, tegas, dan bijak. Tempo lambat, artikulasi jelas, berwibawa tetapi hangat. Jangan membentak."
+        }
+      }
+    },
+    "dosenlain": {
+      "displayName": "Dosen lain",
+      "description": "Dosen lain (hanya suara/chat). Cepat, praktis, sedikit kesal tetapi sopan.",
+      "providers": {
+        "edge": {
+          "voice": "id-ID-GadisNeural",
+          "rate": "+12%",
+          "pitch": "+0Hz"
+        },
+        "elevenlabs": {
+          "voiceId": "REPLACE_WITH_ELEVENLABS_DOSENLAIN_VOICE_ID",
+          "model": "eleven_multilingual_v2",
+          "stability": 0.5,
+          "similarityBoost": 0.75,
+          "style": 0.3,
+          "useSpeakerBoost": true
+        },
+        "openai": {
+          "model": "gpt-4o-mini-tts",
+          "voice": "nova",
+          "instructions": "Bicara sebagai dosen wanita Indonesia yang praktis dan sedikit kesal, tetapi tetap sopan. Tempo agak cepat."
+        }
+      }
+    },
+    "raffi": {
+      "displayName": "Raffi (transisi)",
+      "description": "Narator transisi ke penjelasan Raffi. Disarankan memakai rekaman suara Raffi asli; profil ini hanya untuk opsi full AI total.",
+      "preferRealVoice": true,
+      "providers": {
+        "edge": {
+          "voice": "id-ID-ArdiNeural",
+          "rate": "+4%",
+          "pitch": "-1Hz"
+        },
+        "elevenlabs": {
+          "voiceId": "REPLACE_WITH_ELEVENLABS_RAFFI_VOICE_ID",
+          "model": "eleven_multilingual_v2",
+          "stability": 0.55,
+          "similarityBoost": 0.8,
+          "style": 0.25,
+          "useSpeakerBoost": true
+        },
+        "openai": {
+          "model": "gpt-4o-mini-tts",
+          "voice": "ash",
+          "instructions": "Bicara hangat seperti pembawa cerita Indonesia, tempo santai, natural."
+        }
+      }
+    }
+  }
+}

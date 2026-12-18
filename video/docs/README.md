@@ -7,7 +7,7 @@ Dokumen perencanaan video kolaborasi **footage asli (Raffi, Hendrik, Riel) + ani
 | Item | Nilai |
 |---|---|
 | Judul kerja | **Mata Kedua untuk Lab** — Sistem Computer Vision Penilai Kerapian Rak Sepatu |
-| Durasi target | **5:11** (311 detik, 9.330 frame @30fps) — termasuk **skit animasi 60 detik**; opsi 4:55 ada di `09` |
+| Durasi target | **5:14** (314,37 detik, 9.431 frame @30fps) — termasuk **skit animasi full AI 63,36 detik**; opsi 4:55 ada di `09` |
 | Format | **16:9**, 1920×1080, 30 fps, H.264 MP4 |
 | Bahasa | Indonesia (istilah teknis Inggris dipertahankan) |
 | Gaya | Hybrid: **A-roll on-camera + voice-over di atas animasi Remotion** (suara tiap orang penuh di babaknya, visual diselang-seling) |
@@ -18,10 +18,10 @@ Dokumen perencanaan video kolaborasi **footage asli (Raffi, Hendrik, Riel) + ani
 
 | Orang | Babak | Timecode | Fokus |
 |---|---|---|---|
-| **Raffi** | Cold open, judul, jembatan setelah skit, tujuan, penutup | 0:00–0:20, 1:20–1:58, 4:55–5:11 | Kenapa masalah ini penting & apa tujuannya |
-| **Hendrik** | Dataset & data understanding | 1:58–3:09 | 194 → 1.128 citra, 6 skenario simulasi, 5 kondisi uji |
-| **Riel** | Arsitektur YOLO, hasil benchmark, demo sistem | 3:09–4:55 | Cara YOLO belajar, bukti angka, demo webapp/ESP32/Jaga Lab |
-| **Skit animasi (FULL AI)** | Tokoh AI: **Hendrik** (mahasiswa) & **Pak Mul** (kepala lab/dosen PSD) + dosen lain (off-screen); suara TTS AI | 0:20–1:20 | Latar masalah & asal-usul proyek dalam bentuk cerita |
+| **Raffi** | Cold open, judul, jembatan setelah skit, tujuan, penutup | 0:00–0:20, 1:23.37–2:01.37, 4:58.37–5:14.37 | Kenapa masalah ini penting & apa tujuannya |
+| **Hendrik** | Dataset & data understanding | 2:01.37–3:12.37 | 194 → 1.128 citra, 6 skenario simulasi, 5 kondisi uji |
+| **Riel** | Arsitektur YOLO, hasil benchmark, demo sistem | 3:12.37–4:58.37 | Cara YOLO belajar, bukti angka, demo webapp/ESP32/Jaga Lab |
+| **Skit animasi (FULL AI)** | Tokoh AI: **Hendrik** (mahasiswa) & **Pak Mul** (kepala lab/dosen PSD) + dosen lain (off-screen); suara TTS AI | 0:20.00–1:23.37 | Latar masalah & asal-usul proyek dalam bentuk cerita |
 
 Urutan tampil: **Cold open → skit (Hendrik & Pak Mul) → Raffi → Hendrik → Riel → Raffi (penutup)**, dengan kalimat *handoff* pendek di akhir tiap babak supaya terasa mengalir.
 
@@ -34,10 +34,10 @@ Urutan tampil: **Cold open → skit (Hendrik & Pak Mul) → Raffi → Hendrik �
 | [`03-shotlist-timeline-remotion.md`](./03-shotlist-timeline-remotion.md) | Timeline frame-per-frame, detail tiap scene Remotion, animasi, transisi, data akurat untuk grafik | Developer Remotion |
 | [`04-asset-checklist-dan-panduan-rekaman.md`](./04-asset-checklist-dan-panduan-rekaman.md) | Checklist footage per orang, B-roll, screen recording, gambar dataset, penamaan file, tips rekaman & sinkronisasi | Semua + editor |
 | [`05-rencana-teknis-remotion.md`](./05-rencana-teknis-remotion.md) | Struktur folder `video/`, dependency, komponen, timeline, render, milestone implementasi | Developer Remotion |
-| [`06-skenario-skit.md`](./06-skenario-skit.md) | **Skenario & naskah skit** 60 detik: Hendrik masuk lab, sepatu berantakan, Pak Mul menegur & menantangnya membangun sistem | Semua |
+| [`06-skenario-skit.md`](./06-skenario-skit.md) | **Skenario & naskah skit** 63,36 detik (14 baris): Hendrik masuk lab, sepatu berantakan, Pak Mul menegur & menantangnya membangun sistem | Semua |
 | [`07-storyboard-skit.md`](./07-storyboard-skit.md) | **Storyboard 16 panel** skit: shot, aksi, dialog, SFX, animasi, cue musik | Animator / editor |
 | [`08-karakter-dan-aset-visual.md`](./08-karakter-dan-aset-visual.md) | **Desain karakter Hendrik & Pak Mul**, ekspresi, palet, properti Lab Sister, rig & spesifikasi aset | Desainer / animator |
-| [`09-timeline-dan-integrasi-skit.md`](./09-timeline-dan-integrasi-skit.md) | **Timeline revisi 5:11** (dan opsi 4:55), skrip baru Raffi setelah skit, `timings.ts`, QA kontinuitas | Developer Remotion |
+| [`09-timeline-dan-integrasi-skit.md`](./09-timeline-dan-integrasi-skit.md) | **Timeline revisi 5:14** (dan opsi 4:55), skrip baru Raffi setelah skit, `timings.ts`, QA kontinuitas | Developer Remotion |
 | [`10-teknis-animasi-skit-remotion.md`](./10-teknis-animasi-skit-remotion.md) | Cara animasi skit di Remotion: rig, walk/idle, blink, lip sync, kamera, SFX, performa | Developer Remotion |
 | [`11-pipeline-full-ai-tts-karakter.md`](./11-pipeline-full-ai-tts-karakter.md) | **Pipeline FULL AI:** provider TTS Indonesia, profil suara AI, kamus lafal, prompt image AI untuk karakter/latar, manifest audio, lisensi & estimasi biaya | Semua + developer |
 

@@ -2,7 +2,9 @@
 
 Semua aset diletakkan di `video/public/` dan diakses Remotion lewat `staticFile('...')`.
 
-> **Catatan FULL AI untuk skit:** dokumen ini untuk footage & suara asli **Raffi/Hendrik/Riel** di babak penjelasan (mulai 1:20). Skit `S01B_Skit` (0:20–1:20) **tidak direkam tim** — karakter & latar dari image AI, dialog dari TTS AI. Lihat [`06`](./06-skenario-skit.md) & [`11`](./11-pipeline-full-ai-tts-karakter.md).
+> **Catatan FULL AI untuk skit:** dokumen ini untuk footage & suara asli **Raffi/Hendrik/Riel** di babak penjelasan (mulai 1:23.37). Skit `S01B_Skit` (0:20.00–1:23.37, 63,36 dtk) **tidak direkam tim** — karakter & latar dari image AI, dialog dari TTS AI. Lihat [`06`](./06-skenario-skit.md) & [`11`](./11-pipeline-full-ai-tts-karakter.md).
+>
+> **Timecode di tabel bawah adalah rencana lama sebelum skit.** Setelah skit 63,36 dtk masuk, semua scene S02–S09 bergeser +101 frame (+3,37 dtk): mis. Raffi S02 mulai 1:23.37, Hendrik S04 mulai 2:01.37, Riel S06 mulai 3:12.37, penutup 4:58.37–5:14.37. **Acuan resmi: [`09-timeline-dan-integrasi-skit.md`](./09-timeline-dan-integrasi-skit.md).**
 
 ```text
 video/public/
@@ -125,8 +127,8 @@ Salin **kurasi** (jangan semua 194 + 948 file) ke `video/public/dataset/` agar r
 ## 6. Checklist Akhir Sebelum Implementasi Remotion
 
 - [ ] Semua audio per segmen (9 file) sudah ada & bisa diputar jernih
-- [ ] **Skit (full AI):** file TTS per kalimat sudah digenerate & dicek lafalnya, durasi masuk `skitAudioManifest.json`
-- [ ] **Skit (full AI):** karakter & latar hasil image AI sudah final, teks/UI (papan nama, chat, mission card) dibuat di Remotion
+- [ ] **Skit (full AI):** 14 file TTS Edge sudah digenerate & dicek lafalnya; total suara efektif 48,84 dtk; manifest berisi durasi + jendela suara (`skitAudioManifest.json`)
+- [ ] **Skit (full AI):** karakter & latar hasil image AI sudah final (saat ini belum—generate image AI gagal `Invalid credential`; prompt di `11` bagian 7), teks/UI (papan nama, chat, mission card) dibuat di Remotion
 - [ ] Semua A-roll footage sudah ada (minimal Raffi S02, Hendrik S04/S05, Riel S06/S08)
 - [ ] B-roll rak berantakan & rapi sudah ada
 - [ ] Screen recording demo webapp / Jaga Lab sudah ada

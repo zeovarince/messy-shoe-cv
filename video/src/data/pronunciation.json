@@ -1,0 +1,18 @@
+{
+  "note": "Kamus pelafalan untuk teks yang dikirim ke TTS. Subtitle/tampilan tetap memakai teks asli. Urutan penggantian dihitung dari frasa terpanjang.",
+  "map": {
+    "YOLOv8n-cls": "YOLO v eight n, C L S",
+    "ESP32-CAM": "E S P tiga dua cam",
+    "computer vision": "komputer visi",
+    "ESP32": "E S P tiga dua",
+    "dataset": "data set",
+    "confidence": "konfidensi",
+    "YOLO": "YOLO",
+    "CNN": "C N N",
+    "SVM RBF": "S V M, R B F",
+    "JPEG": "J P E G",
+    "PSD": "P S D",
+    "batch": "batch",
+    "epoch": "epok"
+  }
+}

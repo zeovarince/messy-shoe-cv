@@ -3,9 +3,11 @@
 > **KEPUTUSAN: FULL AI** — karakter digenerate dengan image AI, semua suara skit memakai **TTS AI** (bukan rekaman tim), animasi & compositing di Remotion. Pipeline lengkap, prompt, provider TTS, dan contoh perintah ada di [`11-pipeline-full-ai-tts-karakter.md`](./11-pipeline-full-ai-tts-karakter.md).
 
 **Posisi di video:** setelah Cold Open + Title Card, **sebelum** penjelasan Raffi.
-**Scene ID:** `S01B_Skit` • **Durasi:** 60 detik (0:20–1:20 global; 1.800 frame @30fps)
+**Scene ID:** `S01B_Skit` • **Durasi aktual:** 63,36 dtk (1.901 frame @30fps; global 0:20–1:23.37) — anggaran ≤64 dtk agar total video tetap ≤5:15
 **Format:** animasi 2D flat vector (aset AI) — detail gaya & karakter di `08-karakter-dan-aset-visual.md`
 **Storyboard frame-per-frame:** lihat `07-storyboard-skit.md`
+
+> **Catatan revisi setelah generate TTS (Edge):** naskah di bagian 5 sudah diringkas dari versi awal 126 kata/15 baris menjadi **96 kata/14 baris** agar muat dengan tempo natural. Timeline final dihitung otomatis oleh `src/data/skitTimings.ts` dari `src/data/skitAudioManifest.json` (durasi suara efektif tanpa hening awal/akhir). Total video menjadi **5:14 (9.431 frame)**.
 
 ---
 
@@ -48,16 +50,19 @@ Skit ini menggantikan sebagian besar eksposisi "latar belakang" yang tadinya dic
 
 ---
 
-## 4. Struktur Beat (60 detik)
+## 4. Struktur Beat (aktual 63,4 detik)
 
-| Beat | Waktu | Durasi | Isi | Fungsi |
+> Waktu di bawah dihasilkan oleh `buildSkitTimeline()` dari `skitScript.json` + `skitAudioManifest.json`. Jika naskah/TTS diubah, regenerate dan pakai angka baru dari `skitTimings.ts`.
+
+| Beat | Waktu (relatif skit) | Durasi | Isi | Fungsi |
 |---|---:|---:|---|---|
-| **B1 — Establishing** | 0:00–0:06 | 6s | Papan nama Lab Sister, rak sepatu, pagi | Menetapkan tempat & suasana |
-| **B2 — Hendrik masuk** | 0:06–0:18 | 12s | Hendrik masuk sambil dengar musik, menendang sepatu, duduk di PC | Memperlihatkan masalah tanpa narasi |
-| **B3 — Pak Mul & teguran dosen lain** | 0:18–0:28 | 10s | Pak Mul lihat rak, chat dosen lain masuk, ia menghela napas | Menunjukkan masalah berulang & tekanan |
-| **B4 — Teguran & nasihat** | 0:28–0:44 | 16s | Pak Mul menegur Hendrik dengan tenang; Hendrik malu | Konflik utama + nilai |
-| **B5 — Hukuman / tantangan** | 0:44–0:56 | 12s | "Hukumannya bukan push-up"—Hendrik harus membuat sistem | Titik balik & asal proyek |
-| **B6 — Transisi ke Raffi** | 0:56–1:00 | 4s | Push-in ke rak → grid dataset → Raffi | Menyambung ke penjelasan teknis |
+| **B1 — Establishing** | 0:00.0–0:04.5 | 4,5 dtk | Papan nama Lab Sister, rak sepatu, pagi | Menetapkan tempat & suasana |
+| **B2 — Hendrik masuk** | 0:04.5–0:11.2 | 6,7 dtk | Hendrik masuk sambil dengar musik, menendang sepatu, duduk di PC | Memperlihatkan masalah tanpa narasi |
+| **B3 — Pak Mul & chat dosen lain** | 0:11.2–0:20.4 | 9,2 dtk | Pak Mul lihat rak, chat dosen lain masuk, ia menghela napas | Menunjukkan masalah berulang & tekanan |
+| **B4 — Teguran & nasihat** | 0:20.4–0:36.2 | 15,9 dtk | Pak Mul menegur Hendrik dengan tenang; Hendrik malu | Konflik utama + nilai |
+| **B5 — Hukuman / tantangan** | 0:36.2–0:59.9 | 23,6 dtk | "Hukumannya bukan push-up"—Hendrik harus membuat sistem | Titik balik & asal proyek |
+| **B6 — Transisi ke Raffi** | 0:59.9–1:03.4 | 3,5 dtk | Push-in ke rak → grid dataset → Raffi | Menyambung ke penjelasan teknis |
+| **TOTAL** | **0:00–1:03.36** | **63,36 dtk** | **1.901 frame @30fps** | **→ total video 5:14** |
 
 ---
 
@@ -66,7 +71,7 @@ Skit ini menggantikan sebagian besar eksposisi "latar belakang" yang tadinya dic
 > **Legenda:** `[AKSI]` = aksi visual • `[SFX]` = efek suara • `[KAMERA]` = pergerakan kamera • `[MUSIK]` = cue musik.
 > **Tempo:** santai, natural. Jeda 0,5–1 detik setelah kalimat penting. Pak Mul **tidak membentak**—tenang dan tegas.
 
-### B1 — Establishing (0:00–0:06)
+### B1 — Establishing (0:00–0:04.5)
 
 `[KAMERA]` Slow push-in dari lorong ke pintu **LAB SISTER**. Cahaya pagi, bayangan panjang. Jam dinding menunjukkan 08.10.
 `[AKSI]` Pintu terbuka; terdengar langkah kaki dan denting botol minuman.
@@ -77,7 +82,7 @@ Skit ini menggantikan sebagian besar eksposisi "latar belakang" yang tadinya dic
 
 ---
 
-### B2 — Hendrik masuk (0:06–0:18)
+### B2 — Hendrik masuk (0:04.5–0:11.2)
 
 `[KAMERA]` Medium shot dari dalam lab menghadap pintu.
 `[AKSI]` **Hendrik** masuk sambil memakai earphone, membawa tas ransel dan es teh. Tanpa melihat rak, ia menendang sepatu kiri—`plok!`—lalu kanan—`plok!`. Sepatu jatuh miring, satu di lantai, satu menyangkut di tepi rak. Ia berjalan santai ke meja PC.
@@ -92,12 +97,13 @@ Skit ini menggantikan sebagian besar eksposisi "latar belakang" yang tadinya dic
 
 ---
 
-### B3 — Pak Mul & teguran dosen lain (0:18–0:28)
+### B3 — Pak Mul & chat dosen lain (0:11.2–0:20.4)
 
 `[KAMERA]` Cut ke pintu: **Pak Mul** masuk membawa clipboard/tablet. Ia berhenti. Pandangannya jatuh ke rak.
 `[AKSI]` Close-up rak berantakan. HP Pak Mul bergetar—`bzz bzz`. Muncul **chat bubble** melayang di sampingnya:
 
-> **Dosen lain:** "Mul, sepatu di Lab Sister berantakan lagi 🙏 Tolong ditertibkan."
+**Dosen lain (chat, dibacakan TTS):**
+> "Mul, sepatu di Lab Sister berantakan lagi 🙏 Tolong ditertibkan."
 
 `[SFX]` Getaran HP, notifikasi chat, helaan napas Pak Mul.
 
@@ -111,7 +117,7 @@ Skit ini menggantikan sebagian besar eksposisi "latar belakang" yang tadinya dic
 
 ---
 
-### B4 — Teguran & nasihat (0:28–0:44)
+### B4 — Teguran & nasihat (0:20.4–0:36.2)
 
 `[KAMERA]` Over-the-shoulder Pak Mul mendekati Hendrik. Ia mengetuk bahu Hendrik pelan.
 `[AKSI]` Hendrik kaget, buru-buru menutup tab, melepas earphone. Ekspresi bersalah.
@@ -123,33 +129,30 @@ Skit ini menggantikan sebagian besar eksposisi "latar belakang" yang tadinya dic
 > "Maaf, Pak. Saya buru-buru."
 
 **Pak Mul:**
-> "Buru-buru bukan alasan. Lab ini dipakai bersama. Satu rak berantakan, semua orang kena imbasnya."
+> "Buru-buru bukan alasan. Satu rak berantakan, semua kena imbas."
 
-`[AKSI]` Hendrik mulai berdiri untuk membereskan.
-
-**Hendrik:**
-> "Iya, Pak. Saya bereskan."
+`[AKSI]` Hendrik mengangguk menyesal dan mulai berdiri untuk membereskan.
 
 **Pak Mul** (mengangkat tangan, mempersilakan duduk lagi):
-> "Duduk dulu. Ini sudah sering terjadi. Dosen lain sudah berkali-kali menegur saya."
+> "Duduk dulu. Dosen lain sering menegur saya."
 
 `[KAMERA]` Cut ke layar HP Pak Mul: deretan chat/notifikasi lama tentang rak berantakan (3–4 bubble kecil, tidak perlu terbaca semua). Kembali ke two-shot.
-`[AKSI]` Hendrik menunduk, benar-benar merasa bersalah. Pak Mul menatapnya, lalu ekspresinya melunak—bukan marah, tapi berpikir.
+`[AKSI]` Hendrik menunduk, benar-benar merasa bersalah. Ekspresinya berubah dari gugup menjadi tertantang saat Pak Mul menatapnya dan mulai berpikir—bukan marah.
 
-`[SFX]` Hening singkat (1 detik) sebelum beat berikutnya.
+`[SFX]` Hening singkat (0,5–1 detik) sebelum beat berikutnya.
 
 ---
 
-### B5 — Hukuman / tantangan (0:44–0:56)
+### B5 — Hukuman / tantangan (0:36.2–0:59.9)
 
 `[KAMERA]` Close-up Pak Mul. Matanya menyipit—ide muncul. `ding!` lampu kecil/lightbulb di atas kepalanya menyala (gaya komik).
 `[AKSI]` Pak Mul menunjuk Hendrik.
 
 **Pak Mul:**
-> "Kamu anak PSD, kan? Bagus. Hukumannya bukan push-up. Kamu yang bikin sistemnya."
+> "Kamu anak PSD, kan? Hukumannya bukan push-up, kamu yang bikin sistemnya."
 
 **Hendrik** (kaget, menunjuk diri sendiri):
-> "Sistem? Sistem apa, Pak?"
+> "Sistem apa, Pak?"
 
 `[AKSI]` Muncul **mission card** melayang di samping Pak Mul, bergaya HUD:
 
@@ -157,7 +160,7 @@ Skit ini menggantikan sebagian besar eksposisi "latar belakang" yang tadinya dic
 > Input: kamera · Output: Rapi / Berantakan · Bonus: notifikasi
 
 **Pak Mul:**
-> "Sistem yang bisa lihat rak ini dan tahu sendiri kapan berantakan. Kamera, AI, notifikasi—terserah kamu. Bikin lab ini bisa menegur tanpa saya bolak-balik."
+> "Sistem yang bisa lihat rak ini, tahu kapan berantakan. Kamera, AI, notifikasi, terserah kamu."
 
 `[AKSI]` Hendrik menelan ludah. Lalu ekspresinya berubah: dari gugup menjadi tertantang. Matanya berbinar. `[SFX]` "ting!" kecil + sparkle.
 
@@ -165,7 +168,7 @@ Skit ini menggantikan sebagian besar eksposisi "latar belakang" yang tadinya dic
 > "Oke, Pak. Saya coba."
 
 **Pak Mul** (tersenyum tipis, menepuk bahu Hendrik):
-> "Bukan coba. Selesaikan. Kamu punya semua yang kamu butuh—mulai dari data."
+> "Bukan coba. Selesaikan. Mulai dari data."
 
 `[KAMERA]` Close-up Hendrik. Ia mengangguk pelan, lalu menoleh ke rak sepatu.
 
@@ -176,7 +179,7 @@ Skit ini menggantikan sebagian besar eksposisi "latar belakang" yang tadinya dic
 
 ---
 
-### B6 — Transisi ke Raffi (0:56–1:00)
+### B6 — Transisi ke Raffi (0:59.9–1:03.4)
 
 `[KAMERA]` Push-in cepat ke rak sepatu → fokus ke sepatu yang berantakan → sepatu memudar menjadi **grid thumbnail foto dataset** (berantakan & rapi) → scan line menyapu → match cut ke **Raffi** on-camera.
 `[SFX]` Whoosh + scan digital.
@@ -195,7 +198,8 @@ Skit ini menggantikan sebagian besar eksposisi "latar belakang" yang tadinya dic
   - Hendrik: "Sepatu kan cuma numpang lewat, Pak."
   - Pak Mul: "Justru karena cuma numpang lewat, dia harus pulang ke tempatnya."
   - Atau saat Hendrik menendang sepatu: "Sandal aja punya tempat, masa sepatu nggak."
-- **Jika ingin lebih singkat (52 detik):** potong beat B3 (chat dosen lain) menjadi 5 detik, dan ringkas 2 kalimat nasihat Pak Mul. Detail versi 4:55 ada di `09-timeline-dan-integrasi-skit.md`.
+- **Jika ingin lebih singkat (52 detik):** potong beat B3 (chat dosen lain) menjadi ±5 detik, ringkas 1 kalimat nasihat Pak Mul, dan/atau hapus baris "Oke, Pak. Saya coba." Detail versi 4:55 ada di `09-timeline-dan-integrasi-skit.md`.
+- **Catatan versi aktual:** dengan 14 baris TTS Edge di atas, durasi skit 63,36 dtk (masih dalam batas total 5:14). Jangan menambah baris tanpa menghitung ulang `SKIT_TIMELINE`.
 - **Jika ingin lebih dramatis:** tambahkan 2 detik hening saat Pak Mul melihat rak, dan close-up sticky note lusuh.
 - **Yang jangan diubah:** Hendrik tetap mahasiswa PSD; Pak Mul kepala lab & dosen PSD; hukuman berupa membuat sistem; kalimat "mulai dari data" sebagai jembatan ke Raffi.
 
@@ -216,10 +220,12 @@ Skit ini menggantikan sebagian besar eksposisi "latar belakang" yang tadinya dic
 
 | Karakter | Sumber suara AI | Profil / arahan |
 |---|---|---|
-| **Hendrik** | TTS AI (mis. Edge/Azure `id-ID-ArdiNeural`; atau voice muda ElevenLabs) | Pria muda/20-an, agak cepat di awal (+6%), santai; menyesal & pelan saat ditegur; tegas di akhir |
-| **Pak Mul** | TTS AI voice pria dewasa **berbeda** dari Hendrik (mis. ElevenLabs voice Indonesia / Google pria) | Rendah, tempo lambat (−10%), tegas tapi hangat; **tidak membentak** |
-| **Dosen lain** | TTS AI wanita (mis. `id-ID-GadisNeural`) | Cepat, praktis, sedikit kesal tapi sopan (1 kalimat) |
-| **Raffi (transisi)** | **Disarankan tetap suara Raffi asli** (agar nyambung ke S02); atau TTS AI jika ingin full AI total | Hangat, seperti membuka cerita. Catatan: pergantian suara saat masuk S02 akan terasa jika TTS |
+| **Hendrik** | TTS AI (mis. Edge/Azure `id-ID-ArdiNeural`; atau voice muda ElevenLabs) | Pria muda/20-an, `rate +10%`, pitch `+2Hz`; santai & agak cepat di awal; menyesal saat ditegur; tegas di akhir |
+| **Pak Mul** | TTS AI voice pria dewasa **berbeda** dari Hendrik (mis. ElevenLabs voice Indonesia / Google pria) | Prototipe Edge: `id-ID-ArdiNeural`, `rate +10%`, pitch `-5Hz` agar terdengar lebih rendah & tenang; tegas tapi hangat; **tidak membentak** |
+| **Dosen lain** | TTS AI wanita (mis. `id-ID-GadisNeural`, `rate +12%`) | Cepat, praktis, sedikit kesal tapi sopan (1 kalimat) |
+| **Raffi (transisi)** | **Disarankan tetap suara Raffi asli** (agar nyambung ke S02); atau TTS AI (`rate +4%`, pitch `-1Hz`) jika ingin full AI total | Hangat, seperti membuka cerita. Catatan: pergantian suara saat masuk S02 akan terasa jika TTS |
+
+**Rate disetel untuk durasi:** dengan rate di atas, total suara efektif (tanpa hening awal/akhir file) = **48,84 dtk** untuk 14 baris. Ditambah lead/tail beat & jeda antarkalimat, timeline skit menjadi **63,36 dtk**. File MP3 Edge punya hening ekor ±0,8–1,0 dtk; script TTS mengukur `speechStartSec`/`speechDurationSec`, dan Remotion memutar audio mulai `audioFromFrame` sehingga hening itu tidak memakan waktu timeline. Detail teknis: `skitTimings.ts` & `10`.
 
 **Generate, bukan rekam:** TTS dijalankan **per kalimat** → file `audio/skit/<karakter>_<beat>_<line>.mp3`. Cek pelafalan istilah teknis (YOLO, ESP32, PSD, dll.) dan ganti teks TTS dengan ejaan fonetik bila perlu. Detail provider, profil suara, perintah, dan tips akting TTS ada di [`11-pipeline-full-ai-tts-karakter.md`](./11-pipeline-full-ai-tts-karakter.md).
 

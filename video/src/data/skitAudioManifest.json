@@ -1,0 +1,148 @@
+{
+  "generatedAt": "2026-12-18T04:47:46+00:00",
+  "provider": "edge",
+  "totalSpeechSec": 48.84,
+  "totalFileDurationSec": 61.224,
+  "lines": {
+    "hendrik_b2_l1": {
+      "file": "audio/skit/skit_hendrik_b2_l1.mp3",
+      "durationSec": 2.376,
+      "speechStartSec": 0.16,
+      "speechEndSec": 1.68,
+      "speechDurationSec": 1.52,
+      "speaker": "hendrik",
+      "beat": 2,
+      "text": "Telat lima menit doang... aman."
+    },
+    "dosenlain_b3_l1": {
+      "file": "audio/skit/skit_dosenlain_b3_l1.mp3",
+      "durationSec": 6.072,
+      "speechStartSec": 0.14,
+      "speechEndSec": 5.36,
+      "speechDurationSec": 5.22,
+      "speaker": "dosenlain",
+      "beat": 3,
+      "text": "Mul, sepatu di Lab Sister berantakan lagi. Tolong ditertibkan."
+    },
+    "pakmul_b3_l1": {
+      "file": "audio/skit/skit_pakmul_b3_l1.mp3",
+      "durationSec": 3.768,
+      "speechStartSec": 0.22,
+      "speechEndSec": 3.06,
+      "speechDurationSec": 2.84,
+      "speaker": "pakmul",
+      "beat": 3,
+      "text": "Iya, Bu. Saya tangani."
+    },
+    "pakmul_b4_l1": {
+      "file": "audio/skit/skit_pakmul_b4_l1.mp3",
+      "durationSec": 4.584,
+      "speechStartSec": 0.2,
+      "speechEndSec": 3.86,
+      "speechDurationSec": 3.66,
+      "speaker": "pakmul",
+      "beat": 4,
+      "text": "Hendrik. Sepatu itu ditaruh di rak, bukan dilempar."
+    },
+    "hendrik_b4_l1": {
+      "file": "audio/skit/skit_hendrik_b4_l1.mp3",
+      "durationSec": 3.936,
+      "speechStartSec": 0.16,
+      "speechEndSec": 3.24,
+      "speechDurationSec": 3.08,
+      "speaker": "hendrik",
+      "beat": 4,
+      "text": "Maaf, Pak. Saya buru-buru."
+    },
+    "pakmul_b4_l2": {
+      "file": "audio/skit/skit_pakmul_b4_l2.mp3",
+      "durationSec": 5.28,
+      "speechStartSec": 0.16,
+      "speechEndSec": 4.56,
+      "speechDurationSec": 4.4,
+      "speaker": "pakmul",
+      "beat": 4,
+      "text": "Buru-buru bukan alasan. Satu rak berantakan, semua kena imbas."
+    },
+    "pakmul_b4_l3": {
+      "file": "audio/skit/skit_pakmul_b4_l3.mp3",
+      "durationSec": 4.032,
+      "speechStartSec": 0.16,
+      "speechEndSec": 3.32,
+      "speechDurationSec": 3.16,
+      "speaker": "pakmul",
+      "beat": 4,
+      "text": "Duduk dulu. Dosen lain sering menegur saya."
+    },
+    "pakmul_b5_l1": {
+      "file": "audio/skit/skit_pakmul_b5_l1.mp3",
+      "durationSec": 5.904,
+      "speechStartSec": 0.14,
+      "speechEndSec": 5.18,
+      "speechDurationSec": 5.04,
+      "speaker": "pakmul",
+      "beat": 5,
+      "text": "Kamu anak PSD, kan? Hukumannya bukan push-up, kamu yang bikin sistemnya."
+    },
+    "hendrik_b5_l1": {
+      "file": "audio/skit/skit_hendrik_b5_l1.mp3",
+      "durationSec": 2.4,
+      "speechStartSec": 0.16,
+      "speechEndSec": 1.58,
+      "speechDurationSec": 1.42,
+      "speaker": "hendrik",
+      "beat": 5,
+      "text": "Sistem apa, Pak?"
+    },
+    "pakmul_b5_l2": {
+      "file": "audio/skit/skit_pakmul_b5_l2.mp3",
+      "durationSec": 7.872,
+      "speechStartSec": 0.12,
+      "speechEndSec": 7.18,
+      "speechDurationSec": 7.06,
+      "speaker": "pakmul",
+      "beat": 5,
+      "text": "Sistem yang bisa lihat rak ini, tahu kapan berantakan. Kamera, AI, notifikasi, terserah kamu."
+    },
+    "hendrik_b5_l2": {
+      "file": "audio/skit/skit_hendrik_b5_l2.mp3",
+      "durationSec": 3.792,
+      "speechStartSec": 0.22,
+      "speechEndSec": 3.08,
+      "speechDurationSec": 2.86,
+      "speaker": "hendrik",
+      "beat": 5,
+      "text": "Oke, Pak. Saya coba."
+    },
+    "pakmul_b5_l3": {
+      "file": "audio/skit/skit_pakmul_b5_l3.mp3",
+      "durationSec": 5.28,
+      "speechStartSec": 0.16,
+      "speechEndSec": 4.58,
+      "speechDurationSec": 4.42,
+      "speaker": "pakmul",
+      "beat": 5,
+      "text": "Bukan coba. Selesaikan. Mulai dari data."
+    },
+    "hendrik_b5_l3": {
+      "file": "audio/skit/skit_hendrik_b5_l3.mp3",
+      "durationSec": 1.944,
+      "speechStartSec": 0.16,
+      "speechEndSec": 1.24,
+      "speechDurationSec": 1.08,
+      "speaker": "hendrik",
+      "beat": 5,
+      "text": "Mulai dari data..."
+    },
+    "raffi_b6_l1": {
+      "file": "audio/skit/skit_raffi_b6_l1.mp3",
+      "durationSec": 3.984,
+      "speechStartSec": 0.14,
+      "speechEndSec": 3.22,
+      "speechDurationSec": 3.08,
+      "speaker": "raffi",
+      "beat": 6,
+      "text": "Dan dari satu rak yang berantakan, dimulailah proyek ini."
+    }
+  }
+}

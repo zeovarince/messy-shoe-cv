@@ -2,7 +2,7 @@
 
 > **FULL AI:** aset karakter/latar berasal dari image AI, semua dialog memakai file **TTS AI per kalimat**. Remotion tidak menghasilkan suara sendiri—file TTS digenerate lebih dulu (lihat [`11-pipeline-full-ai-tts-karakter.md`](./11-pipeline-full-ai-tts-karakter.md)), lalu dipakai di `<Audio>` dan untuk lip sync.
 
-Panduan implementasi skit `S01B_Skit` (60 detik) di Remotion. Untuk struktur proyek umum, lihat `05-rencana-teknis-remotion.md`; untuk naskah & visual, lihat `06`–`08`.
+Panduan implementasi skit `S01B_Skit` (63,36 detik / 1.901 frame) di Remotion. Untuk struktur proyek umum, lihat `05-rencana-teknis-remotion.md`; untuk naskah & visual, lihat `06`–`08`.
 
 ---
 
@@ -40,46 +40,37 @@ src/
 
 ## 2. Timeline Internal Skit
 
-Simpan semua cue di satu file agar mudah disesuaikan:
+Semua cue dialog dihitung otomatis oleh `src/data/skitTimings.ts` dari `skitScript.json` + `skitAudioManifest.json`. Jangan hardcode waktu dialog di komponen; panggil `SKIT_TIMELINE`, `getBeatTiming()`, atau `getLineTiming()`.
 
 ```ts
-// src/data/skitTimings.ts
-export const SKIT_FPS = 30;
-const s = (sec: number) => Math.round(sec * SKIT_FPS);
-
-export const SKIT = {
-  total: s(60),
-  beats: {
-    establishing: { from: s(0),  to: s(6)  },
-    hendrikEnter: { from: s(6),  to: s(18) },
-    pakMulEnter:  { from: s(18), to: s(28) },
-    teguran:      { from: s(28), to: s(44) },
-    hukuman:      { from: s(44), to: s(56) },
-    transisi:     { from: s(56), to: s(60) },
-  },
-  lines: [
-    { who: 'hendrik', text: 'Telat lima menit doang... aman.', from: s(13), to: s(17) },
-    { who: 'dosenLain', text: 'Mul, sepatu di Lab Sister berantakan lagi.', from: s(21), to: s(24) },
-    { who: 'pakMul', text: 'Iya, Bu. Saya tangani.', from: s(25), to: s(28) },
-    { who: 'pakMul', text: 'Hendrik. Sepatu itu ditaruh di rak, bukan dilempar.', from: s(31), to: s(35) },
-    { who: 'hendrik', text: 'Maaf, Pak. Saya buru-buru.', from: s(35), to: s(37.5) },
-    { who: 'pakMul', text: 'Buru-buru bukan alasan. Lab ini dipakai bersama. Satu rak berantakan, semua orang kena imbasnya.', from: s(37.5), to: s(42) },
-    // ... lanjutkan sesuai naskah
-  ],
-  sfx: [
-    { id: 'door',       at: s(0.5) },
-    { id: 'steps',      at: s(2) },
-    { id: 'shoe_drop',  at: s(9.2) },
-    { id: 'shoe_drop2', at: s(10.4) },
-    { id: 'phone_buzz', at: s(21) },
-    { id: 'chat_pop',   at: s(21.6) },
-    { id: 'lightbulb',  at: s(44.5) },
-    { id: 'whoosh',     at: s(56.5) },
-  ],
-} as const;
+// src/data/skitTimings.ts (ringkas)
+export const SKIT_TIMELINE = buildSkitTimeline();
+// SKIT_TIMELINE.totalSec    = 63.36 | totalFrames = 1901 | fps = 30
+// beat:
+//   establishing  0.00– 4.50
+//   hendrikEnter  4.50–11.22
+//   pakMulEnter  11.22–20.38
+//   teguran      20.38–36.23
+//   hukuman      36.23–59.86
+//   transisi     59.86–63.36
 ```
 
-> **Penting:** `from`/`to` di atas adalah target kasar. Setelah audio asli direkam, ukur durasi tiap kalimat dan sesuaikan. Lebih baik animasi mengikuti audio daripada memaksa audio mengikuti animasi.
+Cue SFX masih manual (contoh; selaraskan dengan panel `07`):
+```ts
+const s = (sec: number) => Math.round(sec * 30);
+export const SKIT_SFX = [
+  { id: 'door',       at: s(0.3) },
+  { id: 'steps',      at: s(1.2) },
+  { id: 'shoe_drop',  at: s(6.4) },
+  { id: 'shoe_drop2', at: s(7.6) },
+  { id: 'phone_buzz', at: s(11.6) },
+  { id: 'chat_pop',   at: s(12.0) },
+  { id: 'lightbulb',  at: s(36.8) },
+  { id: 'whoosh',     at: s(60.0) },
+] as const;
+```
+
+> **Penting:** `from`/`to` dialog berasal dari manifest; jika naskah atau rate TTS diubah, regenerate TTS + manifest—jangan edit angka frame dialog manual. SFX & panel storyboard boleh digeser mengikuti `SKIT_TIMELINE`.
 
 ---
 
@@ -87,13 +78,18 @@ export const SKIT = {
 
 Semua dialog skit berupa **file TTS AI per kalimat** di `public/audio/skit/` (Hendrik, Pak Mul, dosen lain; transisi Raffi pakai suara asli atau TTS). Generate dengan `edge-tts`, ElevenLabs, Azure, atau OpenAI — lihat `11`. Remotion hanya memutar file tersebut.
 
-**Pola yang dipakai (per kalimat):**
+**Pola yang dipakai (per kalimat):** `audioFromFrame` = `fromFrame` dikurangi hening awal file (±0,14–0,22 dtk), sehingga suara mulai terdengar tepat di `fromSec`. Ekor hening file (±0,8–1,0 dtk) tidak masuk timeline karena baris berikutnya ditempatkan dari durasi suara efektif.
 ```tsx
-<Sequence from={s(31)} durationInFrames={s(4)}>
-  <Audio src={staticFile('audio/skit/skit_pakmul_b4_l1.mp3')} />
-</Sequence>
+// Di dalam komponen skit (semua angka dari SKIT_TIMELINE):
+{SKIT_TIMELINE.lines.map((line) => (
+  <Sequence key={line.id} from={line.audioFromFrame}>
+    <Audio src={staticFile(line.audioSrc)} />
+  </Sequence>
+))}
 ```
-Durasi tiap file diukur dengan `ffprobe` → `src/data/skitAudioManifest.json` → `skitTimings.ts` menghitung `from` berurutan (durasi + jeda 0.3–0.8s). Jangan hardcode durasi tanpa cek manifest.
+Contoh satu baris: `getLineTiming('pakmul_b4_l1')` → `fromSec 21.18`, `toSec 24.84`, `audioFromSec 20.98`, `audioFromFrame 629`. Jangan hardcode angka; ambil dari `SKIT_TIMELINE.lines`.
+
+Script `generate_tts.py` mengukur durasi file (ffprobe → fallback mutagen), lalu menganalisis jendela suara dengan RMS (`soundfile` + `numpy`) dan menulis `durationSec`, `speechStartSec`, `speechEndSec`, `speechDurationSec` ke `src/data/skitAudioManifest.json`. `skitTimings.ts` memakai `speechDurationSec` untuk durasi efektif dan `speechStartSec` untuk `audioFromFrame`.
 
 **Volume:** dialog skit `volume={1}`; musik latar turun ke `0.12–0.18` saat ada dialog (ducking manual via `interpolate`).
 
@@ -206,13 +202,13 @@ const CameraRig: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  // push-in halus 100% → 105% selama 60 detik
-  const scale = interpolate(frame, [0, 60 * fps], [1, 1.05], {
+  // push-in halus 100% → 105% selama durasi skit (63,36 dtk = 1.901 frame)
+  const scale = interpolate(frame, [0, SKIT_TIMELINE.totalFrames], [1, 1.05], {
     extrapolateRight: 'clamp',
   });
 
-  // shake hanya saat sepatu jatuh (frame 270–280)
-  const shake = frame >= 270 && frame <= 280
+  // shake hanya saat sepatu jatuh (P04, sekitar frame 192–202 / rel 6,4 dtk)
+  const shake = frame >= 192 && frame <= 202
     ? Math.sin(frame * 2.4) * 3
     : 0;
 
@@ -236,7 +232,7 @@ const CameraRig: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
 ### Chat bubble
 ```tsx
-const pop = spring({ frame: frame - s(21), fps, config: { damping: 14 } });
+const pop = spring({ frame: frame - s(12), fps, config: { damping: 14 } }); // chat dosen lain mulai rel 12,0 dtk
 <div style={{ transform: `scale(${pop})`, opacity: pop }}>
   <ChatBubble from="Dosen lain" text="Mul, sepatu di Lab Sister berantakan lagi 🙏" />
 </div>
@@ -314,7 +310,7 @@ Lalu impor dan warnai bagian tertentu via props (jika SVG memakai `currentColor`
 |---|---|---|
 | 1. Karakter AI | Generate & pilih desain Hendrik + Pak Mul + ekspresi, bersihkan, pisahkan layer, rig | 1–2 hari |
 | 2. Layout | Generate latar Lab Sister (AI) + rak, props, chat, mission card (teks di Remotion) | 1 hari |
-| 3. TTS & Animatic | Generate TTS AI per kalimat, ukur durasi, manifest, animatic 60 detik | 3–5 jam |
+| 3. TTS & Animatic | Generate TTS AI per kalimat, ukur durasi & jendela suara, manifest, animatic 63,4 dtk | 3–5 jam |
 | 4. Audio final | Review TTS (lafal, emosi), regenerate kalimat bermasalah, tambah SFX | 2–3 jam |
 | 5. Animasi | Walk/idle/gesture, lip sync dari audio TTS, kamera, efek komik | 2–3 hari |
 | 6. Polish | Sinkron SFX, musik, transisi ke Raffi, review | 1 hari |
@@ -325,8 +321,8 @@ Lalu impor dan warnai bagian tertentu via props (jika SVG memakai `currentColor`
 ## 11. Checklist Teknis
 
 - [ ] `S01B_Skit` terdaftar di `TIMINGS` dan `Video.tsx`
-- [ ] Semua dialog punya cue frame di `skitTimings.ts`
-- [ ] Audio per kalimat (atau offset benar) & volume seimbang
+- [ ] Semua dialog punya cue frame di `skitTimings.ts` (dari manifest TTS)
+- [ ] Audio per kalimat diputar dari `line.audioFromFrame` (bukan `fromFrame`) & volume seimbang
 - [ ] Blink, idle, walk, gesture berjalan tanpa lompatan
 - [ ] Lip sync tidak menggetar berlebihan
 - [ ] Ekspresi berubah tepat pada momen emosional
@@ -334,4 +330,4 @@ Lalu impor dan warnai bagian tertentu via props (jika SVG memakai `currentColor`
 - [ ] Kamera push-in & shake terkontrol
 - [ ] Morph ke dataset mulus, match cut ke Raffi bersih
 - [ ] Tidak ada frame kosong/aset belum load
-- [ ] Render uji 60 detik selesai tanpa error
+- [ ] Render uji skit penuh 63,4 detik selesai tanpa error
