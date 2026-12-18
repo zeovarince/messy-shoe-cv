@@ -71,8 +71,9 @@ webapp/
 | `GET` | `/api/capture/{capture_id}/annotated` | Serve JPEG beranotasi (kotak orang + sepatu) |
 | `GET` | `/api/esp32/discover` | Cari ESP32-S3 CAM otomatis (UDP broadcast, AP `192.168.4.1`, mDNS) |
 | `GET` | `/api/esp32/camera/status` | Cek status & telemetri kamera ESP32 (`?url=http://...`) |
+| `GET` | `/api/esp32/camera/stream` | Proxy MJPEG live stream real-time dari ESP32 (`?url=http://...`) |
 | `GET` | `/api/esp32/camera/snapshot` | Ambil pratinjau JPEG langsung dari ESP32 (`?url=http://...`) |
-| `POST` | `/api/esp32/camera/analyze` | Tarik foto dari ESP32, jalankan Model 2.0, & perbarui LED ESP32 |
+| `POST` | `/api/esp32/camera/analyze` | Analisis frame terbaru dari ESP32 (0 ms dari live stream cache / `/capture`) & update LED non-blocking |
 | `POST` | `/api/esp32/predict` | Terima raw `image/jpeg` (atau multipart) untuk mode Push opsional |
 | `POST` | `/api/esp32/guard/tick` | Ambil 1 frame pantau ESP32 + deteksi orang/sepatu (tanpa klasifikasi) |
 | `GET` | `/api/esp32/guard/frame` | Serve frame pantau terakhir (tanpa hit tambahan ke ESP32) |

@@ -20,6 +20,7 @@
 #define DEVICE_NAME_PREFIX     "ShoeSense-CAM"
 #define MDNS_HOSTNAME          "shoesense-cam"     // Dapat diakses via http://shoesense-cam.local
 #define HTTP_SERVER_PORT       80
+#define STREAM_SERVER_PORT     81                  // Port khusus MJPEG Live Stream (/stream) agar tidak memblokir port 80
 #define UDP_DISCOVERY_PORT     4210                // Port auto-discovery dari tombol "Cari Otomatis" Web UI
 
 // 3. Wi-Fi Hotspot Bawaan ESP32 (AP Mode — IP SELALU TETAP: 192.168.4.1)
@@ -37,6 +38,8 @@
 // 5. Pengaturan Kamera
 #define CAMERA_FLIP_VERTICAL   false               // Ubah true jika gambar terbalik atas-bawah
 #define CAMERA_MIRROR_HORIZ    false               // Ubah true jika gambar terbalik kiri-kanan
+#define CAMERA_JPEG_QUALITY    16                  // 10-63 (lebih besar = file lebih ringan & FPS lebih tinggi; 16 ideal utk Model 2.1)
+#define STREAM_FRAME_DELAY_MS  20                  // Jeda minimal antar-frame stream agar Wi-Fi tetap stabil (~15-25 FPS)
 
 // 6. Indikator Fisik Opsional (atur -1 jika tidak dipakai)
 //    - Pada AI-Thinker ESP32-CAM ("ESP32-S"): GPIO 33 adalah LED merah bawaan di belakang board (active LOW).

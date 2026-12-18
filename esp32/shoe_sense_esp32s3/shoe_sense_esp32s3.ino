@@ -10,13 +10,14 @@
  *   3. mDNS Hostname: http://shoesense-cam.local (jika memakai Wi-Fi ruangan yang sama)
  *   4. Halaman pengaturan Wi-Fi di http://192.168.4.1/ (ganti Wi-Fi kelas via browser, tersimpan di NVS)
  *
- * Endpoint HTTP pada ESP32 (port 80):
+ * Endpoint HTTP pada ESP32 (port 80 + MJPEG Stream port 81):
  *   GET  /            -> Halaman info perangkat, preview kamera, & form ganti Wi-Fi kelas
- *   GET  /status      -> JSON status kamera, IP STA, IP AP, RSSI, hostname
- *   GET  /capture     -> Ambil 1 foto JPEG terbaru (image/jpeg)
- *   GET  /led         -> Kontrol LED/Buzzer (?state=messy|clean|on|off)
+ *   GET  /status      -> JSON status kamera, IP STA, IP AP, RSSI, hostname, stream_port
+ *   GET  /capture     -> Ambil 1 foto JPEG segar (anti-stale frame, image/jpeg)
+ *   GET  /led         -> Kontrol LED/Buzzer non-blocking (?state=messy|clean|on|off)
  *   POST /wifi        -> Simpan kredensial Wi-Fi kelas ke NVS & langsung hubungkan
  *   POST /wifi/clear  -> Hapus Wi-Fi kelas tersimpan (kembali murni ke Hotspot AP)
+ *   GET  :81/stream   -> MJPEG Live Stream terpisah (esp_http_server, tidak blokir port 80)
  *
  * Tanpa dependensi library pihak ketiga (cukup paket board esp32 resmi Espressif).
  */
@@ -28,6 +29,9 @@
 #include <WiFiUdp.h>
 #include <Preferences.h>
 #include "esp_camera.h"
+#include "esp_http_server.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
 
 #include "config.h"
 #include "camera_pins.h"
@@ -37,11 +41,14 @@
 // ---------------------------------------------------------------------------
 
 static WebServer g_server(HTTP_SERVER_PORT);
+static httpd_handle_t g_streamHttpd = nullptr;
+static SemaphoreHandle_t g_camMutex = nullptr;
 static WiFiUDP g_udp;
 static Preferences g_prefs;
 
 static bool g_cameraReady = false;
 static bool g_alertLedOn = false;
+static volatile bool g_streamActive = false;
 static String g_deviceId;
 static String g_apSsid;
 static String g_staSsid;
@@ -50,8 +57,19 @@ static String g_mdnsHost;
 static unsigned long g_captureCount = 0;
 static unsigned long g_lastStaRetryMs = 0;
 
+// State buzzer non-blocking (agar tidak membekukan loop HTTP)
+static uint8_t g_beepRemaining = 0;
+static bool g_beepPhaseOn = false;
+static uint16_t g_beepDurationMs = 110;
+static unsigned long g_beepNextMs = 0;
+
+static const unsigned long STA_RETRY_INTERVAL_MS = 60000;
+static const char* STREAM_CONTENT_TYPE = "multipart/x-mixed-replace;boundary=123456789000000000000987654321";
+static const char* STREAM_BOUNDARY = "\r\n--123456789000000000000987654321\r\n";
+static const char* STREAM_PART_FMT = "Content-Type: image/jpeg\r\nContent-Length: %u\r\n\r\n";
+
 // ---------------------------------------------------------------------------
-// Helper LED & Buzzer
+// Helper LED & Buzzer (Non-Blocking)
 // ---------------------------------------------------------------------------
 
 void setAlertLed(bool on) {
@@ -61,17 +79,38 @@ void setAlertLed(bool on) {
 #endif
 }
 
-void beepBuzzer(uint8_t times, uint16_t durationMs) {
+void triggerBuzzer(uint8_t times, uint16_t durationMs) {
 #if BUZZER_PIN >= 0
-  for (uint8_t i = 0; i < times; i++) {
-    digitalWrite(BUZZER_PIN, HIGH);
-    delay(durationMs);
-    digitalWrite(BUZZER_PIN, LOW);
-    if (i + 1 < times) delay(90);
-  }
+  if (times == 0) return;
+  g_beepRemaining = times;
+  g_beepDurationMs = durationMs;
+  g_beepPhaseOn = true;
+  g_beepNextMs = millis() + durationMs;
+  digitalWrite(BUZZER_PIN, HIGH);
 #else
   (void)times;
   (void)durationMs;
+#endif
+}
+
+void serviceBuzzer() {
+#if BUZZER_PIN >= 0
+  if (g_beepRemaining == 0) return;
+  unsigned long now = millis();
+  if ((long)(now - g_beepNextMs) < 0) return;
+
+  if (g_beepPhaseOn) {
+    digitalWrite(BUZZER_PIN, LOW);
+    g_beepPhaseOn = false;
+    g_beepRemaining--;
+    if (g_beepRemaining > 0) {
+      g_beepNextMs = now + 90;
+    }
+  } else {
+    digitalWrite(BUZZER_PIN, HIGH);
+    g_beepPhaseOn = true;
+    g_beepNextMs = now + g_beepDurationMs;
+  }
 #endif
 }
 
@@ -117,6 +156,9 @@ String buildStatusJson() {
   json += "\"rssi\":" + String(staOk ? WiFi.RSSI() : 0) + ",";
   json += "\"hostname\":\"" + escapeJson(g_mdnsHost + ".local") + "\",";
   json += "\"port\":" + String(HTTP_SERVER_PORT) + ",";
+  json += "\"stream_port\":" + String(STREAM_SERVER_PORT) + ",";
+  json += "\"stream_path\":\"/stream\",";
+  json += "\"stream_active\":" + String(g_streamActive ? "true" : "false") + ",";
   json += "\"alert_led\":" + String(g_alertLedOn ? "true" : "false") + ",";
   json += "\"capture_count\":" + String(g_captureCount) + ",";
   json += "\"psram_free_kb\":" + String(ESP.getFreePsram() / 1024) + ",";
@@ -159,15 +201,15 @@ bool initCamera() {
   config.pixel_format = PIXFORMAT_JPEG;
 
   if (psramFound()) {
-    config.frame_size   = FRAMESIZE_VGA;       // 640x480 — ideal untuk Model 2.0 & cepat dikirim
-    config.jpeg_quality = 12;
+    config.frame_size   = FRAMESIZE_VGA;       // 640x480 — ideal untuk Model 2.1 & cepat dikirim
+    config.jpeg_quality = CAMERA_JPEG_QUALITY; // Default 16: payload ~35% lebih ringan untuk stream mulus
     config.fb_count     = 2;
     config.fb_location  = CAMERA_FB_IN_PSRAM;
     config.grab_mode    = CAMERA_GRAB_LATEST;
-    Serial.println("[CAM] PSRAM terdeteksi -> mode VGA (640x480), 2 frame buffer.");
+    Serial.printf("[CAM] PSRAM terdeteksi -> mode VGA (640x480), quality=%d, 2 frame buffer.\n", CAMERA_JPEG_QUALITY);
   } else {
     config.frame_size   = FRAMESIZE_QVGA;      // 320x240 fallback jika PSRAM tidak aktif
-    config.jpeg_quality = 14;
+    config.jpeg_quality = CAMERA_JPEG_QUALITY + 2;
     config.fb_count     = 1;
     config.fb_location  = CAMERA_FB_IN_DRAM;
     config.grab_mode    = CAMERA_GRAB_WHEN_EMPTY;
@@ -319,6 +361,7 @@ void handleRoot() {
   html += "<li>IP Hotspot (Tetap): <code>http://" + WiFi.softAPIP().toString() + "</code></li>";
   html += "<li>IP Wi-Fi Kelas: <code>" + (staOk ? ("http://" + WiFi.localIP().toString()) : String("Belum terhubung")) + "</code></li>";
   html += "<li>Hostname mDNS: <code>http://" + g_mdnsHost + ".local</code></li>";
+  html += "<li>Live Stream MJPEG: <code>http://" + getPrimaryIp() + ":" + String(STREAM_SERVER_PORT) + "/stream</code></li>";
   html += "<li>Kamera: <strong>" + String(g_cameraReady ? "Siap" : "Gagal Init") + "</strong></li>";
   html += "</ul>";
   html += "<p>Masukkan salah satu alamat di atas pada tab <strong>ESP32-CAM</strong> di Web UI ShoeSense laptop Anda (atau klik <strong>Cari Otomatis</strong>).</p>";
@@ -350,9 +393,22 @@ void handleCapture() {
     return;
   }
 
-  // Ambil 1 frame JPEG terbaru (CAMERA_GRAB_LATEST memastikan frame segar)
+  if (g_camMutex && xSemaphoreTake(g_camMutex, pdMS_TO_TICKS(1500)) != pdTRUE) {
+    g_server.send(503, "application/json", "{\"error\":\"Kamera sedang sibuk\"}");
+    return;
+  }
+
+  // Buang 1 frame lama di buffer DMA jika stream sedang tidak aktif agar foto selalu segar (anti-stale)
+  if (!g_streamActive) {
+    camera_fb_t* stale = esp_camera_fb_get();
+    if (stale) {
+      esp_camera_fb_return(stale);
+    }
+  }
+
   camera_fb_t* fb = esp_camera_fb_get();
   if (!fb) {
+    if (g_camMutex) xSemaphoreGive(g_camMutex);
     g_server.send(500, "application/json", "{\"error\":\"Gagal menangkap frame JPEG\"}");
     return;
   }
@@ -367,13 +423,14 @@ void handleCapture() {
   g_server.send(200, "image/jpeg", "");
 
   WiFiClient client = g_server.client();
+  client.setNoDelay(true);
   size_t sent = 0;
   while (sent < fb->len && client.connected()) {
     size_t chunk = fb->len - sent;
-    if (chunk > 4096) chunk = 4096;
+    if (chunk > 8192) chunk = 8192;
     size_t written = client.write(fb->buf + sent, chunk);
     if (written == 0) {
-      delay(2);
+      yield();
       if (!client.connected()) break;
     } else {
       sent += written;
@@ -381,6 +438,7 @@ void handleCapture() {
   }
 
   esp_camera_fb_return(fb);
+  if (g_camMutex) xSemaphoreGive(g_camMutex);
 }
 
 void handleLed() {
@@ -391,7 +449,7 @@ void handleLed() {
   if (state == "on" || state == "1" || state == "true" || state == "messy" || state == "berantakan") {
     setAlertLed(true);
     if (state == "messy" || state == "berantakan") {
-      beepBuzzer(2, 110);
+      triggerBuzzer(2, 110);
     }
   } else if (state == "off" || state == "0" || state == "false" || state == "clean" || state == "rapi" || state == "tidak_berantakan") {
     setAlertLed(false);
@@ -453,6 +511,85 @@ void setupHttpServer() {
 }
 
 // ---------------------------------------------------------------------------
+// Dedicated MJPEG Live Stream Server (Port 81, esp_http_server FreeRTOS task)
+// ---------------------------------------------------------------------------
+
+static esp_err_t streamHandler(httpd_req_t* req) {
+  if (!g_cameraReady) {
+    httpd_resp_send_500(req);
+    return ESP_FAIL;
+  }
+
+  esp_err_t res = httpd_resp_set_type(req, STREAM_CONTENT_TYPE);
+  if (res != ESP_OK) return res;
+
+  httpd_resp_set_hdr(req, "Access-Control-Allow-Origin", "*");
+  httpd_resp_set_hdr(req, "Cache-Control", "no-store, no-cache, must-revalidate");
+  httpd_resp_set_hdr(req, "X-Device-Id", g_deviceId.c_str());
+
+  g_streamActive = true;
+  char partBuf[64];
+
+  while (true) {
+    if (g_camMutex && xSemaphoreTake(g_camMutex, pdMS_TO_TICKS(1500)) != pdTRUE) {
+      vTaskDelay(pdMS_TO_TICKS(15));
+      continue;
+    }
+
+    camera_fb_t* fb = esp_camera_fb_get();
+    if (!fb) {
+      if (g_camMutex) xSemaphoreGive(g_camMutex);
+      res = ESP_FAIL;
+      break;
+    }
+
+    size_t hlen = snprintf(partBuf, sizeof(partBuf), STREAM_PART_FMT, fb->len);
+    res = httpd_resp_send_chunk(req, STREAM_BOUNDARY, strlen(STREAM_BOUNDARY));
+    if (res == ESP_OK) {
+      res = httpd_resp_send_chunk(req, partBuf, hlen);
+    }
+    if (res == ESP_OK) {
+      res = httpd_resp_send_chunk(req, reinterpret_cast<const char*>(fb->buf), fb->len);
+    }
+
+    esp_camera_fb_return(fb);
+    if (g_camMutex) xSemaphoreGive(g_camMutex);
+
+    if (res != ESP_OK) {
+      break;
+    }
+
+    // Jeda ringan agar FreeRTOS & stack Wi-Fi tidak jenuh namun video tetap mulus
+    vTaskDelay(pdMS_TO_TICKS(STREAM_FRAME_DELAY_MS));
+  }
+
+  g_streamActive = false;
+  return res;
+}
+
+void setupStreamServer() {
+  httpd_config_t config = HTTPD_DEFAULT_CONFIG();
+  config.server_port = STREAM_SERVER_PORT;
+  config.ctrl_port = STREAM_SERVER_PORT + 32768;
+  config.max_open_sockets = 2;
+  config.lru_purge_enable = true;
+
+  httpd_uri_t streamUri = {
+    .uri = "/stream",
+    .method = HTTP_GET,
+    .handler = streamHandler,
+    .user_ctx = nullptr
+  };
+
+  if (httpd_start(&g_streamHttpd, &config) == ESP_OK) {
+    httpd_register_uri_handler(g_streamHttpd, &streamUri);
+    Serial.printf("[HTTP] MJPEG Live Stream aktif di port %d (/stream)\n", STREAM_SERVER_PORT);
+  } else {
+    Serial.println("[HTTP] Gagal memulai MJPEG Live Stream server.");
+  }
+}
+
+// ---------------------------------------------------------------------------
 // UDP Auto-Discovery Listener (Port 4210)
 // ---------------------------------------------------------------------------
 
@@ -500,6 +637,7 @@ void printStatusSerial() {
     Serial.println("Wi-Fi Kelas : Belum terhubung (gunakan Hotspot AP atau atur di http://192.168.4.1/)");
   }
   Serial.printf("Hostname    : http://%s.local\n", g_mdnsHost.c_str());
+  Serial.printf("Live Stream : http://%s:%d/stream\n", getPrimaryIp().c_str(), STREAM_SERVER_PORT);
   Serial.printf("PSRAM Free  : %u KB | Heap Free: %u KB\n",
                 ESP.getFreePsram() / 1024, ESP.getFreeHeap() / 1024);
   Serial.println("Perintah    : 's' = status | 'w SSID PASS' = set Wi-Fi | 'r' = hapus Wi-Fi");
@@ -560,9 +698,11 @@ void setup() {
   digitalWrite(BUZZER_PIN, LOW);
 #endif
 
+  g_camMutex = xSemaphoreCreateMutex();
   g_cameraReady = initCamera();
   setupNetwork();
   setupHttpServer();
+  setupStreamServer();
   printStatusSerial();
 }
 
@@ -570,16 +710,19 @@ void loop() {
   g_server.handleClient();
   handleUdpDiscovery();
   handleSerialCommands();
+  serviceBuzzer();
 
-  // Jika Wi-Fi kelas tersimpan tapi terputus, coba reconnect pelan tiap 30 detik (tidak mengganggu AP Mode)
-  if (g_staSsid.length() > 0 && WiFi.status() != WL_CONNECTED) {
+  // Coba reconnect Wi-Fi kelas hanya jika tidak ada klien di Hotspot AP dan stream tidak aktif
+  // (mencegah channel-scan membekukan koneksi Hotspot AP setiap 30 detik)
+  if (g_staSsid.length() > 0 && WiFi.status() != WL_CONNECTED &&
+      WiFi.softAPgetStationNum() == 0 && !g_streamActive) {
     unsigned long now = millis();
-    if (now - g_lastStaRetryMs >= 30000) {
+    if (now - g_lastStaRetryMs >= STA_RETRY_INTERVAL_MS) {
       g_lastStaRetryMs = now;
       Serial.printf("[WiFi] Mencoba reconnect ke '%s'...\n", g_staSsid.c_str());
       WiFi.begin(g_staSsid.c_str(), g_staPass.c_str());
     }
   }
 
-  delay(5);
+  delay(1);
 }

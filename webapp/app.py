@@ -9,6 +9,7 @@ Run from the project root:
 from __future__ import annotations
 
 import base64
+import http.client
 import csv
 import io
 import json
@@ -26,12 +27,13 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from threading import Lock, Thread
-from typing import Optional
+from typing import Iterator, Optional
 
 import joblib
 import numpy as np
-from fastapi import FastAPI, File, HTTPException, Request, Response, UploadFile
-from fastapi.responses import FileResponse
+from fastapi import BackgroundTasks, FastAPI, File, HTTPException, Request, Response, UploadFile
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps
 
@@ -254,19 +256,44 @@ def _measure_sharpness(image: Image.Image) -> dict:
     }
 
 
-def _read_upload(raw: bytes) -> Image.Image:
+def _read_upload_with_jpeg(raw: bytes) -> tuple[Image.Image, bytes]:
+    """Decode upload bytes and avoid redundant JPEG re-encoding when already clean & compact."""
     if len(raw) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail="Ukuran gambar melebihi 10 MB.")
 
     try:
-        image = Image.open(io.BytesIO(raw))
-        image = ImageOps.exif_transpose(image).convert("RGB")
+        opened = Image.open(io.BytesIO(raw))
+        orig_format = (opened.format or "").upper()
+        exif_orientation = 1
+        try:
+            exif_orientation = int(opened.getexif().get(274, 1))
+        except Exception:
+            exif_orientation = 1
+        orig_mode = opened.mode
+        orig_size = opened.size
+
+        image = ImageOps.exif_transpose(opened).convert("RGB")
     except Exception as exc:
         raise HTTPException(status_code=400, detail="File tidak dikenali sebagai gambar.") from exc
 
-    image.thumbnail((MAX_IMAGE_SIDE, MAX_IMAGE_SIDE), Image.Resampling.LANCZOS)
-    return image
+    needs_resize = max(image.width, image.height) > MAX_IMAGE_SIDE
+    if needs_resize:
+        image.thumbnail((MAX_IMAGE_SIDE, MAX_IMAGE_SIDE), Image.Resampling.LANCZOS)
 
+    can_reuse_raw = (
+        orig_format == "JPEG"
+        and orig_mode == "RGB"
+        and exif_orientation == 1
+        and not needs_resize
+        and orig_size == image.size
+    )
+    jpeg_bytes = raw if can_reuse_raw else _encode_jpeg(image)
+    return image, jpeg_bytes
+
+
+def _read_upload(raw: bytes) -> Image.Image:
+    image, _ = _read_upload_with_jpeg(raw)
+    return image
 
 def _predict(image: Image.Image, model_key: Optional[str] = None) -> dict:
     active_key = _resolve_model_key(model_key)
@@ -703,6 +730,8 @@ def _jpeg_data_url(jpeg_bytes: bytes) -> str:
 ESP32_API_KEY = os.getenv("ESP32_API_KEY", "").strip()
 ESP32_ONLINE_TTL_SEC = 35.0
 ESP32_HISTORY_LIMIT = 500
+ESP32_LIVE_FRAME_TTL_SEC = 1.5
+ESP32_LED_RESEND_SEC = 10.0
 
 _esp32_lock = Lock()
 _esp32_capture_seq = 0
@@ -712,6 +741,8 @@ _esp32_global_trigger = False
 _esp32_devices: dict[str, dict] = {}
 _esp32_latest: dict | None = None
 _esp32_history: deque[dict] = deque(maxlen=ESP32_HISTORY_LIMIT)
+_esp32_live_frames: dict[str, dict] = {}
+_esp32_last_led: dict[str, tuple[str, float]] = {}
 _capture_images: dict[int, dict[str, bytes]] = {}
 _capture_order: deque[int] = deque()
 CAPTURE_IMAGE_LIMIT = 40
@@ -982,6 +1013,19 @@ def _encode_jpeg(image: Image.Image, quality: int = 82) -> bytes:
     return buf.getvalue()
 
 
+def _cache_live_frame(base_url: str, jpeg_bytes: bytes, device_id: Optional[str] = None) -> None:
+    with _esp32_lock:
+        _esp32_live_frames[base_url] = {"bytes": jpeg_bytes, "ts": time.monotonic(), "device_id": device_id}
+
+
+def _get_fresh_live_frame(base_url: str, max_age: float = ESP32_LIVE_FRAME_TTL_SEC) -> Optional[tuple[bytes, Optional[str]]]:
+    with _esp32_lock:
+        entry = _esp32_live_frames.get(base_url)
+        if not entry or (time.monotonic() - float(entry["ts"])) > max_age:
+            return None
+        return entry["bytes"], entry.get("device_id")
+
+
 async def _extract_esp32_raw_image(request: Request) -> bytes:
     """Accept raw JPEG/image body (ideal for ESP32) OR multipart/form-data (`file`)."""
     content_type = (request.headers.get("content-type") or "").lower()
@@ -1118,25 +1162,21 @@ async def predict(file: UploadFile = File(...), model: Optional[str] = None, con
     raw = await file.read()
     if not raw:
         raise HTTPException(status_code=400, detail="File gambar kosong.")
-
-    image = _read_upload(raw)
-
+    image = await run_in_threadpool(_read_upload, raw)
     try:
-        result = _predict(image, model_key=model)
-        detection = _detect_objects(image, conf=conf, include_person_crops=False)
+        result = await run_in_threadpool(_predict, image, model)
+        detection = await run_in_threadpool(_detect_objects, image, conf=conf, include_person_crops=False)
     except HTTPException:
         raise
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:  # pragma: no cover - inference guard
         raise HTTPException(status_code=500, detail=f"Inferensi gagal: {exc}") from exc
-
     return {
         **result,
         "detection": detection,
         "annotated_image": _jpeg_data_url(_annotate_detection(image, detection)),
     }
-
 
 @app.get("/api/capture/{capture_id}/image")
 def capture_image(capture_id: int) -> Response:
@@ -1169,48 +1209,31 @@ def capture_annotated(capture_id: int) -> Response:
 
 @app.post("/api/esp32/predict")
 async def esp32_predict(request: Request) -> dict:
-    """Accept raw JPEG body or multipart upload from ESP32-S3 CAM and run Model 2.0."""
-    global _esp32_capture_seq, _esp32_latest
-
+    """Accept raw JPEG body or multipart upload from ESP32 and run inference."""
     _verify_esp32_key(request)
-
     raw = await _extract_esp32_raw_image(request)
     if not raw:
         raise HTTPException(status_code=400, detail="Payload gambar dari ESP32 kosong.")
-
-    image = _read_upload(raw)
-
+    image, _normalized_jpeg = await run_in_threadpool(_read_upload_with_jpeg, raw)
     model_key = request.query_params.get("model") or request.headers.get("x-model")
     try:
-        result = _predict(image, model_key=model_key)
-        detection = _detect_objects(image)
+        result = await run_in_threadpool(_predict, image, model_key)
+        detection = await run_in_threadpool(_detect_objects, image)
     except HTTPException:
         raise
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:  # pragma: no cover - inference guard
         raise HTTPException(status_code=500, detail=f"Inferensi gagal: {exc}") from exc
-
     device_id = (
         request.headers.get("x-device-id")
         or request.query_params.get("device_id")
         or "esp32-s3-cam"
     ).strip()[:64] or "esp32-s3-cam"
-    client_ip = (
-        request.headers.get("x-device-ip")
-        or (request.client.host if request.client else None)
-    )
+    client_ip = request.headers.get("x-device-ip") or (request.client.host if request.client else None)
     rssi = _parse_optional_int(request.headers.get("x-wifi-rssi") or request.query_params.get("rssi"))
     board = (request.headers.get("x-board") or request.query_params.get("board") or "").strip()[:64] or None
-
-    _touch_esp32_device(
-        device_id,
-        ip=client_ip,
-        rssi=rssi,
-        board=board,
-        clear_trigger=True,
-    )
-
+    _touch_esp32_device(device_id, ip=client_ip, rssi=rssi, board=board, clear_trigger=True)
     payload = _record_capture(
         source="esp32",
         device_id=device_id,
@@ -1220,7 +1243,6 @@ async def esp32_predict(request: Request) -> dict:
         trigger="push",
     )
     return {**payload, "device_id": device_id}
-
 
 @app.post("/api/esp32/heartbeat")
 async def esp32_heartbeat(request: Request) -> dict:
@@ -1368,6 +1390,8 @@ def esp32_latest_image() -> Response:
 ESP32_UDP_DISCOVERY_PORT = int(os.getenv("ESP32_UDP_DISCOVERY_PORT", "4210"))
 ESP32_DEFAULT_AP_URL = "http://192.168.4.1"
 ESP32_DEFAULT_MDNS_URL = "http://shoesense-cam.local"
+ESP32_DEFAULT_STREAM_PORT = 81
+MJPEG_BOUNDARY = b"frame"
 
 
 def _normalize_esp32_url(raw_url: str) -> str:
@@ -1526,31 +1550,183 @@ def esp32_camera_status(url: str) -> dict:
     return status
 
 
-@app.get("/api/esp32/camera/snapshot")
-def esp32_camera_snapshot(url: str) -> Response:
-    """Proxy a fresh JPEG snapshot from the ESP32-S3 CAM server."""
-    base_url = _normalize_esp32_url(url)
-    try:
-        raw, _ = _http_get_bytes(f"{base_url}/capture", timeout=6.0)
-    except Exception as exc:
-        raise HTTPException(
-            status_code=502,
-            detail=f"Gagal mengambil foto dari ESP32 ({base_url}): {exc}",
-        ) from exc
-
-    if not raw:
-        raise HTTPException(status_code=502, detail="ESP32 mengembalikan gambar kosong.")
-
-    return Response(
-        content=raw,
-        media_type="image/jpeg",
-        headers={"Cache-Control": "no-store"},
+def _make_mjpeg_part(jpeg_bytes: bytes) -> bytes:
+    return (
+        b"--" + MJPEG_BOUNDARY + b"\r\n"
+        b"Content-Type: image/jpeg\r\n"
+        b"Content-Length: " + str(len(jpeg_bytes)).encode("ascii") + b"\r\n\r\n"
+        + jpeg_bytes + b"\r\n"
     )
 
 
+def _iter_native_mjpeg(base_url: str, stream_port: int) -> Iterator[bytes]:
+    """Relay native ESP32 port-81 MJPEG stream while caching the latest JPEG in RAM."""
+    parsed = urllib.parse.urlparse(base_url)
+    host = parsed.hostname or ""
+    conn_cls = http.client.HTTPSConnection if parsed.scheme == "https" else http.client.HTTPConnection
+    conn = conn_cls(host, stream_port, timeout=3.0)
+    try:
+        conn.request("GET", "/stream", headers={"User-Agent": "ShoeSense-FastAPI/2.1"})
+        resp = conn.getresponse()
+        if resp.status != 200:
+            return
+
+        device_id = resp.getheader("X-Device-Id") or host
+        buf = bytearray()
+        while True:
+            chunk = resp.read(8192)
+            if not chunk:
+                break
+            buf.extend(chunk)
+
+            # Extract complete JPEG frames (SOI 0xFFD8 .. EOI 0xFFD9)
+            while True:
+                start = buf.find(b"\xff\xd8")
+                if start < 0:
+                    if len(buf) > 2:
+                        del buf[:-2]
+                    break
+                if start > 0:
+                    del buf[:start]
+                end = buf.find(b"\xff\xd9", 2)
+                if end < 0:
+                    if len(buf) > 512 * 1024:
+                        buf.clear()
+                    break
+
+                frame = bytes(buf[: end + 2])
+                del buf[: end + 2]
+                _cache_live_frame(base_url, frame, device_id=device_id)
+                yield _make_mjpeg_part(frame)
+    finally:
+        conn.close()
+
+
+def _iter_snapshot_mjpeg(base_url: str) -> Iterator[bytes]:
+    """Fallback lightweight MJPEG relay for legacy ESP32 firmware without port-81 /stream."""
+    parsed = urllib.parse.urlparse(base_url)
+    host = parsed.hostname or ""
+    port = parsed.port or (443 if parsed.scheme == "https" else 80)
+    conn_cls = http.client.HTTPSConnection if parsed.scheme == "https" else http.client.HTTPConnection
+    conn: Optional[http.client.HTTPConnection] = None
+    consecutive_errors = 0
+
+    try:
+        while consecutive_errors < 5:
+            try:
+                if conn is None:
+                    conn = conn_cls(host, port, timeout=4.0)
+                conn.request(
+                    "GET",
+                    "/capture",
+                    headers={"User-Agent": "ShoeSense-FastAPI/2.1", "Connection": "keep-alive"},
+                )
+                resp = conn.getresponse()
+                data = resp.read()
+                if resp.status == 200 and data:
+                    consecutive_errors = 0
+                    device_id = resp.getheader("X-Device-Id") or host
+                    _cache_live_frame(base_url, data, device_id=device_id)
+                    yield _make_mjpeg_part(data)
+                else:
+                    consecutive_errors += 1
+                    conn.close()
+                    conn = None
+            except Exception:
+                consecutive_errors += 1
+                if conn is not None:
+                    try:
+                        conn.close()
+                    except Exception:
+                        pass
+                    conn = None
+                time.sleep(0.2)
+                continue
+
+            time.sleep(0.04)
+    finally:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
+
+
+def _esp32_mjpeg_generator(base_url: str, stream_port: int = ESP32_DEFAULT_STREAM_PORT) -> Iterator[bytes]:
+    """Try native ESP32 MJPEG stream first, transparently fall back to fast /capture loop."""
+    yielded_any = False
+    try:
+        for part in _iter_native_mjpeg(base_url, stream_port):
+            yielded_any = True
+            yield part
+    except (GeneratorExit, BrokenPipeError, ConnectionResetError):
+        return
+    except Exception:
+        pass
+
+    if not yielded_any:
+        try:
+            yield from _iter_snapshot_mjpeg(base_url)
+        except (GeneratorExit, BrokenPipeError, ConnectionResetError):
+            return
+
+
+def _notify_esp32_led(base_url: str, is_messy: bool) -> None:
+    """Send non-blocking LED update to ESP32, deduplicating identical states within 10s."""
+    led_state = "messy" if is_messy else "clean"
+    now = time.monotonic()
+    with _esp32_lock:
+        prev = _esp32_last_led.get(base_url)
+        if prev and prev[0] == led_state and (now - prev[1]) < ESP32_LED_RESEND_SEC:
+            return
+        _esp32_last_led[base_url] = (led_state, now)
+
+    try:
+        _http_get_bytes(f"{base_url}/led?state={led_state}", timeout=1.2)
+    except Exception:
+        with _esp32_lock:
+            _esp32_last_led.pop(base_url, None)
+
+
+@app.get("/api/esp32/camera/stream")
+def esp32_camera_stream(url: str, stream_port: int = ESP32_DEFAULT_STREAM_PORT) -> StreamingResponse:
+    """Proxy the ESP32 MJPEG stream, falling back to repeated snapshots."""
+    base_url = _normalize_esp32_url(url)
+    safe_port = stream_port if 1 <= stream_port <= 65535 else ESP32_DEFAULT_STREAM_PORT
+    return StreamingResponse(
+        _esp32_mjpeg_generator(base_url, safe_port),
+        media_type=f"multipart/x-mixed-replace; boundary={MJPEG_BOUNDARY.decode('ascii')}",
+        headers={"Cache-Control": "no-store, no-cache, must-revalidate", "X-Accel-Buffering": "no"},
+    )
+
+
+@app.get("/api/esp32/camera/snapshot")
+def esp32_camera_snapshot(url: str) -> Response:
+    """Proxy a fresh JPEG, reusing a recent frame from the live stream when possible."""
+    base_url = _normalize_esp32_url(url)
+    cached = _get_fresh_live_frame(base_url, max_age=0.6)
+    if cached is not None:
+        raw = cached[0]
+    else:
+        try:
+            raw, _ = _http_get_bytes(f"{base_url}/capture", timeout=6.0)
+        except Exception as exc:
+            raise HTTPException(
+                status_code=502,
+                detail=f"Gagal mengambil foto dari ESP32 ({base_url}): {exc}",
+            ) from exc
+    if not raw:
+        raise HTTPException(status_code=502, detail="ESP32 mengembalikan gambar kosong.")
+    return Response(content=raw, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
 @app.post("/api/esp32/camera/analyze")
-async def esp32_camera_analyze(request: Request, url: Optional[str] = None) -> dict:
-    """Pull a fresh JPEG from ESP32-S3 CAM, run Pure YOLO detection + shoe classifier, update LED."""
+async def esp32_camera_analyze(
+    request: Request,
+    background_tasks: BackgroundTasks,
+    url: Optional[str] = None,
+) -> dict:
+    """Analyze the freshest available frame without blocking the event loop."""
     body: dict = {}
     if "application/json" in (request.headers.get("content-type") or "").lower():
         try:
@@ -1559,30 +1735,39 @@ async def esp32_camera_analyze(request: Request, url: Optional[str] = None) -> d
                 body = parsed
         except Exception:
             body = {}
-
     raw_url = url or str(body.get("url") or "")
     notify_led = bool(body.get("notify_led", True))
+    prefer_live = bool(body.get("prefer_live", True))
     trigger_mode = str(body.get("trigger") or "manual").strip()[:32] or "manual"
     model_key = str(body.get("model") or request.query_params.get("model") or "").strip() or None
     conf = float(body.get("conf") or PERSON_CONF_DEFAULT)
     base_url = _normalize_esp32_url(raw_url)
 
-    try:
-        raw, resp_headers = _http_get_bytes(f"{base_url}/capture", timeout=8.0)
-    except Exception as exc:
-        raise HTTPException(
-            status_code=502,
-            detail=f"Gagal mengambil foto dari ESP32 ({base_url}): {exc}",
-        ) from exc
-
+    raw: bytes = b""
+    device_id_hdr: Optional[str] = None
+    frame_source = "capture"
+    if prefer_live:
+        cached = _get_fresh_live_frame(base_url, max_age=ESP32_LIVE_FRAME_TTL_SEC)
+        if cached is not None:
+            raw, device_id_hdr = cached
+            frame_source = "live_stream"
+    if not raw:
+        try:
+            raw, resp_headers = await run_in_threadpool(_http_get_bytes, f"{base_url}/capture", 8.0)
+            device_id_hdr = resp_headers.get("x-device-id")
+        except Exception as exc:
+            raise HTTPException(
+                status_code=502,
+                detail=f"Gagal mengambil foto dari ESP32 ({base_url}): {exc}",
+            ) from exc
     if not raw:
         raise HTTPException(status_code=502, detail="ESP32 mengembalikan gambar kosong.")
-
-    image = _read_upload(raw)
-
+    image, _normalized_jpeg = await run_in_threadpool(_read_upload_with_jpeg, raw)
     try:
-        result = _predict(image, model_key=model_key)
-        detection = _detect_objects(image, conf=conf, include_person_crops=False)
+        result = await run_in_threadpool(_predict, image, model_key)
+        detection = await run_in_threadpool(
+            _detect_objects, image, conf=conf, include_person_crops=False
+        )
     except HTTPException:
         raise
     except RuntimeError as exc:
@@ -1590,20 +1775,9 @@ async def esp32_camera_analyze(request: Request, url: Optional[str] = None) -> d
     except Exception as exc:  # pragma: no cover - inference guard
         raise HTTPException(status_code=500, detail=f"Inferensi gagal: {exc}") from exc
 
-    pred_key = result["prediction"]["key"]
-    is_messy = pred_key == "berantakan"
-    device_id = (resp_headers.get("x-device-id") or urllib.parse.urlparse(base_url).hostname or "esp32-s3-cam").strip()[:64]
-
-    if notify_led:
-        led_state = "messy" if is_messy else "clean"
-        try:
-            _http_get_bytes(f"{base_url}/led?state={led_state}", timeout=1.2)
-        except Exception:
-            pass
-
     parsed_host = urllib.parse.urlparse(base_url).hostname
-    _touch_esp32_device(device_id, ip=parsed_host, board="ESP32-S3 CAM (Universal)")
-
+    device_id = (device_id_hdr or parsed_host or "esp32-s3-cam").strip()[:64]
+    _touch_esp32_device(device_id, ip=parsed_host, board="ESP32-CAM (Universal)")
     payload = _record_capture(
         source="esp32",
         device_id=device_id,
@@ -1612,7 +1786,9 @@ async def esp32_camera_analyze(request: Request, url: Optional[str] = None) -> d
         detection=detection,
         trigger=trigger_mode,
     )
-    return {**payload, "camera_url": base_url}
+    if notify_led:
+        background_tasks.add_task(_notify_esp32_led, base_url, payload["is_messy"])
+    return {**payload, "camera_url": base_url, "frame_source": frame_source}
 
 
 # ---------------------------------------------------------------------------

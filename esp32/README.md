@@ -77,13 +77,14 @@ Firmware ini **tidak membutuhkan library pihak ketiga** (hanya paket board **esp
 
 ## 3. Daftar Endpoint
 
-### Endpoint pada ESP32-S3 CAM (Port 80 + UDP 4210)
+### Endpoint pada ESP32-S3 CAM (Port 80 + Stream Port 81 + UDP 4210)
 | Protocol / Path | Fungsi |
 | :--- | :--- |
 | `GET /` | Halaman info IP + pratinjau kamera + form ganti Wi-Fi kelas (disimpan ke NVS) |
-| `GET /status` | JSON status perangkat (device_id, IP STA, IP AP, RSSI, hostname, kamera) |
-| `GET /capture` | Ambil 1 foto JPEG segar dari kamera OV2640 |
-| `GET /led?state=messy\|clean` | Nyalakan/matikan LED peringatan (dan buzzer opsional) berdasarkan prediksi |
+| `GET /status` | JSON status perangkat (device_id, IP STA, IP AP, RSSI, hostname, stream_port, kamera) |
+| `GET /capture` | Ambil 1 foto JPEG segar (anti-stale frame) dari kamera OV2640/OV3660 |
+| `GET :81/stream` | MJPEG Live Stream terpisah (`esp_http_server`) untuk pratinjau real-time tanpa memblokir port 80 |
+| `GET /led?state=messy\|clean` | Nyalakan/matikan LED peringatan (dan buzzer non-blocking opsional) berdasarkan prediksi |
 | `UDP :4210` (`SHOESENSE_DISCOVER`) | Balas informasi perangkat untuk fitur **Cari Otomatis** |
 
 ### Endpoint pada Backend FastAPI Laptop (`webapp/app.py`)
@@ -91,8 +92,9 @@ Firmware ini **tidak membutuhkan library pihak ketiga** (hanya paket board **esp
 | :--- | :--- | :--- |
 | `GET` | `/api/esp32/discover` | Mencari ESP32 aktif via UDP broadcast, AP `192.168.4.1`, dan `shoesense-cam.local` |
 | `GET` | `/api/esp32/camera/status?url=...` | Cek status & telemetri kamera ESP32 |
+| `GET` | `/api/esp32/camera/stream?url=...` | Proxy live MJPEG stream (`:81/stream` + fallback `/capture`) sekaligus cache frame di RAM |
 | `GET` | `/api/esp32/camera/snapshot?url=...` | Proxy pratinjau foto JPEG langsung dari ESP32 |
-| `POST` | `/api/esp32/camera/analyze` | Tarik foto dari ESP32 → inferensi Model 2.0 → update LED ESP32 & riwayat |
+| `POST` | `/api/esp32/camera/analyze` | Analisis frame ESP32 (0 ms dari cache live stream / fallback `/capture`) + update LED non-blocking |
 
 ---
 
