@@ -1,6 +1,8 @@
 # 03 — Shotlist & Timeline Remotion
 
-**Komposisi:** `MataKeduaUntukLab` • 1920×1080 • 30 fps • 8.700 frame (4:50)
+> **REVISI:** dokumen ini ditulis **sebelum skit ditambahkan**. Urutan & durasi resmi kini ada di [`09-timeline-dan-integrasi-skit.md`](./09-timeline-dan-integrasi-skit.md) (target **5:11**, ada skit `S01B_Skit` 60 detik setelah title card). Detail animasi scene S04–S09 di bawah tetap dipakai; abaikan timecode lamanya.
+
+**Komposisi:** `MataKeduaUntukLab` • 1920×1080 • 30 fps • 8.700 frame (4:50 — **lama**)
 Semua timecode = `detik × 30`. Setelah audio asli direkam, ukur durasi tiap segmen dan update `src/timings.ts`; geser `from` scene berikutnya secara berantai.
 
 ## Ringkasan Timeline

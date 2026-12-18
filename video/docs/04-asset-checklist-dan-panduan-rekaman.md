@@ -2,14 +2,18 @@
 
 Semua aset diletakkan di `video/public/` dan diakses Remotion lewat `staticFile('...')`.
 
+> **Catatan FULL AI untuk skit:** dokumen ini untuk footage & suara asli **Raffi/Hendrik/Riel** di babak penjelasan (mulai 1:20). Skit `S01B_Skit` (0:20–1:20) **tidak direkam tim** — karakter & latar dari image AI, dialog dari TTS AI. Lihat [`06`](./06-skenario-skit.md) & [`11`](./11-pipeline-full-ai-tts-karakter.md).
+
 ```text
 video/public/
 ├── footage/                  # klip video asli (A-roll, B-roll, demo)
 ├── audio/                    # audio master per segmen (.wav/.mp3)
+│   └── skit/                 # hasil TTS AI per kalimat (bukan rekaman tim)
+├── skit/                     # aset karakter/latar/properti AI untuk skit
 ├── dataset/                  # kurasi thumbnail foto asli & simulasi
 ├── screenshots/              # screenshot webapp / UI
 ├── graphics/                 # logo, ikon, background (jika ada)
-└── music/                    # musik latar bebas royalti
+└── music/                    # musik latar bebas royalti + sfx/
 ```
 
 ---
@@ -121,6 +125,8 @@ Salin **kurasi** (jangan semua 194 + 948 file) ke `video/public/dataset/` agar r
 ## 6. Checklist Akhir Sebelum Implementasi Remotion
 
 - [ ] Semua audio per segmen (9 file) sudah ada & bisa diputar jernih
+- [ ] **Skit (full AI):** file TTS per kalimat sudah digenerate & dicek lafalnya, durasi masuk `skitAudioManifest.json`
+- [ ] **Skit (full AI):** karakter & latar hasil image AI sudah final, teks/UI (papan nama, chat, mission card) dibuat di Remotion
 - [ ] Semua A-roll footage sudah ada (minimal Raffi S02, Hendrik S04/S05, Riel S06/S08)
 - [ ] B-roll rak berantakan & rapi sudah ada
 - [ ] Screen recording demo webapp / Jaga Lab sudah ada

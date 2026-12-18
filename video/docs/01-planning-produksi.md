@@ -1,5 +1,7 @@
 # 01 — Planning Produksi
 
+> **REVISI (skit ditambahkan):** setelah title card kini ada **skit animasi 60 detik** (`S01B_Skit`) yang menceritakan Hendrik, Pak Mul, dan asal-usul proyek. Lihat `06`–`10`. **Timeline resmi mengikuti `09-timeline-dan-integrasi-skit.md`** (target 5:11; opsi 4:55 tersedia), bukan tabel struktur di bawah.
+
 ## 1. Tujuan Video
 
 Video ini bukan sekadar demo produk, tapi **presentasi utuh proyek** yang menjelaskan:

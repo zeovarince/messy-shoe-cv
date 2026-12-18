@@ -1,6 +1,8 @@
 # 02 — Skrip Lengkap per Scene
 
-> **Total target: 4:50 (290 detik).** Timecode adalah panduan; sesuaikan setelah rekaman asli jadi.
+> **REVISI (skit ditambahkan):** skrip di bawah adalah versi **sebelum skit**. Setelah title card kini ada skit animasi 60 detik (`S01B_Skit`) — naskahnya di [`06-skenario-skit.md`](./06-skenario-skit.md). Bagian **S02 & S03 versi baru (lebih pendek)** ada di [`09-timeline-dan-integrasi-skit.md`](./09-timeline-dan-integrasi-skit.md). Skrip S04–S09 di bawah tetap dipakai.
+>
+> **Total target versi skit: 5:11 (311 detik).** Timecode adalah panduan; sesuaikan setelah rekaman asli jadi.
 >
 > **Legenda:**
 > `[ON-CAM]` = tampil di kamera (A-roll) • `[VO]` = suara saja di atas animasi/footage • `[CUTAWAY]` = B-roll footage tanpa muka • `[HANDOFF]` = kalimat perpindahan ke pembicara berikutnya
