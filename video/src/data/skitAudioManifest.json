@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-18T04:47:46+00:00",
+  "generatedAt": "2026-12-20T04:32:56+00:00",
   "provider": "edge",
-  "totalSpeechSec": 48.84,
-  "totalFileDurationSec": 61.224,
+  "totalSpeechSec": 51.28,
+  "totalFileDurationSec": 65.712,
   "lines": {
     "hendrik_b2_l1": {
       "file": "audio/skit/skit_hendrik_b2_l1.mp3",
@@ -76,63 +76,83 @@
     },
     "pakmul_b5_l1": {
       "file": "audio/skit/skit_pakmul_b5_l1.mp3",
-      "durationSec": 5.904,
-      "speechStartSec": 0.14,
-      "speechEndSec": 5.18,
-      "speechDurationSec": 5.04,
+      "durationSec": 5.664,
+      "speechStartSec": 0.16,
+      "speechEndSec": 4.98,
+      "speechDurationSec": 4.82,
       "speaker": "pakmul",
       "beat": 5,
-      "text": "Kamu anak PSD, kan? Hukumannya bukan push-up, kamu yang bikin sistemnya."
+      "text": "Riel, Raffi, sini. Kelompok PSD-nya Hendrik, kan?"
     },
-    "hendrik_b5_l1": {
-      "file": "audio/skit/skit_hendrik_b5_l1.mp3",
-      "durationSec": 2.4,
-      "speechStartSec": 0.16,
-      "speechEndSec": 1.58,
-      "speechDurationSec": 1.42,
-      "speaker": "hendrik",
+    "riel_b5_l1": {
+      "file": "audio/skit/skit_riel_b5_l1.mp3",
+      "durationSec": 2.088,
+      "speechStartSec": 0.24,
+      "speechEndSec": 1.28,
+      "speechDurationSec": 1.04,
+      "speaker": "riel",
       "beat": 5,
-      "text": "Sistem apa, Pak?"
+      "text": "Iya, Pak."
     },
     "pakmul_b5_l2": {
       "file": "audio/skit/skit_pakmul_b5_l2.mp3",
-      "durationSec": 7.872,
-      "speechStartSec": 0.12,
-      "speechEndSec": 7.18,
-      "speechDurationSec": 7.06,
+      "durationSec": 4.752,
+      "speechStartSec": 0.14,
+      "speechEndSec": 4.06,
+      "speechDurationSec": 3.92,
       "speaker": "pakmul",
       "beat": 5,
-      "text": "Sistem yang bisa lihat rak ini, tahu kapan berantakan. Kamera, AI, notifikasi, terserah kamu."
+      "text": "Ini bukan hukuman. Kelompok kalian yang saya pilih bangun sistemnya."
     },
-    "hendrik_b5_l2": {
-      "file": "audio/skit/skit_hendrik_b5_l2.mp3",
-      "durationSec": 3.792,
-      "speechStartSec": 0.22,
-      "speechEndSec": 3.08,
-      "speechDurationSec": 2.86,
-      "speaker": "hendrik",
+    "raffi_b5_l1": {
+      "file": "audio/skit/skit_raffi_b5_l1.mp3",
+      "durationSec": 2.544,
+      "speechStartSec": 0.18,
+      "speechEndSec": 1.66,
+      "speechDurationSec": 1.48,
+      "speaker": "raffi",
       "beat": 5,
-      "text": "Oke, Pak. Saya coba."
+      "text": "Sistem apa, Pak?"
     },
     "pakmul_b5_l3": {
       "file": "audio/skit/skit_pakmul_b5_l3.mp3",
-      "durationSec": 5.28,
-      "speechStartSec": 0.16,
-      "speechEndSec": 4.58,
-      "speechDurationSec": 4.42,
+      "durationSec": 7.896,
+      "speechStartSec": 0.12,
+      "speechEndSec": 7.2,
+      "speechDurationSec": 7.08,
       "speaker": "pakmul",
       "beat": 5,
-      "text": "Bukan coba. Selesaikan. Mulai dari data."
+      "text": "Sistem yang bisa lihat rak ini, tahu kapan berantakan. Kamera, AI, notifikasi—terserah kalian."
     },
-    "hendrik_b5_l3": {
-      "file": "audio/skit/skit_hendrik_b5_l3.mp3",
-      "durationSec": 1.944,
+    "hendrik_b5_l2": {
+      "file": "audio/skit/skit_hendrik_b5_l2.mp3",
+      "durationSec": 2.304,
       "speechStartSec": 0.16,
-      "speechEndSec": 1.24,
-      "speechDurationSec": 1.08,
+      "speechEndSec": 1.5,
+      "speechDurationSec": 1.34,
       "speaker": "hendrik",
       "beat": 5,
-      "text": "Mulai dari data..."
+      "text": "Kami sanggup, Pak."
+    },
+    "pakmul_b5_l4": {
+      "file": "audio/skit/skit_pakmul_b5_l4.mp3",
+      "durationSec": 4.392,
+      "speechStartSec": 0.16,
+      "speechEndSec": 3.7,
+      "speechDurationSec": 3.54,
+      "speaker": "pakmul",
+      "beat": 5,
+      "text": "Bagus. Selesaikan, mulai dari data."
+    },
+    "raffi_b5_l2": {
+      "file": "audio/skit/skit_raffi_b5_l2.mp3",
+      "durationSec": 2.04,
+      "speechStartSec": 0.18,
+      "speechEndSec": 1.28,
+      "speechDurationSec": 1.1,
+      "speaker": "raffi",
+      "beat": 5,
+      "text": "Mulai dari data."
     },
     "raffi_b6_l1": {
       "file": "audio/skit/skit_raffi_b6_l1.mp3",

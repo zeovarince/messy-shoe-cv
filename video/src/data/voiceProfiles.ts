@@ -4,7 +4,7 @@
 import voiceProfilesJson from './voiceProfiles.json';
 
 export type TtsProvider = 'edge' | 'elevenlabs' | 'openai';
-export type SpeakerId = 'hendrik' | 'pakmul' | 'dosenlain' | 'raffi';
+export type SpeakerId = 'hendrik' | 'pakmul' | 'dosenlain' | 'riel' | 'raffi';
 
 export type EdgeVoiceProfile = {
   voice: string;
@@ -46,7 +46,7 @@ export type VoiceProfilesFile = {
 
 export const VOICE_PROFILES = voiceProfilesJson as unknown as VoiceProfilesFile;
 
-export const SPEAKER_IDS: SpeakerId[] = ['hendrik', 'pakmul', 'dosenlain', 'raffi'];
+export const SPEAKER_IDS: SpeakerId[] = ['hendrik', 'pakmul', 'dosenlain', 'riel', 'raffi'];
 
 export const getVoiceProfile = <P extends TtsProvider>(
   speaker: SpeakerId,

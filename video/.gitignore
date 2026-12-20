@@ -1,0 +1,4 @@
+node_modules/
+
+# Hasil render (MP4 besar) — jangan di-commit
+out/

@@ -1,0 +1,25 @@
+{
+  "lines": {
+    "s08_webcam": {
+      "file": "audio/edge-tuned/s08_webcam.mp3",
+      "durationSec": 6.456,
+      "speechStartSec": 0.12,
+      "speechEndSec": 5.68,
+      "speechDurationSec": 5.56
+    },
+    "s08_upload": {
+      "file": "audio/edge-tuned/s08_upload.mp3",
+      "durationSec": 7.776,
+      "speechStartSec": 0.16,
+      "speechEndSec": 6.98,
+      "speechDurationSec": 6.82
+    },
+    "s08_night": {
+      "file": "audio/edge-tuned/s08_night.mp3",
+      "durationSec": 10.416,
+      "speechStartSec": 0.16,
+      "speechEndSec": 9.64,
+      "speechDurationSec": 9.48
+    }
+  }
+}

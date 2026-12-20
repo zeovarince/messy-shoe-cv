@@ -1,8 +1,12 @@
 # 08 — Karakter & Aset Visual Skit
 
 > **KEPUTUSAN: FULL AI.** Karakter, latar, dan properti digenerate dengan **image AI** (lalu dirapikan/dirig), semua suara memakai **TTS AI**, animasi di Remotion. Prompt lengkap, provider TTS, dan pipeline ada di [`11-pipeline-full-ai-tts-karakter.md`](./11-pipeline-full-ai-tts-karakter.md).
+>
+> **Karakter dari foto (20 Des):** wajah **Hendrik, Riel, Raffi** dibuat dari **foto asli** mereka agar tidak berbeda jauh — prompt siap pakai ada di [`prompts/prompt-karakter-dari-foto.md`](./prompts/prompt-karakter-dari-foto.md). **Pak Mul** tetap memakai konsep `pakmul_sheet.jpg`; latar memakai `lab_sister_bg.jpg`.
+>
+> **Skenario:** Pak Mul menegur Hendrik, lalu memanggil **kelompok Hendrik (Hendrik, Riel, Raffi)** dan menugaskan mereka membangun sistem — **bukan hukuman**, kesannya kepercayaan/kesempatan.
 
-Dokumen ini menjawab: **"karakter-karakternya sebaiknya bagaimana?"** — mulai dari gaya animasi, desain tokoh, properti, sampai spesifikasi aset untuk Remotion.
+Dokumen ini menjawab: **"karakter-karakternya sebaiknya bagaimana?"** — mulai dari gaya animasi, desain tokoh, properti, sampai spesifikasi aset untuk Remotion. Durasi skit aktual 63,90 dtk / 1.917 frame (global 0:20.00–1:23.90).
 
 ---
 
@@ -14,7 +18,7 @@ Dokumen ini menjawab: **"karakter-karakternya sebaiknya bagaimana?"** — mulai 
 | **B. Live-action skit + overlay** | Tim berakting direkam, Remotion menimpa efek komik/HUD | Cepat syuting, autentik, ekspresi nyata | Perlu lokasi, lighting, continuity, akting; gaya bercampur dengan animasi lain | Ingin cepat & nyaman tampil di kamera |
 | **C. Motion comic / semi-animasi** | Panel ilustrasi + camera pan/zoom + mouth flap terbatas | Paling cepat dari sisi animasi, tetap bergaya | Gerakan terbatas, terasa seperti komik bergerak | Waktu produksi sangat sempit |
 
-**Keputusan:** **Opsi A — animasi 2D flat vector dengan aset AI.** Video ini sudah memakai animasi Remotion sebagai bahasa visual utama, skit 2D membuat lelucon visual (sepatu terbang, lightbulb, mission card) lebih mudah, dan karakter + suara dibangkitkan AI (lihat `11`). Opsi B/C disimpan sebagai pembanding, tidak dipakai.
+**Keputusan:** **Opsi A — animasi 2D flat vector dengan aset AI.** Video ini sudah memakai animasi Remotion sebagai bahasa visual utama, skit 2D membuat lelucon visual (sepatu terbang, mission card, sparkle) lebih mudah, dan karakter + suara dibangkitkan AI (lihat `11`). Opsi B/C disimpan sebagai pembanding, tidak dipakai.
 
 **Gaya visual yang disarankan:**
 - Flat 2D, bentuk membulat, garis tipis gelap (2–3 px) atau tanpa outline.
@@ -22,22 +26,25 @@ Dokumen ini menjawab: **"karakter-karakternya sebaiknya bagaimana?"** — mulai 
 - Warna solid + 1 layer shadow lembut; tekstur grain halus di seluruh frame agar tidak terlalu "digital".
 - Ekspresi jelas dari jarak jauh (mata & alis besar, mulut sederhana).
 - Latar belakang bergaya ilustrasi bersih, bukan realistis.
+- **Wajah 3 mahasiswa (Hendrik, Riel, Raffi) harus tetap mirip foto asli** (bentuk wajah, alis, mata, hidung, bibir, rambut, kacamata bila ada) — hanya gayanya yang di-flat-kan, bukan identitasnya.
 
 ---
 
 ## 2. Desain Karakter
 
-### 2.1 Hendrik — Mahasiswa PSD
+> **Urutan tampil:** Hendrik (pelaku yang ditegur), **Riel** & **Raffi** (anggota kelompok yang dipanggil), Pak Mul (mentor). Riel & Raffi kini tokoh on-screen; Raffi sekaligus jembatan ke footage Raffi asli di S02.
+
+### 2.1 Hendrik — Mahasiswa PSD, anggota kelompok
 
 | Aspek | Detail |
 |---|---|
-| **Usia/penampilan** | 20–21 tahun, tinggi kurus, rambut hitam agak berantakan, tanpa kacamata (atau pakai kacamata jika akrab dengan aslinya) |
+| **Usia/penampilan** | 20–21 tahun, rambut hitam agak berantakan (sesuai foto — lihat `video/assets/photos/hendrik.jpg`) |
 | **Pakaian** | Hoodie navy `#2B3A67` dengan tali putih, chino abu `#3F4A5A`, sneakers putih `#F2F4F8` dengan sol coral `#FF5A5F`, tas ransel mustard `#F5C451`, lanyard kartu mahasiswa |
 | **Aksesori** | Earphone putih, gelas es teh, laptop 14", HP |
-| **Sifat** | Santai, buru-buru, sedikit cuek—tapi bukan nakal. Cepat belajar dan bangga dengan pekerjaannya. |
-| **Fungsi dramatis** | "Pelaku" yang relatable; penonton melihat dirinya sendiri. Perkembangannya: abai → malu → tertantang → termotivasi. |
+| **Sifat** | Santai, buru-buru, sedikit cuek—tapi bukan nakal. Malu saat ditegur, lalu terangkat saat kelompoknya dipercaya. |
+| **Fungsi dramatis** | "Pelaku" yang relatable; penonton melihat dirinya sendiri. Perkembangannya: abai → malu → menerima tanggung jawab bersama ("Kami sanggup, Pak."). |
 | **Warna aksen** | Navy + mustard; **coral hanya pada sol sepatu** (petunjuk visual "berantakan") |
-| **Suara** | Ceria, tempo agak cepat; menurun & pelan saat malu; tegas saat menerima tantangan |
+| **Suara** | Ceria, tempo agak cepat; menurun & pelan saat malu; tegas saat "Kami sanggup, Pak." |
 
 **Ekspresi wajib:**
 1. **Santai** — mata setengah tertutup, senyum kecil.
@@ -45,50 +52,98 @@ Dokumen ini menjawab: **"karakter-karakternya sebaiknya bagaimana?"** — mulai 
 3. **Malu** — alis naik, mata melihat ke bawah, pipi blush.
 4. **Gugup** — senyum canggung, keringat, tangan menggaruk kepala.
 5. **Tegas/termotivasi** — alis turun, mata fokus, mulut lurus, sparkle kecil.
-6. **Bingung** — kepala miring, tanda tanya.
+6. **Bingung/berpikir** — kepala miring, tanda tanya.
 
-**Pose penting:** berjalan santai (earphone), menendang sepatu, duduk di kursi putar, kaget menutup laptop, menunjuk diri sendiri, mengangguk, menoleh ke rak.
+**Pose penting:** berjalan santai (earphone), menendang sepatu, duduk di kursi putar, kaget menutup laptop, menunduk saat ditegur, menegakkan badan saat dipanggil, berkata "Kami sanggup, Pak.", menoleh ke rak.
 
 ---
 
-### 2.2 Pak Mul — Kepala Lab & Dosen PSD
+### 2.2 Riel — Mahasiswa PSD, anggota kelompok Hendrik ⭐ baru
 
 | Aspek | Detail |
 |---|---|
-| **Usia/penampilan** | 45–50 tahun, tinggi sedang, rambut rapi dengan sedikit uban di pelipis, kacamata hitam bulat/persegi, kumis tipis (opsional) |
+| **Usia/penampilan** | 20–21 tahun, postur sedang; rambut, wajah, kacamata/jidat sesuai foto `video/assets/photos/riel.jpg` |
+| **Pakaian** | Jaket kasual teal `#2F7F86` di atas kaos putih, chino charcoal `#334155`, sneakers putih dengan aksen teal `#2DD4A7`, membawa buku catatan/tablet kecil |
+| **Aksesori** | Buku catatan/tablet, tas selempang tipis (opsional), pulpen |
+| **Sifat** | Ceria, cepat paham, enerjik; sopan saat menjawab dosen, langsung siap saat tahu tugasnya |
+| **Fungsi dramatis** | Anggota kelompok yang menjawab "Iya, Pak." dan menunjukkan bahwa penugasan disambut dengan antusias, bukan ketakutan |
+| **Warna aksen** | Teal `#2F7F86` / `#2DD4A7` + putih; membawa energi "solusi/rapi" |
+| **Suara** | Pria muda ceria, tempo cepat; jawaban pendek dan sopan |
+
+**Ekspresi wajib:**
+1. **Netral/sopan** — senyum tipis, mata ramah.
+2. **Kaget/terkejut** — alis naik saat dipanggil.
+3. **Penasaran/berpikir** — kepala sedikit miring, mendengarkan.
+4. **Semangat** — mata berbinar, senyum lebar.
+5. **Tegas/siap** — mengangguk mantap, catat di buku.
+6. **Gugup ringan** — keringat kecil (opsional, untuk variasi).
+
+**Pose penting:** menghampiri saat dipanggil (datang dari kanan), menjawab "Iya, Pak.", berdiri di samping Hendrik, mengangguk cepat, mencatat di buku/tablet, tersenyum saat tahu tugasnya.
+
+---
+
+### 2.3 Raffi — Mahasiswa PSD, anggota kelompok Hendrik ⭐ baru
+
+| Aspek | Detail |
+|---|---|
+| **Usia/penampilan** | 20–21 tahun, postur sedang; rambut, bentuk wajah, kacamata/jidat sesuai foto `video/assets/photos/raffi.jpg` |
+| **Pakaian** | Overshirt kasual mustard/ochre `#E0A33E` di atas kaos putih, chino navy gelap `#1F2937`, sneakers putih dengan aksen navy, membawa folder/laptop sleeve |
+| **Aksesori** | Folder/laptop sleeve, jam tangan sederhana (opsional) |
+| **Sifat** | Penasaran, hangat, analitis; berani bertanya "Sistem apa, Pak?", lalu mantap "Mulai dari data." |
+| **Fungsi dramatis** | Anggota kelompok yang mempertanyakan detail tugas (bukan menolak) lalu menjadi jembatan ke penjelasan Raffi asli — match cut di akhir skit |
+| **Warna aksen** | Mustard `#E0A33E` + navy `#1F2937`; hangat & penasaran |
+| **Suara** | Pria muda hangat, tempo sedang; nada tanya naik saat "Sistem apa, Pak?"; mantap di "Mulai dari data." |
+
+**Ekspresi wajib:**
+1. **Netral/penasaran** — alis sedikit terangkat.
+2. **Kaget** — mata membesar saat dipanggil.
+3. **Curious** — kepala miring, menunjuk/bertanya.
+4. **Senyum hangat** — senyum ramah.
+5. **Tegas/mantap** — alis turun, menatap rak.
+6. **Berpikir** — tangan di dagu, mata ke atas.
+
+**Pose penting:** menghampiri saat dipanggil, bertanya "Sistem apa, Pak?" (tangan sedikit terangkat), menatap rak, mengangguk, "Mulai dari data.", close-up match cut ke Raffi asli.
+
+---
+
+### 2.4 Pak Mul — Kepala Lab & Dosen PSD
+
+| Aspek | Detail |
+|---|---|
+| **Usia/penampilan** | 45–50 tahun, tinggi sedang, rambut rapi dengan sedikit uban di pelipis, kacamata bulat/persegi, kumis tipis (opsional) |
 | **Pakaian** | Kemeja batik navy `#1E3A5F` dengan motif garis/grid halus (nods ke motif rak) aksen teal `#2DD4A7` & kuning `#F5C451`, celana hitam `#1F2937`, sepatu cokelat `#6B4F3A`, jam tangan, membawa clipboard/tablet |
 | **Aksesori** | Kacamata, clipboard kayu/tablet, ponsel, pulpen di saku |
 | **Sifat** | Tegas, bijak, tenang, sedikit lelah karena masalah berulang. Tidak pemarah; tegurannya membuat sadar, bukan takut. |
-| **Fungsi dramatis** | Mentor & pemicu proyek. "Hukuman" yang ia berikan sebenarnya bentuk kepercayaan. |
+| **Fungsi dramatis** | Mentor & pemicu proyek. **Penugasan** yang ia berikan kepada kelompok Hendrik adalah bentuk **kepercayaan/kesempatan**, bukan hukuman. |
 | **Warna aksen** | Navy batik + teal; hangat & berwibawa |
-| **Suara** | Rendah, lambat, artikulasi jelas; hangat di akhir; **tidak pernah membentak** |
+| **Suara** | Rendah, lambat, artikulasi jelas; hangat saat "Ini bukan hukuman..."; **tidak pernah membentak** |
 
 **Ekspresi wajib:**
 1. **Netral/tegas** — alis lurus, mulut datar.
 2. **Kecewa/lelah** — mata menutup, helaan napas, tangan ke pelipis.
 3. **Menegur** — alis turun sedikit, mata fokus, mulut terbuka tenang.
 4. **Berpikir** — mata ke samping, tangan di dagu.
-5. **Ide** — mata terbuka, lightbulb, senyum tipis.
-6. **Bangga/hangat** — senyum lembut, tangan di bahu.
+5. **Hangat/memberi kepercayaan** — senyum lembut, gestur terbuka.
+6. **Bangga** — senyum mantap, mengangguk, menepuk bahu (opsional).
 
-**Pose penting:** masuk membawa clipboard, berhenti melihat rak, menghela napas, mengetuk bahu, menunjuk rak, menunjukkan HP, menepuk bahu, tersenyum.
+**Pose penting:** masuk membawa clipboard, berhenti melihat rak, menghela napas, mengetuk bahu, menepuk bahu ringan, menoleh ke Riel & Raffi, gestur terbuka mempersilakan, menunjuk rak, menunjuk mission card, mengangguk bangga.
 
 ---
 
-### 2.3 Dosen Lain (Off-screen / Chat)
+### 2.5 Dosen Lain (Off-screen / Chat)
 
 | Aspek | Detail |
 |---|---|
 | **Kemunculan** | Hanya suara + chat bubble. Tidak perlu desain penuh. |
 | **Suara** | Perempuan/cepat/praktis (atau disesuaikan); nada sedikit kesal tapi sopan |
-| **Dialog** | "Mul, sepatu di Lab Sister berantakan lagi 🙏 Tolong ditertibkan." |
+| **Dialog** | "Mul, sepatu di Lab Sister berantakan lagi. Tolong ditertibkan." |
 | **Fungsi** | Menunjukkan tekanan eksternal & masalah berulang tanpa menambah adegan |
 | **Catatan** | Jangan gunakan nama dosen nyata tanpa izin; gunakan "Dosen lain" atau nama fiktif |
 
-### 2.4 Mahasiswa Latar (Opsional)
+### 2.6 Mahasiswa Latar (Opsional)
 
 - 2 figur tanpa dialog: satu berjalan lewat membawa laptop, satu duduk di PC.
-- Warna desaturasi (`#94A3B8`), tanpa detail wajah, agar fokus tetap ke Hendrik & Pak Mul.
+- Warna desaturasi (`#94A3B8`), tanpa detail wajah, agar fokus tetap ke empat karakter utama.
 - Bisa juga berupa siluet di balik jendela/koridor.
 
 ---
@@ -107,6 +162,24 @@ export const skitTheme = {
     sneaker: '#F2F4F8',
     sole: '#FF5A5F',
     backpack: '#F5C451',
+  },
+  riel: {
+    jacket: '#2F7F86',
+    jacketShadow: '#225E63',
+    shirt: '#F2F4F8',
+    pants: '#334155',
+    sneaker: '#F2F4F8',
+    sneakerAccent: '#2DD4A7',
+    notebook: '#F5C451',
+  },
+  raffi: {
+    overshirt: '#E0A33E',
+    overshirtShadow: '#B57F2A',
+    shirt: '#F2F4F8',
+    pants: '#1F2937',
+    sneaker: '#F2F4F8',
+    sneakerAccent: '#1F2937',
+    folder: '#3F4A5A',
   },
   pakMul: {
     batik: '#1E3A5F',
@@ -140,9 +213,10 @@ export const skitTheme = {
 
 **Aturan warna:**
 - Coral **hanya** untuk hal berantakan/konflik (sepatu, label `BERANTAKAN`, chat masalah).
-- Teal untuk rapi/solusi (slot rak, label `RAPI`, sistem).
-- Kuning untuk perhatian/ide/angka penting.
+- Teal untuk rapi/solusi (slot rak, label `RAPI`, sistem) — sekaligus aksen Riel.
+- Kuning untuk perhatian/ide/angka penting — tas Hendrik & overshirt Raffi.
 - Hindari terlalu banyak warna dalam satu frame; maksimal 3 warna aksen.
+- Warna kulit/rambut tiap karakter diambil dari foto referensi agar mirip aslinya.
 
 ---
 
@@ -163,12 +237,13 @@ export const skitTheme = {
 - Sepatu putih Hendrik (2 buah) — properti utama, harus konsisten.
 - Es teh plastik + sedotan.
 - Earphone putih.
-- Tas ransel mustard.
+- Tas ransel mustard (Hendrik).
+- Buku catatan/tablet (Riel), folder/laptop sleeve (Raffi).
 - Laptop + sticky note di layar.
 - Clipboard/tablet Pak Mul.
-- HP dengan chat bubble.
-- Mission card HUD.
-- Lightbulb ide.
+- HP dengan chat bubble (dosen lain + chat lama).
+- **Mission card HUD** (`PROYEK: Sistem Deteksi Kerapian Rak Sepatu`).
+- Lightbulb/sparkle ide (opsional).
 - Kursi putar.
 
 ### Penamaan file aset
@@ -176,21 +251,23 @@ export const skitTheme = {
 ```text
 video/public/skit/
 ├── characters/
-│   ├── hendrik/hendrik_neutral.svg, hendrik_shock.svg, ...
-│   ├── pakmul/pakmul_neutral.svg, pakmul_sigh.svg, ...
-│   └── rig/hendrik_parts.svg, pakmul_parts.svg   # layer terpisah untuk animasi
+│   ├── hendrik/hendrik_neutral.png, hendrik_shock.png, ... (dari foto)
+│   ├── riel/riel_neutral.png, riel_kaget.png, ...          (dari foto)
+│   ├── raffi/raffi_neutral.png, raffi_kaget.png, ...       (dari foto)
+│   ├── pakmul/pakmul_neutral.png, pakmul_sigh.png, ...
+│   └── rig/hendrik_parts.svg, riel_parts.svg, raffi_parts.svg, pakmul_parts.svg
 ├── backgrounds/
-│   ├── lab_wide.svg
-│   ├── lab_rack_closeup.svg
-│   ├── lab_desk.svg
-│   └── corridor_door.svg
+│   ├── lab_wide.png            # dari lab_sister_bg.jpg (tanpa teks)
+│   ├── lab_rack_closeup.png
+│   ├── lab_desk.png
+│   └── corridor_door.png
 ├── props/
-│   ├── rack.svg
-│   ├── shoes_white_pair.svg
-│   ├── phone_chat.svg
-│   ├── mission_card.svg
-│   ├── lightbulb.svg
-│   └── sticky_note.svg
+│   ├── rack.png
+│   ├── shoes_white_pair.png
+│   ├── phone_chat.png
+│   ├── mission_card.png        # bingkai kartu; teks di Remotion
+│   ├── lightbulb.png
+│   └── sticky_note.png
 └── fx/
     ├── speed_lines.svg
     ├── sparkle.svg
@@ -205,7 +282,7 @@ video/public/skit/
 Agar karakter bisa dianimasikan (bukan sekadar gambar diam), ekspor **layer terpisah**:
 
 ```text
-hendrik_parts.svg
+<karakter>_parts.svg
 ├── shadow
 ├── leg_back
 ├── arm_back
@@ -231,32 +308,42 @@ hendrik_parts.svg
 - **Ukuran karakter di frame:** medium shot ± 65–75% tinggi frame; full body ± 85%.
 - **Konsistensi:** semua aset 1920×1080 (atau 3840×2160 untuk @2x), warna dari token di atas, tanpa bayangan tajam.
 
-### 5.1 Generate Aset dengan AI (alur kerja)
+### 5.1 Alur Kerja Generate Aset dengan AI
 
-1. **Generate character sheet** (Hendrik & Pak Mul) dengan image AI — prompt ada di `11` bagian 7. Minta: full-body, latar polos, gaya flat vector konsisten, **tanpa teks/logo**.
-2. **Pilih hasil paling konsisten**, jadikan **referensi** untuk generate ekspresi/shot berikutnya (pakai fitur reference/character/seed bila tersedia).
-3. **Teks & UI jangan digenerate AI** — papan nama "LAB SISTER", chat bubble, mission card, HUD dibuat di Remotion (HTML/CSS/SVG) agar tajam dan bisa diubah.
-4. **Bersihkan**: hapus latar (background removal), rapikan garis/warna dengan palet di atas bila perlu.
-5. **Pisahkan layer** (kepala, mata, mulut, lengan, kaki, tubuh) → vector trace ke SVG atau cutout PNG transparan @2x.
-6. **Rig** sesuai `rig.json` & pivot di atas; buat mouth shapes + blink manual dari wajah dasar agar konsisten.
-7. **Latar Lab Sister & properti** digenerate terpisah dengan komposisi 16:9; simpan prompt + seed di `video/docs/prompts/`.
+1. **Siapkan foto referensi** (minimal 1 foto per orang, wajah jelas & cahaya cukup) di:
+   ```text
+   video/assets/photos/
+   ├── hendrik.jpg
+   ├── riel.jpg
+   └── raffi.jpg
+   ```
+   (saat ini foto belum ada di repo — lihat catatan realitas di bawah).
+2. **Generate character sheet dari foto** dengan tool image AI bermode **edit/reference photo**: lampirkan foto + prompt [`prompts/prompt-karakter-dari-foto.md`](./prompts/prompt-karakter-dari-foto.md). Minta **full-body di kiri + 6 headshot ekspresi (grid 2×3) di kanan, latar polos `#F4F6FA`, tanpa teks/logo**. Wajah harus tetap mirip foto; kalau meleset, ulangi dengan menambahkan ciri spesifik dari foto.
+3. **Pak Mul & latar** memakai konsep yang sudah ada: `pakmul_sheet.jpg`, `lab_sister_bg.jpg` (opsional regenerate dengan gaya yang sama).
+4. **Pilih hasil paling konsisten**, simpan dengan nama di bagian 6 (`video/assets/concepts/`), lalu **crop** tiap karakter ke `video/public/skit/characters/<nama>/`.
+5. **Teks & UI jangan digenerate AI** — papan nama "LAB SISTER", chat bubble, mission card, HUD, jam, sticky note tulisan, label slot dibuat di Remotion (HTML/CSS/SVG) agar tajam dan bisa diubah.
+6. **Bersihkan**: hapus latar (background removal), rapikan garis/warna dengan palet di atas bila perlu.
+7. **Pisahkan layer** (kepala, mata, mulut, lengan, kaki, tubuh) → vector trace ke SVG atau cutout PNG transparan @2x.
+8. **Rig** sesuai `rig.json` & pivot di atas; buat mouth shapes + blink manual dari wajah dasar agar konsisten.
+9. **Latar & properti** pendukung digenerate terpisah dengan komposisi 16:9; simpan prompt + seed di `video/docs/prompts/`.
 
-> **Catatan realitas:** image AI belum bisa langsung menghasilkan rig siap-animasi. Pemisahan layer & perapian tetap semi-manual. Untuk skit 63,36 detik ini, itu sepadan dengan kontrol yang didapat. Detail lengkap + prompt ada di `11-pipeline-full-ai-tts-karakter.md` (status: aset image AI belum tergenerate—kredensial; prompt siap di bagian 7).
+> **Catatan realitas (20 Des):** tool image AI internal belum bisa dipakai (gagal `Invalid credential`). Saat ini tersedia 3 gambar konsep lama di `video/assets/concepts/`: `hendrik_sheet.jpg` (versi 1, akan diganti dari foto), `pakmul_sheet.jpg` (dipakai), `lab_sister_bg.jpg` (dipakai). Character sheet baru dari foto (`hendrik_v2_sheet.jpg`, `riel_sheet.jpg`, `raffi_sheet.jpg`) **dibuat lewat tool image AI milik user** dengan melampirkan foto; prompt sudah siap. Detail + aturan: `prompts/prompt-karakter-dari-foto.md`.
 
 ---
 
 ## 6. Arahan Suara — FULL AI (TTS)
 
-Profil Edge yang dipakai generate aktual (14 baris, 48,84 dtk suara efektif → timeline skit 63,36 dtk):
+Profil Edge yang dipakai generate aktual (**16 baris / 101 kata, 51,28 dtk suara efektif → timeline skit 63,90 dtk / 1.917 frame**):
 
 | Karakter | Sumber suara AI | Arahan |
 |---|---|---|
-| Hendrik | TTS AI pria muda (Edge `id-ID-ArdiNeural`, `rate +10%`, pitch `+2Hz`; final bisa voice muda ElevenLabs) | Natural, seperti bicara ke teman; agak cepat di awal; menyesal saat ditegur; tegas di akhir |
-| Pak Mul | Prototipe Edge `id-ID-ArdiNeural` dengan `rate +10%`, pitch `−5Hz`; final ganti TTS pria dewasa **berbeda** (ElevenLabs/Google voice pria) | Rendah, tenang, tempo terkendali; tegas tanpa membentak; hangat di akhir |
+| Hendrik | TTS AI pria muda (Edge `id-ID-ArdiNeural`, `rate +10%`, pitch `+2Hz`; final bisa voice muda ElevenLabs) | Natural, seperti bicara ke teman; agak cepat di awal; menyesal saat ditegur; tegas di akhir ("Kami sanggup, Pak.") |
+| Riel | Edge `id-ID-ArdiNeural`, `rate +8%`, pitch `+5Hz` (fallback; final voice pria muda berbeda) | Ceria, enerjik, cepat, sopan saat menjawab "Iya, Pak." |
+| Raffi (di skit) | Edge `id-ID-ArdiNeural`, `rate +4%`, pitch `−1Hz` | Penasaran ("Sistem apa, Pak?"), mantap ("Mulai dari data."), hangat saat jembatan B6 |
+| Pak Mul | Prototipe Edge `id-ID-ArdiNeural` dengan `rate +10%`, pitch `−5Hz`; final ganti TTS pria dewasa **berbeda** (ElevenLabs/Google voice pria) | Rendah, tenang, tempo terkendali; tegas tanpa membentak; hangat saat "Ini bukan hukuman..." dan "Bagus." |
 | Dosen lain | TTS AI wanita (Edge `id-ID-GadisNeural`, `rate +12%`) | Cepat, praktis, sedikit kesal tapi sopan |
-| Raffi transisi | Disarankan tetap suara Raffi asli; atau TTS AI (`id-ID-ArdiNeural`, `rate +4%`, pitch `−1Hz`) jika full AI total | Hangat, seperti membuka cerita |
 
-> **Catatan prototipe:** Hendrik & Pak Mul masih memakai voice Edge yang sama (`id-ID-ArdiNeural`) karena keterbatasan pilihan suara Indonesia di Edge; pembeda utamanya pitch (`+2Hz` vs `−5Hz`). Untuk produksi final wajib ganti Pak Mul ke voice pria dewasa yang berbeda (lihat `11`).
+> **Catatan prototipe:** Hendrik, Riel, Raffi, dan Pak Mul masih memakai voice Edge yang sama (`id-ID-ArdiNeural`) karena keterbatasan pilihan suara Indonesia di Edge; pembedanya rate/pitch. Untuk produksi final wajib ganti tiap karakter ke voice berbeda (lihat `11`).
 
 **Tips TTS (bukan rekaman):**
 - Generate **per kalimat**; simpan `audio/skit/skit_<karakter>_<beat>_<line>.mp3`.
@@ -273,15 +360,18 @@ Pipeline, contoh perintah, dan perbandingan provider: [`11-pipeline-full-ai-tts-
 
 **Do:**
 - Buat karakter terasa seperti orang Indonesia: nama, pakaian, gestur, bahasa.
+- Pertahankan wajah Hendrik, Riel, Raffi agar tetap mirip foto asli (bentuk wajah, rambut, kacamata, jidat/kumis bila ada).
 - Pertahankan warna & bentuk konsisten di semua shot.
 - Beri ekspresi berlebihan sedikit (animasi butuh terbaca dari jauh).
 - Tunjukkan emosi lewat mata & alis, bukan hanya mulut.
-- Gunakan properti cerita (sepatu, sticky note, chat) untuk menyampaikan informasi tanpa dialog.
+- Gunakan properti cerita (sepatu, sticky note, chat, mission card) untuk menyampaikan informasi tanpa dialog.
+- Tunjukkan penugasan sebagai **kepercayaan**: gestur terbuka, senyum hangat, trio yang bersemangat.
 
 **Don't:**
-- Jangan meniru wajah/identitas nyata secara berlebihan tanpa izin.
+- Jangan menampilkan adegan **hukuman**: push-up, berlutut, ancaman, dipermalukan, ditertawakan, atau framing "kesannya kurang" pada Hendrik/kelompoknya.
+- Jangan membuat Pak Mul terlihat kejam/otoriter atau Hendrik terlihat bodoh.
+- Jangan meniru wajah/identitas nyata secara berlebihan tanpa izin; foto hanya dipakai sebagai acuan ilustrasi karakter yang sudah disetujui pemiliknya.
 - Jangan memakai logo kampus/lab asli tanpa izin.
-- Jangan membuat Pak Mul terlihat kejam atau Hendrik terlihat bodoh.
 - Jangan memakai lebih dari 3 font/warna aksen per scene.
 - Jangan menaruh detail kecil yang tidak terbaca di 1080p (mis. teks chat terlalu panjang).
 
@@ -289,12 +379,16 @@ Pipeline, contoh perintah, dan perbandingan provider: [`11-pipeline-full-ai-tts-
 
 ## 8. Checklist Aset Karakter
 
-- [ ] Desain final Hendrik (tampak depan, samping, 5–6 ekspresi, 3 pose)
-- [ ] Desain final Pak Mul (tampak depan, samping, 5–6 ekspresi, 3 pose)
-- [ ] Rig layer Hendrik & Pak Mul (SVG/PNG terpisah)
-- [ ] Mouth shapes & blink frames
+- [ ] Foto referensi Riel, Hendrik, Raffi ada di `video/assets/photos/`
+- [ ] Character sheet **Hendrik v2** dari foto (`hendrik_v2_sheet.jpg`) — full body + 6 ekspresi
+- [ ] Character sheet **Riel** dari foto (`riel_sheet.jpg`) — full body + 6 ekspresi
+- [ ] Character sheet **Raffi** dari foto (`raffi_sheet.jpg`) — full body + 6 ekspresi
+- [ ] Character sheet **Pak Mul** final (`pakmul_sheet.jpg` sudah ada; opsional refresh gaya)
+- [ ] Sheet dipilih & dirapikan (wajah tidak berubah jauh dari foto; tidak ada teks/logo asing)
+- [ ] Rig layer 4 karakter (Hendrik, Riel, Raffi, Pak Mul) — SVG/PNG terpisah di `video/public/skit/characters/`
+- [ ] Mouth shapes & blink frames per karakter
 - [ ] Background Lab Sister (wide, rack close-up, meja, koridor)
-- [ ] Props: rak, sepatu, HP/chat, mission card, lightbulb, sticky note, clipboard, laptop, es teh, earphone
+- [ ] Props: rak, sepatu, HP/chat, mission card, sparkle/lightbulb, sticky note, clipboard, laptop, es teh, earphone, buku catatan, folder
 - [ ] FX: speed lines, sparkle, sweat drop, dust puff, scan line
 - [ ] Semua aset diberi nama sesuai struktur di atas
 - [ ] Review konsistensi warna dengan `theme.ts` video utama

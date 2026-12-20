@@ -20,7 +20,7 @@ const COMPILED_REPLACERS = SORTED_ENTRIES.map(([from, to]) => ({
 
 /**
  * Mengubah teks tampilan menjadi teks fonetik untuk TTS.
- * Contoh: "Kamu anak PSD, kan?" -> "Kamu anak P S D, kan?".
+ * Contoh: "Kelompok PSD-nya Hendrik, kan?" -> "Kelompok P S D-nya Hendrik, kan?".
  */
 export const applyPronunciation = (text: string): string =>
   COMPILED_REPLACERS.reduce(

@@ -1,0 +1,26 @@
+[
+  {
+    "file": "audio/edge-tuned/flow_0.mp3",
+    "text": "Pertama, citra rak sepatu diambil dari kamera dan disiapkan sebagai masukan model.",
+    "durationSec": 5.611,
+    "speechStartSec": 0.1,
+    "speechEndSec": 4.86,
+    "speechDurationSec": 4.76
+  },
+  {
+    "file": "audio/edge-tuned/flow_1.mp3",
+    "text": "Selanjutnya, YOLO memproses ciri visual pada citra untuk membedakan kondisi rak.",
+    "durationSec": 5.419,
+    "speechStartSec": 0.1,
+    "speechEndSec": 4.62,
+    "speechDurationSec": 4.52
+  },
+  {
+    "file": "audio/edge-tuned/flow_2.mp3",
+    "text": "Model klasifikasi menghasilkan label rapi atau berantakan beserta nilai keyakinannya. Hasil ini diteruskan ke sistem.",
+    "durationSec": 7.989,
+    "speechStartSec": 0.14,
+    "speechEndSec": 7.22,
+    "speechDurationSec": 7.08
+  }
+]

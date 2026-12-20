@@ -26,7 +26,7 @@
       }
     },
     "pakmul": {
-      "displayName": "Pak Mul",
+      "displayName": "Pak Mulab",
       "description": "Kepala Lab Sister & dosen PSD, 48 tahun. Tenang, tegas, bijak, hangat di akhir. Tidak membentak.",
       "notes": "Di Edge TTS belum ada voice pria Indonesia kedua; fallback memakai ArdiNeural dengan rate/pitch berbeda. Untuk final gunakan ElevenLabs/Google voice pria dewasa yang berbeda dari Hendrik.",
       "providers": {
@@ -74,10 +74,35 @@
         }
       }
     },
+    "riel": {
+      "displayName": "Riel",
+      "description": "Mahasiswa PSD, anggota kelompok Hendrik. Ceria, cepat, enerjik; cepat paham saat diberi tugas.",
+      "notes": "Di Edge TTS belum ada voice pria Indonesia ketiga; fallback ArdiNeural dengan pitch lebih tinggi (+5Hz) & rate +8% agar terdengar berbeda dari Hendrik/Pak Mul/Raffi. Untuk final gunakan voice pria muda berbeda (ElevenLabs/Google).",
+      "providers": {
+        "edge": {
+          "voice": "id-ID-ArdiNeural",
+          "rate": "+8%",
+          "pitch": "+5Hz"
+        },
+        "elevenlabs": {
+          "voiceId": "REPLACE_WITH_ELEVENLABS_RIEL_VOICE_ID",
+          "model": "eleven_multilingual_v2",
+          "stability": 0.45,
+          "similarityBoost": 0.8,
+          "style": 0.35,
+          "useSpeakerBoost": true
+        },
+        "openai": {
+          "model": "gpt-4o-mini-tts",
+          "voice": "fable",
+          "instructions": "Bicara sebagai mahasiswa Indonesia berusia 20 tahun: ceria, enerjik, cepat, natural. Sopan saat menjawab dosen."
+        }
+      }
+    },
     "raffi": {
-      "displayName": "Raffi (transisi)",
-      "description": "Narator transisi ke penjelasan Raffi. Disarankan memakai rekaman suara Raffi asli; profil ini hanya untuk opsi full AI total.",
-      "preferRealVoice": true,
+      "displayName": "Raffi (di skit & transisi)",
+      "description": "Mahasiswa PSD, anggota kelompok Hendrik; di skit menjadi karakter AI (dialog singkat) lalu menjadi narator transisi ke penjelasan Raffi asli.",
+      "notes": "Untuk suara Raffi di skit & transisi: disarankan tetap suara Raffi asli bila memungkinkan agar nyambung ke S02; kalau full AI, gunakan profil ini (Edge ArdiNeural, +4%, -1Hz).",
       "providers": {
         "edge": {
           "voice": "id-ID-ArdiNeural",

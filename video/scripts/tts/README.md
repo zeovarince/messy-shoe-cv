@@ -19,11 +19,11 @@ python -m pip install -r video\scripts\tts\requirements.txt
 
 `requirements.txt` berisi `edge-tts`, `mutagen`, `numpy`, `soundfile`. `ffprobe` opsional; kalau tidak terpasang, durasi diukur dengan `mutagen`. Analisis jendela suara butuh `soundfile` + `numpy`; kalau tidak tersedia atau gagal, script memakai perkiraan durasi suara (`durationSec - 0,2`) dan tetap menulis manifest. Kalau `mutagen`/`ffprobe` sama-sama tidak ada, script memakai estimasi jumlah kata dan memberi peringatan.
 
-Contoh output generate (Edge, 14 baris):
+Contoh output generate (Edge, 16 baris):
 
 ```text
 [OK  ] pakmul_b4_l2          4.40s suara (file  5.28s)
-Selesai: 14 digenerate, 0 dilewati, 0 gagal. Total durasi suara: 48.84s (durasi file mentah: 61.22s)
+Selesai: 16 digenerate, 0 dilewati, 0 gagal. Total durasi suara: 51.28s (durasi file mentah: 65.712s)
 Manifest: ...\video\src\data\skitAudioManifest.json
 ```
 

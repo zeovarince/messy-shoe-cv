@@ -1,3 +1,4 @@
+import {ACTIVE_LINES} from './recordedAudio';
 // Timeline skit: menggabungkan skitScript.json (urutan, gap, beat) dengan
 // skitAudioManifest.json (durasi TTS aktual). Jika manifest belum berisi durasi,
 // dipakai estimasi dari jumlah kata agar scene tetap bisa di-preview.
@@ -120,7 +121,7 @@ export const buildSkitTimeline = (options?: {
     const lineIds: string[] = [];
 
     for (const line of beatLines) {
-      const entry = manifest.lines?.[line.id];
+      const entry = ACTIVE_LINES[line.id] ?? manifest.lines?.[line.id];
       const hasSpeechDuration =
         typeof entry?.speechDurationSec === 'number' && entry.speechDurationSec > 0;
       const hasFileDuration =

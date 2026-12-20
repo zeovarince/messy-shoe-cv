@@ -1,0 +1,294 @@
+{
+  "note": "Naskah VO per scene (S00, S02–S10). Dipakai oleh scripts/tts/generate_vo.py; skit S01B memakai skitScript.json + skitAudioManifest.json yang sudah ada. Teks mengikuti docs/02-script-lengkap.md tanpa mengurangi isi.",
+  "provider": "edge",
+  "scenes": {
+    "S00": {
+      "speaker": "raffi",
+      "leadInSec": 0,
+      "tailSec": 0,
+      "minDurationSec": 83.1,
+      "lines": []
+    },
+    "S02": {
+      "speaker": "raffi",
+      "leadInSec": 0,
+      "tailSec": 0,
+      "minDurationSec": 51.067,
+      "lines": []
+    },
+    "S03": {
+      "speaker": "raffi",
+      "leadInSec": 0.7,
+      "tailSec": 1.4,
+      "minDurationSec": 16,
+      "lines": [
+        {
+          "id": "s03_l1",
+          "gapAfterSec": 0.35,
+          "text": "Makanya, tujuan proyek ini ada tiga."
+        },
+        {
+          "id": "s03_l2",
+          "gapAfterSec": 0.25,
+          "text": "Pertama, model yang akurat membedakan rapi dan berantakan."
+        },
+        {
+          "id": "s03_l3",
+          "gapAfterSec": 0.25,
+          "text": "Kedua, tetap tangguh di kamera sederhana—resolusi rendah, blur, sampai gelap."
+        },
+        {
+          "id": "s03_l4",
+          "gapAfterSec": 0,
+          "text": "Ketiga, terintegrasi ke sistem pemantauan lab: dari kamera sampai notifikasi."
+        }
+      ]
+    },
+    "S04": {
+      "speaker": "hendrik",
+      "leadInSec": 0.7,
+      "tailSec": 1.6,
+      "minDurationSec": 34,
+      "lines": [
+        {
+          "id": "s04_l1",
+          "gapAfterSec": 0.25,
+          "text": "Semua dimulai dari data."
+        },
+        {
+          "id": "s04_l2",
+          "gapAfterSec": 0.3,
+          "text": "Kami mengumpulkan 194 foto rak sepatu asli—97 berantakan, dan 97 rapi."
+        },
+        {
+          "id": "s04_l3",
+          "gapAfterSec": 0.3,
+          "text": "Pembagiannya per grup rak, supaya rak yang sama tidak bocor ke data uji."
+        },
+        {
+          "id": "s04_l4",
+          "gapAfterSec": 0.3,
+          "text": "Dari 158 foto latih, kami buat enam skenario simulasi—jadi totalnya 948 citra latih."
+        },
+        {
+          "id": "s04_l5",
+          "gapAfterSec": 0.25,
+          "text": "Ditambah lima kondisi uji, masing-masing 36 foto."
+        },
+        {
+          "id": "s04_l6",
+          "gapAfterSec": 0,
+          "text": "Totalnya, 1.128 citra siap pakai."
+        }
+      ]
+    },
+    "S05": {
+      "speaker": "hendrik",
+      "leadInSec": 0.8,
+      "tailSec": 1.5,
+      "minDurationSec": 32,
+      "lines": [
+        {
+          "id": "s05_l1",
+          "gapAfterSec": 0.4,
+          "text": "Ini bagian yang paling penting: data understanding."
+        },
+        {
+          "id": "s05_l2",
+          "gapAfterSec": 0.3,
+          "text": "Kami nggak cuma pakai foto bagus dari kamera HP."
+        },
+        {
+          "id": "s05_l3",
+          "gapAfterSec": 0.4,
+          "text": "Satu foto yang sama kami ubah ke lima kondisi dunia nyata."
+        },
+        {
+          "id": "s05_l4",
+          "gapAfterSec": 0.5,
+          "text": "Resolusi rendah dengan kompresi JPEG berat."
+        },
+        {
+          "id": "s05_l5",
+          "gapAfterSec": 0.5,
+          "text": "Blur dan warna pucat, seperti kamera ESP32-CAM."
+        },
+        {
+          "id": "s05_l6",
+          "gapAfterSec": 0.5,
+          "text": "Lalu kondisi gelap: gamma diturunkan, kontras dan saturasi dikurangi, plus noise sensor."
+        },
+        {
+          "id": "s05_l7",
+          "gapAfterSec": 0.5,
+          "text": "Terakhir, versi paling ekstrem: ESP32-CAM sekaligus malam."
+        },
+        {
+          "id": "s05_l8",
+          "gapAfterSec": 0,
+          "text": "Tujuannya satu: model tetap kenal rak berantakan meski kameranya nggak sempurna."
+        }
+      ]
+    },
+    "S06": {
+      "speaker": "riel",
+      "leadInSec": 0.8,
+      "tailSec": 1.4,
+      "minDurationSec": 43,
+      "lines": [
+        {
+          "id": "s06_l1",
+          "gapAfterSec": 0.3,
+          "text": "Arsitektur yang kami pakai adalah YOLOv8n-cls—versi klasifikasi dari keluarga YOLO."
+        },
+        {
+          "id": "s06_l2",
+          "gapAfterSec": 0.35,
+          "text": "Cara kerjanya seperti dua tahap."
+        },
+        {
+          "id": "s06_l3",
+          "gapAfterSec": 0.4,
+          "text": "Pertama, gambar diperkecil ke 224 kali 224 piksel, lalu backbone CNN-nya mengekstrak ciri visual: tepi, tekstur, dan pola susunan sepatu—menjadi vektor fitur."
+        },
+        {
+          "id": "s06_l4",
+          "gapAfterSec": 0.4,
+          "text": "Kedua, classifier mengubah vektor itu jadi dua probabilitas: rapi atau berantakan."
+        },
+        {
+          "id": "s06_l5",
+          "gapAfterSec": 0.35,
+          "text": "Kami mulai dari bobot pretrained, lalu fine-tune seluruh lapisan di 948 citra multi-skenario, selama delapan epoch, batch 16."
+        },
+        {
+          "id": "s06_l6",
+          "gapAfterSec": 0.35,
+          "text": "Hasilnya: Pure YOLO v2."
+        },
+        {
+          "id": "s06_l7",
+          "gapAfterSec": 0.35,
+          "text": "Sebagai pembanding, ada Model 2.1 ML yang memakai embedding YOLO plus SVM RBF."
+        },
+        {
+          "id": "s06_l8",
+          "gapAfterSec": 0,
+          "text": "Sekarang, apakah ini benar-benar bikin modelnya lebih tahan?"
+        }
+      ]
+    },
+    "S07": {
+      "speaker": "riel",
+      "leadInSec": 0.8,
+      "tailSec": 2.0,
+      "minDurationSec": 34,
+      "lines": [
+        {
+          "id": "s07_l1",
+          "gapAfterSec": 0.25,
+          "text": "Lihat hasilnya."
+        },
+        {
+          "id": "s07_l2",
+          "gapAfterSec": 0.3,
+          "text": "Di foto asli, semua model kelihatan sempurna: 100%."
+        },
+        {
+          "id": "s07_l3",
+          "gapAfterSec": 0.35,
+          "text": "Tapi begitu diuji di kamera ESP32 atau kondisi gelap, model lama langsung jatuh."
+        },
+        {
+          "id": "s07_l4",
+          "gapAfterSec": 0.3,
+          "text": "Pure YOLO v1 cuma 58% di ESP32, dan 44% di ESP32 malam."
+        },
+        {
+          "id": "s07_l5",
+          "gapAfterSec": 0.35,
+          "text": "Model 2.0 ML bahkan turun ke 47%."
+        },
+        {
+          "id": "s07_l6",
+          "gapAfterSec": 0.35,
+          "text": "Setelah dilatih dengan data multi-skenario, Pure YOLO v2 melesat: 100% di empat kondisi, 97,22% di ESP32 malam—rata-rata 99,44%."
+        },
+        {
+          "id": "s07_l7",
+          "gapAfterSec": 0,
+          "text": "Model 2.1 ML juga naik ke rata-rata 95%."
+        }
+      ]
+    },
+    "S08": {
+      "speaker": "riel",
+      "leadInSec": 0.7,
+      "tailSec": 1.2,
+      "minDurationSec": 32,
+      "lines": [
+        {
+          "id": "s08_l1",
+          "gapAfterSec": 0.4,
+          "text": "Sekarang, kita lihat sistemnya. Pengguna cukup mengunggah foto, atau menjepret langsung dari kamera."
+        },
+        {
+          "id": "s08_l2",
+          "gapAfterSec": 0.45,
+          "text": "Model langsung memberi label rapi atau berantakan, lengkap dengan confidence-nya."
+        },
+        {
+          "id": "s08_l3",
+          "gapAfterSec": 0.45,
+          "text": "Mode Jaga Lab bekerja dua tahap: deteksi orang dan sepatu; setelah rak kosong dan stabil, sistem memotret lalu mengklasifikasikannya."
+        },
+        {
+          "id": "s08_l4",
+          "gapAfterSec": 0.4,
+          "text": "Kalau berantakan, alarm, notifikasi, dan LED aktif—statistiknya tercatat otomatis."
+        },
+        {
+          "id": "s08_l5",
+          "gapAfterSec": 0,
+          "text": "Bahkan di kamera ESP32 dan kondisi malam, model tetap membaca rak dengan baik."
+        }
+      ]
+    },
+    "S09": {
+      "speaker": "raffi",
+      "leadInSec": 0.8,
+      "tailSec": 2.0,
+      "minDurationSec": 18,
+      "lines": [
+        {
+          "id": "s09_l1",
+          "gapAfterSec": 0.45,
+          "text": "Jadi, dari 194 foto asli dan 1.128 citra multi-skenario, kami membangun mata kedua untuk lab—akurat di foto bagus, tetap andal di kamera sederhana dan kondisi gelap."
+        },
+        {
+          "id": "s09_l2",
+          "gapAfterSec": 0,
+          "text": "Ke depan, sistem ini bisa terus belajar dari data baru."
+        }
+      ]
+    },
+    "S10": {
+      "speaker": "raffi",
+      "leadInSec": 0.9,
+      "tailSec": 1.6,
+      "minDurationSec": 12,
+      "lines": [
+        {
+          "id": "s10_l1",
+          "gapAfterSec": 0.35,
+          "text": "Terima kasih sudah menyaksikan."
+        },
+        {
+          "id": "s10_l2",
+          "gapAfterSec": 0,
+          "text": "Mata Kedua untuk Lab dikembangkan oleh tim pengembang kami."
+        }
+      ]
+    }
+  }
+}
